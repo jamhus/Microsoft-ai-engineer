@@ -6,8 +6,8 @@ Status: **Baseline locked**. Change scope only after explicit approval from Jama
 A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and internal CODE demonstrations. Not a business product and not an AI-200 lab.
 
 ## Stack and boundaries
-- Client: React, TypeScript, Vite, Material UI.
-- API: ASP.NET Core 9 FastEndpoints, C#, feature-oriented vertical slices.
+- Client: React, TypeScript, Vite, Bootstrap 5 (utility classes).
+- API: ASP.NET Core 10 with FastEndpoints, C#, feature-oriented vertical slices.
 - Azure access: `DefaultAzureCredential` and Microsoft Entra/RBAC. No API keys, secrets or connection strings for Azure authentication.
 - Infrastructure: Bicep for Azure resources, identities, role assignments and relevant model deployments.
 - Setup/seed: code for data-plane configuration, indexes, analyzers and sample data.

@@ -1,0 +1,9 @@
+<Solution>
+  <Project Path="src/Workbench.Client/Workbench.Client.esproj">
+    <Build />
+    <Deploy />
+  </Project>
+  <Project Path="src/Workbench.Api/Workbench.Api.csproj" />
+  <Project Path="src/Workbench.Contracts/Workbench.Contracts.csproj" />
+  <Project Path="src/Workbench.Infrastructure/Workbench.Infrastructure.csproj" />
+</Solution>

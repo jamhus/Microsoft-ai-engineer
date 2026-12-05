@@ -1,0 +1,25 @@
+﻿import { Routes, Route, Navigate } from 'react-router-dom';
+import AppLayout from './components/AppLayout';
+import RagChatPage from './pages/RagChatPage';
+import AiSearchPage from './pages/AiSearchPage';
+import ContentPage from './pages/ContentPage';
+import SpeechPage from './pages/SpeechPage';
+import ImageStudioPage from './pages/ImageStudioPage';
+import AiLanguagePage from './pages/AiLanguagePage';
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<AppLayout />}>
+        <Route index element={<Navigate to="/rag" replace />} />
+        <Route path="rag" element={<RagChatPage />} />
+        <Route path="search" element={<AiSearchPage />} />
+        <Route path="content" element={<ContentPage />} />
+        <Route path="speech" element={<SpeechPage />} />
+        <Route path="images" element={<ImageStudioPage />} />
+        <Route path="language" element={<AiLanguagePage />} />
+        <Route path="*" element={<Navigate to="/rag" replace />} />
+      </Route>
+    </Routes>
+  );
+}

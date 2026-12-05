@@ -25,7 +25,7 @@ These are the locked AI-103 Workbench baseline. If they conflict or a technical 
 A compiling placeholder is not an end-to-end completed slice. Never claim a real Azure test was performed if it was not.
 
 ## Architecture constraints
-- React + TypeScript + Vite + Material UI; ASP.NET Core 9 with FastEndpoints.
+- React + TypeScript + Vite + Bootstrap 5 (utility classes); ASP.NET Core 10 with FastEndpoints.
 - Feature-oriented vertical slices in API. Separate Azure SDK integration in Infrastructure where useful.
 - Use `DefaultAzureCredential` for Azure clients; no API keys, connection strings or hardcoded secrets.
 - Bicep handles resources/RBAC; setup code handles indexes/seeds; runtime only consumes existing infrastructure.
@@ -48,9 +48,9 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 ## First ticket — foundation only
 Before code, briefly describe solution structure and project references. Then:
 - Create `Workbench.Api`, `Workbench.Contracts`, `Workbench.Infrastructure` and React `Workbench.Client`.
-- Add ASP.NET Core 9 `GET /health` (FastEndpoints) returning HTTP 200.
+- Add ASP.NET Core 10 `GET /health` (FastEndpoints) returning HTTP 200.
 - Configure local React -> API development connectivity.
-- Create Material UI navigation and six placeholder pages.
+- Create Bootstrap 5 navigation and six placeholder pages.
 - Build backend and frontend and report results.
 - Do not implement AI integrations, provisioning, seed scripts, invoice persistence or future slices yet.
 - Stop for review.

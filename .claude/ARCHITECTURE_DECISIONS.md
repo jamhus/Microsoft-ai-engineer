@@ -8,7 +8,7 @@ Change an accepted decision only after explicit discussion and approval by Jamal
 | 002 | Exactly six pages in order: RAG Chat, AI Search, Content, Speech, Image Studio, AI Language | Accepted |
 | 003 | Content switcher: handwriting Content Understanding + advanced Swedish invoice Document Intelligence; no separate basic invoice demo | Accepted |
 | 004 | Speech switcher: prepared STT + structured output + local tool call, and visible SSML/TTS | Accepted |
-| 005 | React + TypeScript + Vite + Material UI; ASP.NET Core 9 with FastEndpoints | Accepted |
+| 005 | React + TypeScript + Vite + Bootstrap 5 (utility classes); ASP.NET Core 10 with FastEndpoints | Accepted |
 | 006 | Feature-oriented vertical slices; avoid unnecessary CQRS/MediatR/generic layers | Accepted |
 | 007 | All Azure runtime/setup clients use DefaultAzureCredential / Entra auth; never silently use keys | Accepted |
 | 008 | Bicep provisions Azure resources, model deployments where supported, identities and RBAC | Accepted |
