@@ -1,0 +1,59 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# React / frontend build output
+dist/
+build/
+coverage/
+.next/
+.nuxt/
+.vite/
+
+# .NET build output
+bin/
+obj/
+artifacts/
+TestResults/
+*.user
+*.suo
+*.cache
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.sln.docstates
+*.swp
+*~
+
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.json
+appsettings.*.json
+local.settings.json
+
+# Azure
+.azure/
+azureauth.json
+*.publishsettings
+
+# Python / Azure AI Foundry tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version
+
+# Logs and temporary files
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
