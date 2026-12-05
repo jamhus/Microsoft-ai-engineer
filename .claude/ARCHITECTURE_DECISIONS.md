@@ -1,0 +1,50 @@
+# Architecture Decisions — Locked Baseline
+
+Change an accepted decision only after explicit discussion and approval by Jamal. Brainstorming does not modify this document.
+
+| ADR | Decision | Status |
+|---|---|---|
+| 001 | Developer-oriented AI-103 learning/demo workbench, not a business product | Accepted |
+| 002 | Exactly six pages in order: RAG Chat, AI Search, Content, Speech, Image Studio, AI Language | Accepted |
+| 003 | Content switcher: handwriting Content Understanding + advanced Swedish invoice Document Intelligence; no separate basic invoice demo | Accepted |
+| 004 | Speech switcher: prepared STT + structured output + local tool call, and visible SSML/TTS | Accepted |
+| 005 | React + TypeScript + Vite + Material UI; ASP.NET Core 9 with FastEndpoints | Accepted |
+| 006 | Feature-oriented vertical slices; avoid unnecessary CQRS/MediatR/generic layers | Accepted |
+| 007 | All Azure runtime/setup clients use DefaultAzureCredential / Entra auth; never silently use keys | Accepted |
+| 008 | Bicep provisions Azure resources, model deployments where supported, identities and RBAC | Accepted |
+| 009 | Code-based idempotent setup configures data plane, Search indexes and seed assets | Accepted |
+| 010 | One bootstrap workflow targets any subscription with adequate permissions, quotas and service availability | Accepted |
+| 011 | RAG PDF is pre-stored/indexed; no upload/indexing in RAG UI | Accepted |
+| 012 | AI Search Lab uses synthetic destination reviews; retrieval Text/Vector/Hybrid, optional supported semantic reranking | Accepted |
+| 013 | Invoice upload is transient; persist only structured invoice object in Cosmos DB, never original binary/Blob/Base64 | Accepted |
+| 014 | Invoice identity derives deterministically from normalized Bankgiro/Plusgiro + OCR; reject/flag missing or ambiguous identity | Accepted |
+| 015 | Cosmos persistence scoped to invoices; no chat history or other generated demo-result persistence | Accepted |
+| 016 | Begin Swedish invoice extraction with prebuilt-invoice; consider custom model only after testing actual field coverage | Accepted |
+| 017 | Prepared car image and prepared speech audio; no unnecessary upload UI | Accepted |
+| 018 | SSML demo emphasizes supported role-based narrator/girl/father delivery; validate voice capabilities | Accepted |
+| 019 | AI Language demonstrates actual translation vs transliteration service responses | Accepted |
+| 020 | Application Insights/ILogger for basic observability; no custom monitoring portal | Accepted |
+| 021 | No AI-200 scope creep: only infrastructure naturally required by this workbench | Accepted |
+| 022 | Jamal and Copilot design/learn each slice; Claude implements precise tickets; review and real Azure verification before proceeding | Accepted |
+
+## Responsibility boundaries
+
+```text
+Bicep      -> Azure control plane: resources, settings, identities, RBAC
+Setup code -> data plane: Search indexes, vectors, seeds, analyzers
+API        -> runtime orchestration, SDK calls, transient invoice processing
+React      -> UI and HTTP calls to API only
+```
+
+## Identity and portability notes
+- Local: developer identity via `DefaultAzureCredential` (Azure CLI/IDE as configured).
+- Hosted: managed identity with scoped roles.
+- Cosmos for NoSQL data-plane role assignments require deliberate handling, not an assumption that ordinary Azure resource roles suffice.
+- Role propagation, regional availability, quota and subscription permissions can block bootstrap; report them explicitly.
+- Never use API keys, secrets or connection strings as fallback to make a demo work.
+
+## Learning and scope guardrails
+- The goal is understanding how each Azure service works, not maximum autonomous code output.
+- One slice at a time. Architecture decisions happen before coding; real service validation and code review happen after.
+- Prefer simple, transparent feature code. Do not introduce Agent Service, Redis, Service Bus, AKS, KEDA, PostgreSQL, generic repository patterns, extra databases or CI/CD without a new explicit decision.
+- No new pages or features from brainstorming alone.

@@ -1,0 +1,59 @@
+# Claude Code — Repository Instructions
+
+## Mandatory reading
+Before planning or editing code, read in this order:
+1. `project-plan.md`
+2. `ARCHITECTURE_DECISIONS.md`
+3. This file (`CLAUDE.md`)
+
+These are the locked AI-103 Workbench baseline. If they conflict or a technical constraint makes a decision impossible, **stop and explain**. Do not silently choose a different architecture.
+
+## Roles
+- Jamal owns scope, architecture and acceptance.
+- Design and learning happen with Jamal before each implementation ticket.
+- You are the implementation agent, not the autonomous product architect.
+
+## Working protocol for every ticket
+1. Inspect relevant existing code and read the matching plan/ADR sections.
+2. Explain the proposed file changes and any technical choices requiring approval.
+3. Implement **only the assigned ticket/slice**.
+4. Run relevant .NET/frontend builds and tests; fix failures caused by your work.
+5. When Azure access is available, verify the actual service flow. If unavailable, clearly distinguish unverified integration from completed work.
+6. Summarize changed files, tests, Azure setup/permissions needed, and remaining limitations.
+7. **STOP. Do not start the next slice without an explicit instruction.**
+
+A compiling placeholder is not an end-to-end completed slice. Never claim a real Azure test was performed if it was not.
+
+## Architecture constraints
+- React + TypeScript + Vite + Material UI; ASP.NET Core 9 with FastEndpoints.
+- Feature-oriented vertical slices in API. Separate Azure SDK integration in Infrastructure where useful.
+- Use `DefaultAzureCredential` for Azure clients; no API keys, connection strings or hardcoded secrets.
+- Bicep handles resources/RBAC; setup code handles indexes/seeds; runtime only consumes existing infrastructure.
+- No unnecessary abstractions, generic repositories, CQRS/MediatR, additional frameworks or new databases.
+- Exactly six navigation pages, in order: RAG, AI Search, Content, Speech, Image Studio, AI Language.
+- Invoice original files are **never persisted**. Only structured invoice objects go into Cosmos.
+- No AI-200 scope additions.
+
+## Implementation order
+1. Foundation: create solution/projects, React shell and six placeholder routes, local connectivity, `/health`; **no Azure implementation or Bicep deployment yet**.
+2. Infrastructure/bootstrap: Bicep, role assignments, credential registration, setup tooling and readiness checks.
+3. RAG: pre-indexed PDF, retrieval, grounded answer/citations, UI.
+4. AI Search: synthetic reviews, Text/Vector/Hybrid retrieval and optional semantic reranking, filters and visual pipeline.
+5. Content: advanced Swedish invoices (prebuilt-invoice evaluation, mapping, Cosmos, duplicate prevention, table/modal) plus small handwriting mode.
+6. Speech: prepared STT, structured output, local CheckWarranty tool, JSON; then supported SSML role TTS.
+7. Image Studio: car environment change and transparent PNG background removal.
+8. AI Language: translate and transliterate prepared Arabic text.
+9. Polish: loading/errors, logging, docs and demo readiness.
+
+## First ticket — foundation only
+Before code, briefly describe solution structure and project references. Then:
+- Create `Workbench.Api`, `Workbench.Contracts`, `Workbench.Infrastructure` and React `Workbench.Client`.
+- Add ASP.NET Core 9 `GET /health` (FastEndpoints) returning HTTP 200.
+- Configure local React -> API development connectivity.
+- Create Material UI navigation and six placeholder pages.
+- Build backend and frontend and report results.
+- Do not implement AI integrations, provisioning, seed scripts, invoice persistence or future slices yet.
+- Stop for review.
+
+## Source of truth
+`project-plan.md` defines what to build and the bootstrap sequence. `ARCHITECTURE_DECISIONS.md` defines immutable constraints until approved otherwise. This file defines how Claude must work.
