@@ -7,12 +7,14 @@
 
   <ItemGroup>
     <PackageReference Include="FastEndpoints" Version="9.0.0" />
+    <PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="3.2.0" />
   </ItemGroup>
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>workbench-api-dev</UserSecretsId>
   </PropertyGroup>
 
 </Project>

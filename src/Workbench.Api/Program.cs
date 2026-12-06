@@ -1,7 +1,18 @@
 using FastEndpoints;
+using Workbench.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Telemetry is optional until the monitoring resource is provisioned: wire
+// Application Insights only when a (nonsecret) connection string is configured.
+var appInsightsConnectionString = builder.Configuration["ApplicationInsights:ConnectionString"];
+if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
+{
+    builder.Services.AddApplicationInsightsTelemetry(options =>
+        options.ConnectionString = appInsightsConnectionString);
+}
+
+builder.Services.AddWorkbenchInfrastructure();
 builder.Services.AddFastEndpoints();
 
 var app = builder.Build();

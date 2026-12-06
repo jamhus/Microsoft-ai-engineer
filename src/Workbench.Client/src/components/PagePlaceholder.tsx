@@ -5,10 +5,6 @@ interface PagePlaceholderProps {
   icon?: string;
 }
 
-/**
- * Shared presentational scaffold for the six slice pages while they
- * are still placeholders. Each slice replaces its page body later.
- */
 export default function PagePlaceholder({ title, description, icon }: PagePlaceholderProps) {
   return (
     <div className="px-0" style={{ maxWidth: 820 }}>

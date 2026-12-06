@@ -1,10 +1,6 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { navItems } from '../navItems';
 
-/**
- * Persistent shell: dark sidebar navigation + content area.
- * Pure Bootstrap 5 utility classes, no component library.
- */
 export default function AppLayout() {
   return (
     <div className="d-flex min-vh-100">
