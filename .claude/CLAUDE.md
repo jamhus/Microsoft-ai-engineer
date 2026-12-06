@@ -37,7 +37,7 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 ## Implementation order
 1. Foundation: create solution/projects, React shell and six placeholder routes, local connectivity, `/health`; **no Azure implementation or Bicep deployment yet**.
 2. Infrastructure/bootstrap: Bicep, role assignments, credential registration, setup tooling and readiness checks.
-3. RAG: pre-indexed PDF, retrieval, grounded answer/citations, UI.
+3. RAG: pre-indexed BMW report set in Blob; Azure AI Foundry models; AI Search integrated vectorization; hybrid + semantic retrieval; grounded answer/citations; React chat UI.
 4. AI Search: synthetic reviews, Text/Vector/Hybrid retrieval and optional semantic reranking, filters and visual pipeline.
 5. Content: advanced Swedish invoices (prebuilt-invoice evaluation, mapping, Cosmos, duplicate prevention, table/modal) plus small handwriting mode.
 6. Speech: prepared STT, structured output, local CheckWarranty tool, JSON; then supported SSML role TTS.

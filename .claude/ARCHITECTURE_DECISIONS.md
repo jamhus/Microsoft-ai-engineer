@@ -26,6 +26,14 @@ Change an accepted decision only after explicit discussion and approval by Jamal
 | 020 | Application Insights/ILogger for basic observability; no custom monitoring portal | Accepted |
 | 021 | No AI-200 scope creep: only infrastructure naturally required by this workbench | Accepted |
 | 022 | Jamal and Copilot design/learn each slice; Claude implements precise tickets; review and real Azure verification before proceeding | Accepted |
+| 023 | RAG model host is Azure AI Foundry (AIServices account), Entra-only; embedding + chat deployments via Bicep | Accepted |
+| 024 | RAG indexing uses Azure AI Search integrated vectorization (data source + skillset: Split + AzureOpenAIEmbedding + index projections + indexer + query vectorizer); no custom chunking/embedding pipeline for RAG | Accepted |
+| 025 | RAG retrieval is hybrid (BM25 + vector) + semantic reranking (semanticSearch 'free'); the interactive retrieval-mode comparison stays in Slice 4 | Accepted |
+| 026 | RAG source is a prepared document set — the two BMW Group reports (2022, ESG 2024) under docs/rag-docs — pre-indexed via setup; clarifies ADR 011 "single PDF"; still no UI upload/runtime indexing | Accepted |
+| 027 | Azure AI Search uses a system-assigned managed identity with Storage Blob Data Reader + Cognitive Services OpenAI User; Search/Storage/Foundry data-plane access is RBAC-only (disableLocalAuth, no keys) | Accepted |
+| 028 | RAG default models: text-embedding-3-small (embeddings) + gpt-4o-mini (chat), subject to swedencentral quota confirmation | Accepted |
+
+> ADR 011 remains in force (pre-indexed, no UI upload); ADR 026 clarifies the source is the BMW report set, not a single file.
 
 ## Responsibility boundaries
 

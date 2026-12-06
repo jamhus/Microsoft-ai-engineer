@@ -4,13 +4,15 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 ## Where we are
 - **Slice 1 — Foundation (step 1): COMPLETE & verified.** Committed + pushed
   (`a2e001f`, `4bd9479`).
-- **Slice 2 — Infrastructure, minimal (step 2): COMPLETE & verified against real
-  Azure.** `/ready` returns `credentialReady: true`. **Not yet committed.**
+- **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
+  Azure & committed** (`f5ad0ff`, `e44c933`). `/ready` returns `credentialReady: true`.
+- **Slice 3 — RAG: design LOCKED, implementation in progress (bite 1: Bicep).**
+  See "Slice 3 — RAG (design locked)" below.
 
 ## Working agreement (how Jamal wants to work)
 - Present *what will be written/changed* and wait for his go **before** editing files.
@@ -32,6 +34,13 @@ _Last updated: 2026-12-06_
   (OpenAI/Foundry, AI Search, Cosmos, Document Intelligence, Speech, Vision, Language)
   is added in its own slice with its own RBAC. No managed identity yet — local dev uses
   the developer's `az login` identity; managed identity arrives when we host.
+- **Slice 3 RAG (locked):** model host **Azure AI Foundry** (`text-embedding-3-small`
+  + `gpt-4o-mini`); indexing via **AI Search integrated vectorization** (indexer +
+  skillset: Split + AzureOpenAIEmbedding + index projections + query vectorizer);
+  retrieval **hybrid + semantic reranking** (`semanticSearch 'free'`); source = the two
+  **BMW Group reports** under `docs/rag-docs`; **AI Search system-assigned managed
+  identity** holds Storage Blob Data Reader + Cognitive Services OpenAI User; all
+  Search/Storage/Foundry data-plane access is RBAC-only. (ADR 023–028.)
 
 ## Azure (provisioned)
 - Subscription: `PER-MSD-JHUSSEIN-01` (`0ad7156d-4b06-4b69-b6f3-4b5d990dd024`), Sopra Steria tenant.
@@ -95,8 +104,20 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - `bootstrap.ps1` needs `az login`; runs on Windows PowerShell 5.1 and 7+.
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 
-## Next slice (do NOT start without Jamal's explicit go)
-**Step 3 — RAG:** pre-indexed PDF in Blob, retrieval from Azure AI Search, grounded
-answer + citations, React chat UI. Needs its own Azure resources (Storage, AI Search,
-an Azure OpenAI/Foundry model) provisioned via Bicep + a data-plane seed step, each with
-RBAC. Design with Jamal before coding; one slice at a time.
+## Slice 3 — RAG (design locked)
+Build order, one bite at a time with review/verification between:
+1. **Bicep** — Storage (+ container `rag-docs`), Azure AI Foundry (AIServices + 2
+   deployments), AI Search (Basic, system-assigned MI), and RBAC. `bootstrap.ps1`
+   resolves `principalId` (`az ad signed-in-user`), deploys, writes nonsecret endpoints
+   to API user-secrets. **Jamal runs the deploy.**
+2. **Seed/indexing** — `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
+   creates data source → index (with vectorizer) → skillset (Split + AzureOpenAIEmbedding
+   + index projections) → indexer, then runs the indexer.
+3. **Runtime API** — `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
+   vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
+   Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`.
+4. **UI** — real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
+   proxy.
+
+Must confirm before deploy: `text-embedding-3-small` + `gpt-4o-mini` quota in
+swedencentral.
