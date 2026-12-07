@@ -12,6 +12,9 @@ param tags object = {
   env: 'dev'
 }
 
+@description('Object id of the developer/deployer principal that receives data-plane roles. Resolved and passed by bootstrap.ps1; never stored in the repo.')
+param principalId string = ''
+
 // Minimal baseline: monitoring only. Each later slice adds its own
 // service module + RBAC on top of this.
 module monitoring 'modules/monitoring.bicep' = {
@@ -23,8 +26,72 @@ module monitoring 'modules/monitoring.bicep' = {
   }
 }
 
+// --- Slice 3 (RAG) ---------------------------------------------------------
+module storage 'modules/storage.bicep' = {
+  name: 'storage'
+  params: {
+    location: location
+    baseName: baseName
+    tags: tags
+  }
+}
+
+module foundry 'modules/foundry.bicep' = {
+  name: 'foundry'
+  params: {
+    location: location
+    baseName: baseName
+    tags: tags
+  }
+}
+
+module search 'modules/search.bicep' = {
+  name: 'search'
+  params: {
+    location: location
+    baseName: baseName
+    tags: tags
+  }
+}
+
+module rbac 'modules/rbac.bicep' = {
+  name: 'rbac'
+  params: {
+    storageName: storage.outputs.storageName
+    foundryName: foundry.outputs.foundryName
+    searchName: search.outputs.searchName
+    searchPrincipalId: search.outputs.searchPrincipalId
+    principalId: principalId
+  }
+}
+
 @description('Application Insights connection string (nonsecret) consumed by the API.')
 output appInsightsConnectionString string = monitoring.outputs.appInsightsConnectionString
 
 @description('Log Analytics workspace resource id.')
 output logAnalyticsWorkspaceId string = monitoring.outputs.logAnalyticsWorkspaceId
+
+// --- Slice 3 (RAG) outputs — nonsecret endpoints consumed by setup + API ---
+@description('AI Search service endpoint.')
+output searchEndpoint string = search.outputs.searchEndpoint
+
+@description('AI Search service name.')
+output searchName string = search.outputs.searchName
+
+@description('Azure AI Foundry endpoint.')
+output foundryEndpoint string = foundry.outputs.foundryEndpoint
+
+@description('Embedding model deployment name.')
+output embeddingDeploymentName string = foundry.outputs.embeddingDeploymentName
+
+@description('Chat model deployment name.')
+output chatDeploymentName string = foundry.outputs.chatDeploymentName
+
+@description('Blob endpoint of the RAG storage account.')
+output blobEndpoint string = storage.outputs.blobEndpoint
+
+@description('Storage account name.')
+output storageName string = storage.outputs.storageName
+
+@description('Blob container holding the RAG source documents.')
+output ragContainerName string = storage.outputs.containerName

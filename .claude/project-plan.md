@@ -18,7 +18,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 ### 1. RAG Chat
 - Source: the two **BMW Group reports** (2022 + ESG 2024) under `docs/rag-docs`, uploaded to Azure Blob Storage and indexed **before** the demo through setup code, not React.
-- Model host: **Azure AI Foundry** — `text-embedding-3-small` (embeddings) + `gpt-4o-mini` (chat).
+- Model host: **Azure AI Foundry** — `text-embedding-3-small` (embeddings) + `gpt-5-mini` (chat).
 - Indexing: **Azure AI Search integrated vectorization** — the indexer cracks the PDFs, `SplitSkill` chunks, `AzureOpenAIEmbedding` embeds, and index projections write one document per chunk with source file + page; a query-time vectorizer embeds the question.
 - Retrieval: **hybrid (BM25 + vector) + semantic reranking** (`semanticSearch 'free'`).
 - React chat sends a question to .NET; backend queries Azure AI Search (hybrid + semantic), grounds a Foundry chat response and returns answer plus citations (file + page).

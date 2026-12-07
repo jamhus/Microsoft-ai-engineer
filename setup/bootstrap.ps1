@@ -19,7 +19,8 @@
 param(
     [string]$SubscriptionId = '0ad7156d-4b06-4b69-b6f3-4b5d990dd024',
     [string]$ResourceGroup  = 'ai-workbench',
-    [string]$Location       = 'swedencentral'
+    [string]$Location       = 'swedencentral',
+    [string]$PrincipalId    = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,11 +41,29 @@ Write-Host "==> Ensuring resource group '$ResourceGroup' in $Location" -Foregrou
 az group create --name $ResourceGroup --location $Location --only-show-errors | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Resource group create failed." }
 
-Write-Host "==> Deploying monitoring baseline (Bicep)" -ForegroundColor Cyan
+Write-Host "==> Resolving signed-in principal object id" -ForegroundColor Cyan
+if (-not $PrincipalId) {
+    # Read the object id (oid) from the ARM access token instead of calling
+    # Microsoft Graph (az ad signed-in-user), which Conditional Access may block
+    # on unmanaged devices. ARM token issuance is what the app already relies on.
+    $armToken = az account get-access-token --query accessToken -o tsv
+    if ($LASTEXITCODE -ne 0 -or -not $armToken) { throw "Could not acquire an ARM access token. Run 'az login' first." }
+    $payload = $armToken.Split('.')[1].Replace('-', '+').Replace('_', '/')
+    switch ($payload.Length % 4) { 2 { $payload += '==' } 3 { $payload += '=' } }
+    $claims = [System.Text.Encoding]::UTF8.GetString([System.Convert]::FromBase64String($payload)) | ConvertFrom-Json
+    $PrincipalId = $claims.oid
+}
+if (-not $PrincipalId) {
+    throw "Could not resolve principal object id. Pass it explicitly: .\setup\bootstrap.ps1 -PrincipalId <your-object-id>"
+}
+$principalId = $PrincipalId
+
+Write-Host "==> Deploying infrastructure (Bicep)" -ForegroundColor Cyan
 $outputsJson = az deployment group create `
     --resource-group $ResourceGroup `
     --template-file $bicep `
     --parameters $params `
+    --parameters principalId=$principalId `
     --query properties.outputs -o json
 if ($LASTEXITCODE -ne 0) { throw "Bicep deployment failed." }
 
@@ -55,6 +74,18 @@ if (-not $connectionString) { throw "Deployment did not return appInsightsConnec
 Write-Host "==> Storing App Insights connection string in API user-secrets" -ForegroundColor Cyan
 dotnet user-secrets set "ApplicationInsights:ConnectionString" $connectionString --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store user-secret." }
+
+Write-Host "==> Storing RAG (nonsecret) endpoints in API user-secrets" -ForegroundColor Cyan
+# All values below are nonsecret service endpoints/names; auth stays Entra-only (ADR 007).
+dotnet user-secrets set "Rag:SearchEndpoint"      $outputs.searchEndpoint.value         --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:SearchIndexName"     'rag-index'                           --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:FoundryEndpoint"     $outputs.foundryEndpoint.value        --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:EmbeddingDeployment" $outputs.embeddingDeploymentName.value --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:ChatDeployment"      $outputs.chatDeploymentName.value     --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:BlobEndpoint"        $outputs.blobEndpoint.value           --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:StorageAccount"      $outputs.storageName.value            --project $apiProj | Out-Null
+dotnet user-secrets set "Rag:ContainerName"       $outputs.ragContainerName.value       --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store RAG endpoint user-secrets." }
 
 Write-Host ""
 Write-Host "Bootstrap complete." -ForegroundColor Green

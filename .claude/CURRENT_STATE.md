@@ -7,6 +7,7 @@
 _Last updated: 2026-12-07_
 
 ## Where we are
+
 - **Slice 1 — Foundation (step 1): COMPLETE & verified.** Committed + pushed
   (`a2e001f`, `4bd9479`).
 - **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
@@ -15,11 +16,13 @@ _Last updated: 2026-12-07_
   See "Slice 3 — RAG (design locked)" below.
 
 ## Working agreement (how Jamal wants to work)
-- Present *what will be written/changed* and wait for his go **before** editing files.
+
+- Present _what will be written/changed_ and wait for his go **before** editing files.
 - Surface scripts/commands as copyable blocks; **Jamal runs** scripts, provisioning
   and other state-changing commands himself. (Memory: `workflow-approval-and-scripts`.)
 
 ## Decisions taken so far (beyond the locked baseline)
+
 - **Backend framework: FastEndpoints** (resolved the Minimal API vs FastEndpoints
   ambiguity). ADR 005 + CLAUDE.md updated.
 - **Target framework: net10.0** — baseline said "ASP.NET Core 9"; kept the scaffold's
@@ -35,14 +38,15 @@ _Last updated: 2026-12-07_
   is added in its own slice with its own RBAC. No managed identity yet — local dev uses
   the developer's `az login` identity; managed identity arrives when we host.
 - **Slice 3 RAG (locked):** model host **Azure AI Foundry** (`text-embedding-3-small`
-  + `gpt-4o-mini`); indexing via **AI Search integrated vectorization** (indexer +
-  skillset: Split + AzureOpenAIEmbedding + index projections + query vectorizer);
-  retrieval **hybrid + semantic reranking** (`semanticSearch 'free'`); source = the two
-  **BMW Group reports** under `docs/rag-docs`; **AI Search system-assigned managed
-  identity** holds Storage Blob Data Reader + Cognitive Services OpenAI User; all
-  Search/Storage/Foundry data-plane access is RBAC-only. (ADR 023–028.)
+  - `gpt-5-mini`); indexing via **AI Search integrated vectorization** (indexer +
+    skillset: Split + AzureOpenAIEmbedding + index projections + query vectorizer);
+    retrieval **hybrid + semantic reranking** (`semanticSearch 'free'`); source = the two
+    **BMW Group reports** under `docs/rag-docs`; **AI Search system-assigned managed
+    identity** holds Storage Blob Data Reader + Cognitive Services OpenAI User; all
+    Search/Storage/Foundry data-plane access is RBAC-only. (ADR 023–028.)
 
 ## Azure (provisioned)
+
 - Subscription: `PER-MSD-JHUSSEIN-01` (`0ad7156d-4b06-4b69-b6f3-4b5d990dd024`), Sopra Steria tenant.
 - Region: **swedencentral**. Resource group: **`ai-workbench`**.
 - Resources: `log-ai-workbench` (Log Analytics), `appi-ai-workbench` (Application Insights).
@@ -50,6 +54,7 @@ _Last updated: 2026-12-07_
   (`ApplicationInsights:ConnectionString`), never in the repo.
 
 ## Solution structure (actual)
+
 ```
 ai-engineer-workbench/
 ├─ ai-engineer-workbench.slnx          # 4 projects
@@ -73,10 +78,12 @@ ai-engineer-workbench/
 │  │  └─ InfrastructureServiceCollectionExtensions.cs  # shared DefaultAzureCredential singleton
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5, 6 placeholder pages
 ```
+
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`.
 Not created yet (future slices): `samples/`, `tests/`.
 
 ## Verified
+
 - `dotnet build` (solution): 0 errors / 0 warnings. Client `tsc -b && vite build`: OK.
 - Bicep compiles (`az bicep build`).
 - `bootstrap.ps1` ran successfully → RG + both monitoring resources created in swedencentral.
@@ -84,16 +91,20 @@ Not created yet (future slices): `samples/`, `tests/`.
   `{"credentialReady":true,...}` (proves `DefaultAzureCredential` acquires an Entra token).
 
 ## How to run locally (two processes, decoupled)
+
 ```powershell
 dotnet run --project "src/Workbench.Api/Workbench.Api.csproj" --launch-profile https
 ```
+
 ```powershell
 npm --prefix "src/Workbench.Client" run dev
 ```
+
 Ports: API https 7240 / http 5240; Vite dev server 52327 (proxies `/health`, `/api`).
 Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.ps1`.
 
 ## Gotchas
+
 - Machine SDK is **.NET 11**, but projects target **net10.0**.
 - **No `@mui/*` / `@emotion/*`** — any such reference is stale.
 - Only Bootstrap **CSS** is imported; for JS widgets add `bootstrap/dist/js/bootstrap.bundle.min.js`.
@@ -105,19 +116,21 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 
 ## Slice 3 — RAG (design locked)
+
 Build order, one bite at a time with review/verification between:
+
 1. **Bicep** — Storage (+ container `rag-docs`), Azure AI Foundry (AIServices + 2
    deployments), AI Search (Basic, system-assigned MI), and RBAC. `bootstrap.ps1`
    resolves `principalId` (`az ad signed-in-user`), deploys, writes nonsecret endpoints
    to API user-secrets. **Jamal runs the deploy.**
 2. **Seed/indexing** — `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
    creates data source → index (with vectorizer) → skillset (Split + AzureOpenAIEmbedding
-   + index projections) → indexer, then runs the indexer.
+   - index projections) → indexer, then runs the indexer.
 3. **Runtime API** — `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
    vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
    Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`.
 4. **UI** — real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
    proxy.
 
-Must confirm before deploy: `text-embedding-3-small` + `gpt-4o-mini` quota in
+Must confirm before deploy: `text-embedding-3-small` + `gpt-5-mini` quota in
 swedencentral.
