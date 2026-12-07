@@ -22,6 +22,7 @@ var storageBlobDataContributor = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var cognitiveServicesOpenAIUser = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 var searchServiceContributor = '7ca78c08-252a-4471-8644-bb5ff32d4ba0'
 var searchIndexDataReader = '1407120a-92aa-4202-b7e9-c0e197c71c8f'
+var cognitiveServicesUser = 'a97b65f3-24c7-4388-baec-2e87135dc908'
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
   name: storageName
@@ -55,6 +56,17 @@ resource searchOpenAIUser 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   properties: {
     principalId: searchPrincipalId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesOpenAIUser)
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// Call Document Intelligence (Document Layout skill) for page-aware chunking.
+resource searchCogSvcUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundry.id, searchPrincipalId, cognitiveServicesUser)
+  scope: foundry
+  properties: {
+    principalId: searchPrincipalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUser)
     principalType: 'ServicePrincipal'
   }
 }

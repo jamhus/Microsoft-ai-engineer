@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Where we are
 
@@ -12,8 +12,9 @@ _Last updated: 2026-12-07_
   (`a2e001f`, `4bd9479`).
 - **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
   Azure & committed** (`f5ad0ff`, `e44c933`). `/ready` returns `credentialReady: true`.
-- **Slice 3 — RAG: in progress. Bite 1 (Bicep infra) deployed & verified against real
-  Azure; bite 2 (seed/indexing) next.** See "Slice 3 — RAG (in progress)" below.
+- **Slice 3 — RAG: in progress. Bites 1–2 (Bicep infra + seed/indexing) deployed &
+  verified against real Azure (363 page-tagged chunks); bite 3 (runtime API) next.**
+  See "Slice 3 — RAG (in progress)" below.
 
 ## Working agreement (how Jamal wants to work)
 
@@ -39,7 +40,7 @@ _Last updated: 2026-12-07_
   the developer's `az login` identity; managed identity arrives when we host.
 - **Slice 3 RAG (locked):** model host **Azure AI Foundry** (`text-embedding-3-small`
   - `gpt-5-mini`); indexing via **AI Search integrated vectorization** (indexer +
-    skillset: Split + AzureOpenAIEmbedding + index projections + query vectorizer);
+    skillset: Document Layout (text, self-chunking) + AzureOpenAIEmbedding + index projections + query vectorizer);
     retrieval **hybrid + semantic reranking** (`semanticSearch 'free'`); source = the two
     **BMW Group reports** under `docs/rag-docs`; **AI Search system-assigned managed
     identity** holds Storage Blob Data Reader + Cognitive Services OpenAI User; all
@@ -135,11 +136,12 @@ Build order, one bite at a time with review/verification between:
    MI), and RBAC. `bootstrap.ps1` resolves `principalId` from the ARM token `oid` claim
    (Graph is blocked by Conditional Access here), deploys, and writes nonsecret endpoints
    to API user-secrets. Jamal runs the deploy.
-2. **Seed/indexing — NEXT.** `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
-   creates data source → index (with vectorizer) → skillset (Split, AzureOpenAIEmbedding,
-   index projections) → indexer, then runs the indexer. First real exercise of the Search
-   managed-identity RBAC.
-3. **Runtime API** — `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
+2. **Seed/indexing — DONE, verified.** `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
+   creates data source → index (with vectorizer) → skillset (Document Layout text-mode chunking,
+   AzureOpenAIEmbedding, index projections) → indexer, then runs the indexer. Verified against real
+   Azure: 363 chunks, indexer success (2/2 docs, 0 failed), `page` populated via `locationMetadata`.
+   Requires Search API version `2026-11-01-preview` (text-mode layout properties).
+3. **Runtime API — NEXT.** `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
    vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
    Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`.
 4. **UI** — real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the

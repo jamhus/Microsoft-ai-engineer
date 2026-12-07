@@ -34,11 +34,55 @@ React (Vite)  ──HTTP──►  ASP.NET Core API (FastEndpoints)  ──SDK�
 ### RAG slice (current)
 
 The BMW reports are stored in Blob and indexed **before** the demo via **Azure AI Search
-integrated vectorization** (indexer cracks the PDFs → `SplitSkill` chunks →
-`AzureOpenAIEmbedding` embeds → index projections write one document per chunk). At runtime
-the API runs a **hybrid (BM25 + vector) + semantic** query — the query is embedded by the
-search service's vectorizer — then grounds an **Azure AI Foundry** chat response and returns
+integrated vectorization**: an indexer reads each PDF, **Azure AI Document Intelligence**
+cracks it into layout-aware text and chunks it into fixed-size, page-tagged pieces, each piece
+is embedded, and one index document is written per chunk (with its source file and page). At runtime the API runs a
+**hybrid (BM25 + vector) + semantic** query — the query text is embedded by the search
+service's own *vectorizer* — then grounds an **Azure AI Foundry** chat response and returns
 the answer with source/page citations. No upload or indexing happens in the UI.
+
+## How the RAG slice works
+
+A worked example of **Retrieval-Augmented Generation (RAG)** on Azure. If you're new to Azure
+AI Search, here's what each moving part does.
+
+### Seed time (once, before the demo) — `setup/Workbench.Setup`
+
+Run by `bootstrap.ps1` after the infrastructure is deployed. It turns PDFs into searchable,
+vectorized chunks:
+
+1. **Upload** the BMW PDFs to Blob Storage.
+2. **Data source** — tells Azure AI Search where the PDFs live (connected with the search
+   service's managed identity — no keys).
+3. **Index** (`rag-index`) — the *shape* of the searchable data. Each row is one **chunk** and
+   holds `chunk` (the text, for keyword search), `text_vector` (its embedding, for vector
+   search), plus `title` and `page` for citations.
+4. **Skillset** — the *processing pipeline* applied to each PDF:
+   - **Document Intelligence Layout skill** (text mode) cracks the PDF into layout-aware text and
+     chunks it into fixed-size pieces (`chunkingProperties`: 8000 characters, 1000 overlap), each
+     tagged with its page via `locationMetadata`.
+   - **Azure OpenAI embedding skill** turns each chunk's text into a vector.
+   - **Index projections** write one index row per chunk (the "fan-out").
+5. **Indexer** ties data source → skillset → index together and runs the whole pipeline.
+
+> **Chunk vs. page:** a chunk is a *fixed-size slice of text* (~8000 chars, with overlap), not a
+> page. A chunk can cross a page boundary, so the stored `page` is *where the chunk is located*
+> (its start page) — used as a best-effort citation.
+
+### Query time (per question) — the API
+
+1. The question is sent to Azure AI Search, whose **vectorizer** embeds it with the same model
+   used at seed time (so document and query vectors are comparable).
+2. A **hybrid** search runs — BM25 keyword matching on `chunk` **plus** vector similarity on
+   `text_vector` — fused, then re-ordered by the **semantic** ranker.
+3. The top chunks (with `title` and `page`) go into a grounded prompt for the **Azure AI
+   Foundry** chat model, which answers *only* from that context and cites its sources.
+
+### Two models, two jobs
+
+- **`text-embedding-3-small`** — turns text into vectors (documents at seed time, the question at
+  query time).
+- **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
 ## Tech stack
 
@@ -66,7 +110,9 @@ src/
 - ✅ **Foundation** — solution, four projects, React shell with six routes, `/health` + `/ready`.
 - ✅ **Infrastructure (minimal)** — Log Analytics + Application Insights, deployed and verified
   against real Azure (`/ready` returns `credentialReady: true`).
-- 🚧 **RAG** — infrastructure (Bicep) authored; seed, API and UI in progress.
+- 🚧 **RAG** — Azure infrastructure (Storage, AI Foundry, AI Search + RBAC) deployed and
+  verified; the seed/indexing pipeline (`setup/Workbench.Setup`) is built and wired into
+  `bootstrap.ps1`; the runtime API and chat UI are next.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 

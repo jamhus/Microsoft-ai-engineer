@@ -21,9 +21,24 @@ Region **swedencentral**, resource group **`ai-workbench`**:
 | Log Analytics workspace | `log-ai-workbench` |
 | Application Insights | `appi-ai-workbench` |
 
-AI services (OpenAI/Foundry, AI Search, Cosmos, Document Intelligence, Speech,
-Vision, Language) are **not** provisioned here — each is added in the slice that
-uses it, with its own RBAC.
+The RAG slice (below) adds Storage, Azure AI Foundry and Azure AI Search. The remaining
+AI services (Cosmos, Speech, Vision, Language) are **not** provisioned yet — each is added
+in the slice that uses it, with its own RBAC.
+
+## RAG slice (Slice 3)
+In the same resource group, the RAG slice adds:
+
+| Resource | Name |
+|---|---|
+| Storage account + `rag-docs` container | `st…` (unique suffix) |
+| Azure AI Foundry (AIServices) + `text-embedding-3-small`, `gpt-5-mini` | `aif-ai-workbench` |
+| Azure AI Search (Basic, system-assigned identity) | `srch-…` (unique suffix) |
+| Role assignments (Search identity + your identity) | — |
+
+After deploying, `bootstrap.ps1` runs the **RAG seed** (`setup/Workbench.Setup`): it uploads
+the BMW PDFs to Blob and builds the Azure AI Search integrated-vectorization pipeline
+(data source, index, skillset, indexer), then runs the indexer. See the
+[RAG walkthrough](../README.md#how-the-rag-slice-works) for how it works.
 
 ## Run the bootstrap
 ```powershell
@@ -31,9 +46,9 @@ uses it, with its own RBAC.
 ```
 Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`.
 
-The script is idempotent: it ensures the resource group, deploys the Bicep
-monitoring module, and stores the nonsecret App Insights connection string in the
-API's user-secrets (`ApplicationInsights:ConnectionString`).
+The script is idempotent: it ensures the resource group, deploys the Bicep (monitoring +
+the RAG slice), stores the nonsecret endpoints in the API's user-secrets, and runs the RAG
+seed. Re-running converges without duplicate data or destructive changes.
 
 ## Run the app locally (decoupled)
 ```powershell

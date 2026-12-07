@@ -6,4 +6,5 @@
   <Project Path="src/Workbench.Api/Workbench.Api.csproj" />
   <Project Path="src/Workbench.Contracts/Workbench.Contracts.csproj" />
   <Project Path="src/Workbench.Infrastructure/Workbench.Infrastructure.csproj" />
+  <Project Path="setup/Workbench.Setup/Workbench.Setup.csproj" />
 </Solution>

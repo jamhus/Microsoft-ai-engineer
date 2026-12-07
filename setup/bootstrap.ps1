@@ -27,7 +27,9 @@ $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
 $bicep    = Join-Path $repoRoot 'infra/main.bicep'
 $params   = Join-Path $repoRoot 'infra/parameters/dev.bicepparam'
-$apiProj  = Join-Path $repoRoot 'src/Workbench.Api/Workbench.Api.csproj'
+$apiProj   = Join-Path $repoRoot 'src/Workbench.Api/Workbench.Api.csproj'
+$setupProj = Join-Path $repoRoot 'setup/Workbench.Setup/Workbench.Setup.csproj'
+$ragDocsPath = Join-Path $repoRoot 'docs/rag-docs'
 
 Write-Host "==> Checking Azure CLI sign-in..." -ForegroundColor Cyan
 $null = az account show -o none 2>$null
@@ -86,6 +88,19 @@ dotnet user-secrets set "Rag:BlobEndpoint"        $outputs.blobEndpoint.value   
 dotnet user-secrets set "Rag:StorageAccount"      $outputs.storageName.value            --project $apiProj | Out-Null
 dotnet user-secrets set "Rag:ContainerName"       $outputs.ragContainerName.value       --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store RAG endpoint user-secrets." }
+
+Write-Host "==> Seeding RAG index (upload PDFs + integrated vectorization)" -ForegroundColor Cyan
+$storageResourceId = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.Storage/storageAccounts/$($outputs.storageName.value)"
+dotnet run --project $setupProj -- `
+    --search-endpoint      $outputs.searchEndpoint.value `
+    --foundry-endpoint     $outputs.foundryEndpoint.value `
+    --embedding-deployment $outputs.embeddingDeploymentName.value `
+    --blob-endpoint        $outputs.blobEndpoint.value `
+    --storage-resource-id  $storageResourceId `
+    --container            $outputs.ragContainerName.value `
+    --index-name           'rag-index' `
+    --rag-docs-path        $ragDocsPath
+if ($LASTEXITCODE -ne 0) { throw "RAG seed failed." }
 
 Write-Host ""
 Write-Host "Bootstrap complete." -ForegroundColor Green
