@@ -12,8 +12,8 @@ _Last updated: 2026-12-07_
   (`a2e001f`, `4bd9479`).
 - **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
   Azure & committed** (`f5ad0ff`, `e44c933`). `/ready` returns `credentialReady: true`.
-- **Slice 3 — RAG: design LOCKED, implementation in progress (bite 1: Bicep).**
-  See "Slice 3 — RAG (design locked)" below.
+- **Slice 3 — RAG: in progress. Bite 1 (Bicep infra) deployed & verified against real
+  Azure; bite 2 (seed/indexing) next.** See "Slice 3 — RAG (in progress)" below.
 
 ## Working agreement (how Jamal wants to work)
 
@@ -49,9 +49,14 @@ _Last updated: 2026-12-07_
 
 - Subscription: `PER-MSD-JHUSSEIN-01` (`0ad7156d-4b06-4b69-b6f3-4b5d990dd024`), Sopra Steria tenant.
 - Region: **swedencentral**. Resource group: **`ai-workbench`**.
-- Resources: `log-ai-workbench` (Log Analytics), `appi-ai-workbench` (Application Insights).
+- Resources (Slice 2): `log-ai-workbench` (Log Analytics), `appi-ai-workbench` (Application Insights).
+- Resources (Slice 3, deployed & verified): `staiworkbenchrjeswxql` (Storage + container
+  `rag-docs`), `srch-ai-workbench-rjeswx` (AI Search, Basic, system-assigned MI),
+  `aif-ai-workbench` (AI Foundry; deployments `text-embedding-3-small` + `gpt-5-mini`, both
+  Succeeded; auto-created child `aif-ai-workbench-project`). RBAC assigned via Bicep.
 - App Insights connection string is stored in the API's **user-secrets**
-  (`ApplicationInsights:ConnectionString`), never in the repo.
+  (`ApplicationInsights:ConnectionString`), never in the repo. RAG endpoints are under
+  `Rag:*` (nonsecret).
 
 ## Solution structure (actual)
 
@@ -112,25 +117,32 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   startup if no connection string, so App Insights is wired **only when the connection
   string is configured** (`Program.cs`). The app runs fine locally without it.
 - `/ready` first call ~8 s while `DefaultAzureCredential` probes its chain, then cached.
-- `bootstrap.ps1` needs `az login`; runs on Windows PowerShell 5.1 and 7+.
+- `bootstrap.ps1` needs `az login`; runs on Windows PowerShell 5.1 and 7+. It reads the
+  deployer `oid` from the ARM access token because **Conditional Access blocks Microsoft
+  Graph** here (`az ad signed-in-user` fails); pass `-PrincipalId <id>` to override.
+- **swedencentral model quirks:** `text-embedding-3-small` only deploys with the
+  **GlobalStandard** SKU; `gpt-4o-mini` is deprecating there, so RAG uses **gpt-5-mini**.
+- `gpt-5-mini` is a reasoning model — call it with `max_completion_tokens` (not `max_tokens`)
+  and no `temperature` (relevant in bite 3).
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 
-## Slice 3 — RAG (design locked)
+## Slice 3 — RAG (in progress)
 
 Build order, one bite at a time with review/verification between:
 
-1. **Bicep** — Storage (+ container `rag-docs`), Azure AI Foundry (AIServices + 2
-   deployments), AI Search (Basic, system-assigned MI), and RBAC. `bootstrap.ps1`
-   resolves `principalId` (`az ad signed-in-user`), deploys, writes nonsecret endpoints
-   to API user-secrets. **Jamal runs the deploy.**
-2. **Seed/indexing** — `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
-   creates data source → index (with vectorizer) → skillset (Split + AzureOpenAIEmbedding
-   - index projections) → indexer, then runs the indexer.
+1. **Bicep — DONE, deployed & verified.** Storage (+ container `rag-docs`), Azure AI
+   Foundry (AIServices + embedding & chat deployments), AI Search (Basic, system-assigned
+   MI), and RBAC. `bootstrap.ps1` resolves `principalId` from the ARM token `oid` claim
+   (Graph is blocked by Conditional Access here), deploys, and writes nonsecret endpoints
+   to API user-secrets. Jamal runs the deploy.
+2. **Seed/indexing — NEXT.** `setup/Workbench.Setup` (C#) uploads the BMW PDFs to Blob and
+   creates data source → index (with vectorizer) → skillset (Split, AzureOpenAIEmbedding,
+   index projections) → indexer, then runs the indexer. First real exercise of the Search
+   managed-identity RBAC.
 3. **Runtime API** — `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
    vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
    Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`.
 4. **UI** — real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
    proxy.
 
-Must confirm before deploy: `text-embedding-3-small` + `gpt-5-mini` quota in
-swedencentral.
+Bite 1 deployed and verified; both models confirmed available in swedencentral.
