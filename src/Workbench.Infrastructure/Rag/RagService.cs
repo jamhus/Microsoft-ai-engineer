@@ -40,7 +40,11 @@ public class RagService
             QueryType = SearchQueryType.Semantic,
             SemanticSearch = new SemanticSearchOptions
             {
-                SemanticConfigurationName = _options.SemanticConfiguration
+                SemanticConfigurationName = _options.SemanticConfiguration,
+                // Ask the semantic ranker for an extractive caption: the most relevant
+                // passage of each chunk, so citations show where the answer actually is
+                // instead of the page header at the chunk's start (AI-103 semantic captions).
+                QueryCaption = new(QueryCaptionType.Extractive)
             },
             VectorSearch = new VectorSearchOptions
             {
@@ -71,10 +75,15 @@ public class RagService
             int? page = doc.TryGetValue("page", out var p) && p is not null ? Convert.ToInt32(p) : null;
             double? score = result.SemanticSearch?.RerankerScore ?? result.Score;
 
+            // Prefer the semantic ranker's extractive caption (the relevant passage) for the
+            // displayed snippet; fall back to the chunk's start only if no caption came back.
+            var caption = result.SemanticSearch?.Captions?.FirstOrDefault()?.Text;
+            var snippet = !string.IsNullOrWhiteSpace(caption) ? caption! : Snippet(chunk);
+
             context.AppendLine($"[{n}] (source: {title}, page: {page?.ToString() ?? "n/a"})");
             context.AppendLine(chunk);
             context.AppendLine();
-            citations.Add(new RagCitation(title, page, Snippet(chunk), score));
+            citations.Add(new RagCitation(title, page, snippet, score));
             n++;
         }
 

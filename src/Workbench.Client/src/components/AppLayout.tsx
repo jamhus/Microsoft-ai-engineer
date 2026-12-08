@@ -8,7 +8,7 @@ export default function AppLayout() {
         className="d-flex flex-column flex-shrink-0 p-3 text-bg-dark"
         style={{ width: 260 }}
       >
-        <span className="fs-5 fw-semibold mb-3 px-2">AI Engineer Workbench</span>
+        <span className="fs-4 fw-semibold mb-3 px-2">AI Engineer Workbench</span>
         <ul className="nav nav-pills flex-column mb-auto gap-1">
           {navItems.map((item) => (
             <li className="nav-item" key={item.path}>
