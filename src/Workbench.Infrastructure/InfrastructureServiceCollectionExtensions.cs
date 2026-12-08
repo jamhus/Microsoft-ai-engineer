@@ -1,6 +1,10 @@
+using Azure.AI.OpenAI;
 using Azure.Core;
 using Azure.Identity;
+using Azure.Search.Documents;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Workbench.Infrastructure.Rag;
 
 namespace Workbench.Infrastructure;
 
@@ -16,6 +20,31 @@ public static class InfrastructureServiceCollectionExtensions
     public static IServiceCollection AddWorkbenchInfrastructure(this IServiceCollection services)
     {
         services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the RAG runtime services: an Azure AI Search client bound to the index,
+    /// an Azure AI Foundry chat client, and the <see cref="RagService"/> orchestrator.
+    /// Endpoints/names are nonsecret config under "Rag"; auth stays Entra-only (ADR 007).
+    /// Clients are created lazily, so the app still starts if RAG config is absent.
+    /// </summary>
+    public static IServiceCollection AddRagServices(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new RagOptions
+        {
+            SearchEndpoint = config["Rag:SearchEndpoint"] ?? "",
+            SearchIndexName = config["Rag:SearchIndexName"] ?? "rag-index",
+            FoundryEndpoint = config["Rag:FoundryEndpoint"] ?? "",
+            ChatDeployment = config["Rag:ChatDeployment"] ?? "",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton(sp => new SearchClient(
+            new Uri(options.SearchEndpoint), options.SearchIndexName, sp.GetRequiredService<TokenCredential>()));
+        services.AddSingleton(sp => new AzureOpenAIClient(
+            new Uri(options.FoundryEndpoint), sp.GetRequiredService<TokenCredential>()));
+        services.AddSingleton<RagService>();
         return services;
     }
 }

@@ -12,8 +12,8 @@ _Last updated: 2026-12-08_
   (`a2e001f`, `4bd9479`).
 - **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
   Azure & committed** (`f5ad0ff`, `e44c933`). `/ready` returns `credentialReady: true`.
-- **Slice 3 — RAG: in progress. Bites 1–2 (Bicep infra + seed/indexing) deployed &
-  verified against real Azure (363 page-tagged chunks); bite 3 (runtime API) next.**
+- **Slice 3 — RAG: in progress. Bites 1–3 (Bicep infra + seed/indexing + runtime API)
+  working & verified against real Azure (grounded answers with page citations); bite 4 (UI) next.**
   See "Slice 3 — RAG (in progress)" below.
 
 ## Working agreement (how Jamal wants to work)
@@ -123,8 +123,9 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   Graph** here (`az ad signed-in-user` fails); pass `-PrincipalId <id>` to override.
 - **swedencentral model quirks:** `text-embedding-3-small` only deploys with the
   **GlobalStandard** SKU; `gpt-4o-mini` is deprecating there, so RAG uses **gpt-5-mini**.
-- `gpt-5-mini` is a reasoning model — call it with `max_completion_tokens` (not `max_tokens`)
-  and no `temperature` (relevant in bite 3).
+- `gpt-5-mini` is a reasoning model: send **no** max-tokens/temperature params. `Azure.AI.OpenAI`
+  2.1.0 serializes `MaxOutputTokenCount` as the legacy `max_tokens`, which the model rejects
+  (HTTP 400); omit it and the model uses its default.
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 
 ## Slice 3 — RAG (in progress)
@@ -141,10 +142,11 @@ Build order, one bite at a time with review/verification between:
    AzureOpenAIEmbedding, index projections) → indexer, then runs the indexer. Verified against real
    Azure: 363 chunks, indexer success (2/2 docs, 0 failed), `page` populated via `locationMetadata`.
    Requires Search API version `2026-11-01-preview` (text-mode layout properties).
-3. **Runtime API — NEXT.** `Features/Rag/PostRagChat.cs`; hybrid + semantic query (the
-   vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
-   Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`.
-4. **UI** — real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
+3. **Runtime API — DONE, verified end-to-end.** `Features/Rag/PostRagChat.cs`; hybrid + semantic
+   query (the vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
+   Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`. Verified:
+   grounded answer with page citations and semantic reranker scores.
+4. **UI — NEXT.** real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
    proxy.
 
 Bite 1 deployed and verified; both models confirmed available in swedencentral.
