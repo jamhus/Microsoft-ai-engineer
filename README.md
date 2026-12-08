@@ -12,7 +12,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 
 | # | Page | What it demonstrates | Status |
 |---|------|----------------------|--------|
-| 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | 🚧 In progress |
+| 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
 | 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over synthetic reviews | ⬜ Planned |
 | 3 | **Content** | Handwriting extraction + advanced Swedish invoice analysis (Document Intelligence → Cosmos) | ⬜ Planned |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML role-based text-to-speech | ⬜ Planned |
@@ -31,7 +31,7 @@ React (Vite)  ──HTTP──►  ASP.NET Core API (FastEndpoints)  ──SDK�
   connection strings or secrets** — data-plane access is granted via RBAC.
 - **Locally:** your `az login` identity. **When hosted:** a managed identity with scoped roles.
 
-### RAG slice (current)
+### RAG slice
 
 The BMW reports are stored in Blob and indexed **before** the demo via **Azure AI Search
 integrated vectorization**: an indexer reads each PDF, **Azure AI Document Intelligence**
@@ -77,6 +77,13 @@ vectorized chunks:
    `text_vector` — fused, then re-ordered by the **semantic** ranker.
 3. The top chunks (with `title` and `page`) go into a grounded prompt for the **Azure AI
    Foundry** chat model, which answers *only* from that context and cites its sources.
+4. Each citation shown in the UI uses the semantic ranker's **extractive caption** — the most
+   relevant passage of the chunk — so you see the sentence that supports the answer rather than
+   the chunk's opening page-header text.
+
+The UI is a chat-style page (`RagChatPage.tsx`): a conversation thread with a collapsible
+**Sources** list per answer. Each question is answered independently — there is no multi-turn
+memory in this slice.
 
 ### Two models, two jobs
 
@@ -110,9 +117,11 @@ src/
 - ✅ **Foundation** — solution, four projects, React shell with six routes, `/health` + `/ready`.
 - ✅ **Infrastructure (minimal)** — Log Analytics + Application Insights, deployed and verified
   against real Azure (`/ready` returns `credentialReady: true`).
-- 🚧 **RAG** — Azure infrastructure (Storage, AI Foundry, AI Search + RBAC) deployed and
-  verified; the seed/indexing pipeline (`setup/Workbench.Setup`) is built and wired into
-  `bootstrap.ps1`; the runtime API and chat UI are next.
+- ✅ **RAG** — end-to-end and verified against real Azure. Infrastructure (Storage, AI Foundry,
+  AI Search + RBAC) deployed; the seed/indexing pipeline (`setup/Workbench.Setup`) builds the
+  AI Search integrated-vectorization objects via `bootstrap.ps1`; the runtime API
+  (`POST /api/rag/chat`, hybrid + semantic retrieval) returns grounded answers with page-level
+  citations, shown in a chat-style React UI.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 

@@ -144,9 +144,9 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (HTTP 400); omit it and the model uses its default.
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 
-## Slice 3 — RAG (in progress)
+## Slice 3 — RAG (complete)
 
-Build order, one bite at a time with review/verification between:
+Built one bite at a time with review/verification between; all four done:
 
 1. **Bicep — DONE, deployed & verified.** Storage (+ container `rag-docs`), Azure AI
    Foundry (AIServices + embedding & chat deployments), AI Search (Basic, system-assigned
@@ -162,7 +162,14 @@ Build order, one bite at a time with review/verification between:
    query (the vectorizer embeds the question) → Foundry chat → answer + citations (file + page).
    Registers `SearchClient` + Foundry chat client; contracts in `Workbench.Contracts`. Verified:
    grounded answer with page citations and semantic reranker scores.
-4. **UI — NEXT.** real `RagChatPage.tsx` (question, answer, citations, loading/errors) via the
-   proxy.
+4. **UI — DONE.** Chat-style `RagChatPage.tsx`: conversation thread (user/answer bubbles),
+   composer pinned at the bottom, example-question starters, a "Thinking…" indicator, and a
+   collapsible **Sources** list per answer (file · page · score · caption). Calls
+   `POST /api/rag/chat` via the Vite proxy. Each question is answered independently (the API
+   is stateless — no multi-turn memory, by design for this slice).
 
-Bite 1 deployed and verified; both models confirmed available in swedencentral.
+**Runtime note:** citation snippets come from Azure AI Search **semantic captions**
+(`QueryCaption(Extractive)` in `RagService`) — the relevant passage, not the chunk's opening
+page-header band. No re-index was needed. Markdown output mode was deliberately **not** used:
+it would lose per-section `pageNumber` (undocumented in markdown mode) and the character-based
+`chunkingProperties` (text-mode only), re-breaking page citations and chunk sizing.
