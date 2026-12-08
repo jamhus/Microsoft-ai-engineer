@@ -1,7 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { navItems } from '../navItems';
 
-export default function AppLayout() {
+const AppLayout = () => {
   return (
     <div className="d-flex min-vh-100">
       <aside
@@ -31,4 +31,6 @@ export default function AppLayout() {
       </main>
     </div>
   );
-}
+};
+
+export default AppLayout;

@@ -7,7 +7,7 @@ import SpeechPage from './pages/SpeechPage';
 import ImageStudioPage from './pages/ImageStudioPage';
 import AiLanguagePage from './pages/AiLanguagePage';
 
-export default function App() {
+const App = () => {
   return (
     <Routes>
       <Route element={<AppLayout />}>
@@ -22,4 +22,6 @@ export default function App() {
       </Route>
     </Routes>
   );
-}
+};
+
+export default App;

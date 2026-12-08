@@ -26,7 +26,7 @@ const EXAMPLE_QUESTIONS = [
   "What is BMW's equality and diversity results?",
 ];
 
-export default function RagChatPage() {
+const RagChatPage = () => {
   const [question, setQuestion] = useState('');
   const [loading, setLoading] = useState(false);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -37,7 +37,7 @@ export default function RagChatPage() {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [turns, loading]);
 
-  async function runQuestion(q: string) {
+  const runQuestion = async (q: string) => {
     const trimmed = q.trim();
     if (!trimmed || loading) return;
 
@@ -67,7 +67,7 @@ export default function RagChatPage() {
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const ask = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -134,10 +134,12 @@ export default function RagChatPage() {
       </div>
     </div>
   );
-}
+};
+
+export default RagChatPage;
 
 /** Welcome screen shown when the conversation is empty. */
-function EmptyState({ onPick }: { onPick: (q: string) => void }) {
+const EmptyState = ({ onPick }: { onPick: (q: string) => void }) => {
   return (
     <div className="m-auto text-center" style={{ maxWidth: 620 }}>
       <i className="bi bi-chat-square-text fs-1 text-secondary" aria-hidden="true" />
@@ -158,10 +160,10 @@ function EmptyState({ onPick }: { onPick: (q: string) => void }) {
       </div>
     </div>
   );
-}
+};
 
 /** A single conversation turn: user question, grounded answer, or an error. */
-function Bubble({ turn }: { turn: Turn }) {
+const Bubble = ({ turn }: { turn: Turn }) => {
   if (turn.role === 'user') {
     return (
       <div className="d-flex justify-content-end">
@@ -219,4 +221,4 @@ function Bubble({ turn }: { turn: Turn }) {
       </div>
     </div>
   );
-}
+};

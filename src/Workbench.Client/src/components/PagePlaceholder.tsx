@@ -5,7 +5,7 @@ interface PagePlaceholderProps {
   icon?: string;
 }
 
-export default function PagePlaceholder({ title, description, icon }: PagePlaceholderProps) {
+const PagePlaceholder = ({ title, description, icon }: PagePlaceholderProps) => {
   return (
     <div className="px-0" style={{ maxWidth: 820 }}>
       <div className="d-flex align-items-center gap-2 mb-2">
@@ -22,4 +22,6 @@ export default function PagePlaceholder({ title, description, icon }: PagePlaceh
       </div>
     </div>
   );
-}
+};
+
+export default PagePlaceholder;
