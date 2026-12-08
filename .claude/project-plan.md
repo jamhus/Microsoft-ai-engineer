@@ -17,7 +17,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ## Six pages, in navigation order
 
 ### 1. RAG Chat
-- Source: the two **BMW Group reports** (2022 + ESG 2024) under `docs/rag-docs`, uploaded to Azure Blob Storage and indexed **before** the demo through setup code, not React.
+- Source: the two **BMW Group reports** (2022 + ESG 2024) under `samples/rag-docs`, uploaded to Azure Blob Storage and indexed **before** the demo through setup code, not React.
 - Model host: **Azure AI Foundry** — `text-embedding-3-small` (embeddings) + `gpt-5-mini` (chat).
 - Indexing: **Azure AI Search integrated vectorization** — the **Document Layout skill** (text mode) cracks the PDFs into layout-aware text and chunks them (fixed size, with page metadata), `AzureOpenAIEmbedding` embeds each chunk, and index projections write one document per chunk with source file + page; a query-time vectorizer embeds the question.
 - Retrieval: **hybrid (BM25 + vector) + semantic reranking** (`semanticSearch 'free'`).
@@ -94,14 +94,13 @@ Microsoft-ai-engineer/
 │   └── parameters/                 # environment-specific nonsecret settings
 ├── setup/                          # repeatable data-plane bootstrap/seed code
 ├── samples/
-│   ├── rag/
-│   ├── destinations/
+│   ├── rag-docs/                    # RAG source PDFs (BMW Group reports)
+│   ├── destinations/               # synthetic destination reviews (Slice 4)
 │   ├── content/
 │   ├── images/
 │   └── audio/
 ├── tests/
 └── docs/
-    ├── rag-docs/                    # RAG source PDFs (BMW Group reports)
     └── setup.md
 ```
 

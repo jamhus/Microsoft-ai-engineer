@@ -29,7 +29,7 @@ Change an accepted decision only after explicit discussion and approval by Jamal
 | 023 | RAG model host is Azure AI Foundry (AIServices account), Entra-only; embedding + chat deployments via Bicep                                                                                                       | Accepted |
 | 024 | RAG indexing uses Azure AI Search integrated vectorization (data source + skillset: Document Layout skill in text mode with built-in chunking + AzureOpenAIEmbedding + index projections + indexer + query vectorizer); no custom chunking/embedding pipeline for RAG | Accepted |
 | 025 | RAG retrieval is hybrid (BM25 + vector) + semantic reranking (semanticSearch 'free'); the interactive retrieval-mode comparison stays in Slice 4                                                                  | Accepted |
-| 026 | RAG source is a prepared document set — the two BMW Group reports (2022, ESG 2024) under docs/rag-docs — pre-indexed via setup; clarifies ADR 011 "single PDF"; still no UI upload/runtime indexing               | Accepted |
+| 026 | RAG source is a prepared document set — the two BMW Group reports (2022, ESG 2024) under samples/rag-docs — pre-indexed via setup; clarifies ADR 011 "single PDF"; still no UI upload/runtime indexing               | Accepted |
 | 027 | Azure AI Search uses a system-assigned managed identity with Storage Blob Data Reader + Cognitive Services OpenAI User; Search/Storage/Foundry data-plane access is RBAC-only (disableLocalAuth, no keys)         | Accepted |
 | 028 | RAG models: text-embedding-3-small (embeddings) + gpt-5-mini (chat). gpt-4o-mini was dropped (deprecating in swedencentral); text-embedding-3-small requires the GlobalStandard SKU there                          | Accepted |
 

@@ -44,7 +44,7 @@ _Last updated: 2026-12-08_
   - `gpt-5-mini`); indexing via **AI Search integrated vectorization** (indexer +
     skillset: Document Layout (text, self-chunking) + AzureOpenAIEmbedding + index projections + query vectorizer);
     retrieval **hybrid + semantic reranking** (`semanticSearch 'free'`); source = the two
-    **BMW Group reports** under `docs/rag-docs`; **AI Search system-assigned managed
+    **BMW Group reports** under `samples/rag-docs`; **AI Search system-assigned managed
     identity** holds Storage Blob Data Reader + Cognitive Services OpenAI User; all
     Search/Storage/Foundry data-plane access is RBAC-only. (ADR 023–028.)
 
@@ -79,8 +79,10 @@ ai-engineer-workbench/
 │  ├─ bootstrap.ps1                    # idempotent: deploy, write Rag:* secrets, run seeder
 │  └─ Workbench.Setup/                 # C# console: upload PDFs + build AI Search objects
 ├─ docs/
-│  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify
-│  └─ rag-docs/                        # BMW Group report PDFs (RAG source set)
+│  └─ setup.md                         # prerequisites + how to bootstrap/run/verify
+├─ samples/
+│  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
+│  └─ destinations/reviews.json        # synthetic destination reviews (Slice 4 source)
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
 │  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices

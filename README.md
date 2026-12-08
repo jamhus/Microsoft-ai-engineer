@@ -104,7 +104,8 @@ memory in this slice.
 .claude/        # locked baseline: project plan, architecture decisions, current state
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling
-docs/           # setup guide + RAG source documents (docs/rag-docs)
+samples/        # source data: rag-docs (BMW PDFs), destinations (reviews)
+docs/           # setup guide (setup.md)
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the six pages and UI

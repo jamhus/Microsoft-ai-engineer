@@ -20,6 +20,8 @@ param(
     [string]$SubscriptionId = '0ad7156d-4b06-4b69-b6f3-4b5d990dd024',
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
+    [ValidateSet('all', 'rag', 'destinations')]
+    [string]$Seed           = 'all',
     [string]$PrincipalId    = ''
 )
 
@@ -29,7 +31,8 @@ $bicep    = Join-Path $repoRoot 'infra/main.bicep'
 $params   = Join-Path $repoRoot 'infra/parameters/dev.bicepparam'
 $apiProj   = Join-Path $repoRoot 'src/Workbench.Api/Workbench.Api.csproj'
 $setupProj = Join-Path $repoRoot 'setup/Workbench.Setup/Workbench.Setup.csproj'
-$ragDocsPath = Join-Path $repoRoot 'docs/rag-docs'
+$ragDocsPath = Join-Path $repoRoot 'samples/rag-docs'
+$reviewsPath = Join-Path $repoRoot 'samples/destinations/reviews.json'
 
 Write-Host "==> Checking Azure CLI sign-in..." -ForegroundColor Cyan
 $null = az account show -o none 2>$null
@@ -89,18 +92,43 @@ dotnet user-secrets set "Rag:StorageAccount"      $outputs.storageName.value    
 dotnet user-secrets set "Rag:ContainerName"       $outputs.ragContainerName.value       --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store RAG endpoint user-secrets." }
 
-Write-Host "==> Seeding RAG index (upload PDFs + integrated vectorization)" -ForegroundColor Cyan
+# Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
+# seed does not re-index the other (e.g. -Seed destinations leaves the BMW index alone).
 $storageResourceId = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.Storage/storageAccounts/$($outputs.storageName.value)"
-dotnet run --project $setupProj -- `
-    --search-endpoint      $outputs.searchEndpoint.value `
-    --foundry-endpoint     $outputs.foundryEndpoint.value `
-    --embedding-deployment $outputs.embeddingDeploymentName.value `
-    --blob-endpoint        $outputs.blobEndpoint.value `
-    --storage-resource-id  $storageResourceId `
-    --container            $outputs.ragContainerName.value `
-    --index-name           'rag-index' `
-    --rag-docs-path        $ragDocsPath
-if ($LASTEXITCODE -ne 0) { throw "RAG seed failed." }
+
+if ($Seed -in @('all', 'rag')) {
+    Write-Host "==> Seeding RAG index (upload PDFs + integrated vectorization)" -ForegroundColor Cyan
+    dotnet run --project $setupProj -- `
+        --seed                 rag `
+        --search-endpoint      $outputs.searchEndpoint.value `
+        --foundry-endpoint     $outputs.foundryEndpoint.value `
+        --embedding-deployment $outputs.embeddingDeploymentName.value `
+        --blob-endpoint        $outputs.blobEndpoint.value `
+        --storage-resource-id  $storageResourceId `
+        --container            $outputs.ragContainerName.value `
+        --index-name           'rag-index' `
+        --rag-docs-path        $ragDocsPath
+    if ($LASTEXITCODE -ne 0) { throw "RAG seed failed." }
+}
+else {
+    Write-Host "==> Skipping RAG seed (-Seed $Seed)" -ForegroundColor DarkGray
+}
+
+if ($Seed -in @('all', 'destinations')) {
+    Write-Host "==> Seeding destinations index (reviews + sentiment + vectors)" -ForegroundColor Cyan
+    dotnet run --project $setupProj -- `
+        --seed                 destinations `
+        --search-endpoint      $outputs.searchEndpoint.value `
+        --foundry-endpoint     $outputs.foundryEndpoint.value `
+        --embedding-deployment $outputs.embeddingDeploymentName.value `
+        --blob-endpoint        $outputs.blobEndpoint.value `
+        --storage-resource-id  $storageResourceId `
+        --reviews-path         $reviewsPath
+    if ($LASTEXITCODE -ne 0) { throw "Destinations seed failed." }
+}
+else {
+    Write-Host "==> Skipping destinations seed (-Seed $Seed)" -ForegroundColor DarkGray
+}
 
 Write-Host ""
 Write-Host "Bootstrap complete." -ForegroundColor Green
