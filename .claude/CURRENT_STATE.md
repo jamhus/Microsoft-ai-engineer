@@ -12,9 +12,11 @@ _Last updated: 2026-12-08_
   (`a2e001f`, `4bd9479`).
 - **Slice 2 — Infrastructure, minimal (step 2): COMPLETE, verified against real
   Azure & committed** (`f5ad0ff`, `e44c933`). `/ready` returns `credentialReady: true`.
-- **Slice 3 — RAG: in progress. Bites 1–3 (Bicep infra + seed/indexing + runtime API)
-  working & verified against real Azure (grounded answers with page citations); bite 4 (UI) next.**
-  See "Slice 3 — RAG (in progress)" below.
+- **Slice 3 — RAG: COMPLETE & verified against real Azure.** All four bites (Bicep infra,
+  seed/indexing, runtime API, chat UI) done end-to-end: grounded answers with page-level
+  citations, shown in a chat-style React UI. See "Slice 3 — RAG (complete)" below.
+- **Slice 4 — AI Search: NEXT (not started).** Synthetic reviews; Text / Vector / Hybrid
+  retrieval and optional semantic reranking; filters; visual pipeline. Awaiting explicit go.
 
 ## Working agreement (how Jamal wants to work)
 
@@ -63,29 +65,39 @@ _Last updated: 2026-12-08_
 
 ```
 ai-engineer-workbench/
-├─ ai-engineer-workbench.slnx          # 4 projects
+├─ ai-engineer-workbench.slnx          # 5 projects
 ├─ .claude/                            # baseline docs + this file
 ├─ infra/
 │  ├─ main.bicep                       # RG-scoped; calls modules, exposes outputs
 │  ├─ modules/monitoring.bicep         # Log Analytics + Application Insights
+│  ├─ modules/storage.bicep            # Blob + rag-docs container (RBAC-only, no keys)
+│  ├─ modules/foundry.bicep            # AI Foundry (AIServices) + embedding & chat deployments
+│  ├─ modules/search.bicep             # AI Search (Basic, system-assigned managed identity)
+│  ├─ modules/rbac.bicep               # data-plane role assignments (Search-MI + dev principal)
 │  └─ parameters/dev.bicepparam        # location=swedencentral, baseName=ai-workbench
 ├─ setup/
-│  └─ bootstrap.ps1                    # idempotent: ensure RG, deploy, store conn string
+│  ├─ bootstrap.ps1                    # idempotent: deploy, write Rag:* secrets, run seeder
+│  └─ Workbench.Setup/                 # C# console: upload PDFs + build AI Search objects
 ├─ docs/
-│  └─ setup.md                         # prerequisites + how to bootstrap/run/verify
+│  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify
+│  └─ rag-docs/                        # BMW Group report PDFs (RAG source set)
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
-│  │  ├─ Program.cs                    # FastEndpoints + shared credential + optional App Insights
-│  │  └─ Features/Health/
-│  │     ├─ GetHealth.cs               # GET /health -> 200 (liveness)
-│  │     └─ GetReady.cs                # GET /ready  -> acquires Entra token (readiness)
-│  ├─ Workbench.Contracts/             # net10 classlib (empty, for API contracts)
+│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices
+│  │  └─ Features/
+│  │     ├─ Health/{GetHealth,GetReady}.cs   # /health (liveness), /ready (Entra token)
+│  │     └─ Rag/PostRagChat.cs               # POST /api/rag/chat -> grounded answer + citations
+│  ├─ Workbench.Contracts/             # net10 classlib
+│  │  └─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  ├─ Workbench.Infrastructure/        # net10 classlib
-│  │  └─ InfrastructureServiceCollectionExtensions.cs  # shared DefaultAzureCredential singleton
-│  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5, 6 placeholder pages
+│  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices
+│  │  └─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
+│  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5
+│     └─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real); other 5 pages placeholder
 ```
 
-Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`.
+Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
+`Workbench.Setup → (standalone console)`.
 Not created yet (future slices): `samples/`, `tests/`.
 
 ## Verified
@@ -95,6 +107,10 @@ Not created yet (future slices): `samples/`, `tests/`.
 - `bootstrap.ps1` ran successfully → RG + both monitoring resources created in swedencentral.
 - Runtime against **real Azure**: `GET /health` → 200; `GET /ready` → 200
   `{"credentialReady":true,...}` (proves `DefaultAzureCredential` acquires an Entra token).
+- **RAG end-to-end against real Azure:** `POST /api/rag/chat` returns grounded answers with
+  page-level citations and semantic reranker scores (e.g. BMW profit before tax, CO₂ targets).
+  Citation snippets use **semantic captions** (the relevant passage, not the page header).
+  Client `tsc -b && vite build`: OK with the chat UI.
 
 ## How to run locally (two processes, decoupled)
 
