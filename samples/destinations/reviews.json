@@ -1,51 +1,587 @@
 [
-  { "id": "r001", "destination": "Barcelona", "hotel": "Hotel Gotic Vista", "rating": 4, "reviewText": "The room was spotless and genuinely beautiful - modern, spacious, and the bed was wonderfully comfortable. Right below the windows the street comes alive after dark: clubs with crowds spilling onto the pavement, and bars pumping music late into the night." },
-  { "id": "r002", "destination": "Barcelona", "hotel": "Casa Serena", "rating": 5, "reviewText": "We stayed in a quiet courtyard room away from the street and rested wonderfully every night. After busy days exploring the Gothic Quarter, the calm and the blackout curtains made all the difference." },
-  { "id": "r003", "destination": "Barcelona", "hotel": "El Born Suites", "rating": 5, "reviewText": "The tapas here were a revelation - the jamon, the pan con tomate, the grilled octopus. We came back three nights in a row just for the kitchen." },
-  { "id": "r004", "destination": "Barcelona", "hotel": "Rambla Grand", "rating": 2, "reviewText": "Overpriced and tired. The photos online must be a decade old. Paint peeling, lukewarm showers, and breakfast was a sad buffet of stale pastries." },
-  { "id": "r005", "destination": "Barcelona", "hotel": "Barceloneta Bay", "rating": 4, "reviewText": "A short walk to the beach and steps from the metro. We spent mornings on the sand and evenings wandering the old town. Great base for exploring on foot." },
-  { "id": "r006", "destination": "Barcelona", "hotel": "Eixample Boutique", "rating": 5, "reviewText": "The front desk team went out of their way - booked us a last-minute table and arranged a taxi at 5am without a fuss. That kind of service is rare." },
-  { "id": "r007", "destination": "Barcelona", "hotel": "Sky Rooftop Hotel", "rating": 4, "reviewText": "If you want to party, this is the spot - rooftop bar packed until 2am, DJ on weekends. Fun, but do not expect an early night." },
-  { "id": "r008", "destination": "Barcelona", "hotel": "Montjuic Inn", "rating": 2, "reviewText": "I found hair in the bathroom and the sheets did not feel fresh. For the price I expected far better housekeeping." },
-  { "id": "r009", "destination": "Barcelona", "hotel": "Gracia Corner", "rating": 4, "reviewText": "Incredible value for such a central location. The room is small, yes, but clean, well kept, and half the price of nearby hotels." },
-
-  { "id": "r010", "destination": "Mallorca", "hotel": "Cala Blanca Resort", "rating": 5, "reviewText": "The seafood was unforgettable - grilled daily catch with a glass of local white on the terrace. We still talk about that meal months later." },
-  { "id": "r011", "destination": "Mallorca", "hotel": "Playa Mar", "rating": 5, "reviewText": "Crystal-clear water right at the doorstep. The cove was calm enough for the kids and the snorkeling was superb." },
-  { "id": "r012", "destination": "Mallorca", "hotel": "Finca Tramuntana", "rating": 5, "reviewText": "Tucked away in the hills, the only sound at night was crickets. Deep, restful nights every single time, and we woke up refreshed." },
-  { "id": "r013", "destination": "Mallorca", "hotel": "Puerto Azul", "rating": 2, "reviewText": "There was construction next door starting at 7am sharp. Impossible to rest in the morning, and the dust drifted onto our balcony." },
-  { "id": "r014", "destination": "Mallorca", "hotel": "Sol y Sombra", "rating": 2, "reviewText": "Resort fees for everything - sunbeds, towels, wifi. The nightly rate is just the beginning of what you will actually pay." },
-  { "id": "r015", "destination": "Mallorca", "hotel": "Villa Esperanza", "rating": 5, "reviewText": "Warm, attentive staff who remembered our names by day two. It felt less like a hotel and more like being hosted by friends." },
-  { "id": "r016", "destination": "Mallorca", "hotel": "Bahia Suites", "rating": 5, "reviewText": "Immaculate throughout. The room was cleaned to a standard we rarely see, with fresh linens every day." },
-  { "id": "r017", "destination": "Mallorca", "hotel": "Palma Vista", "rating": 3, "reviewText": "Beautiful pool and grounds, but the rooms are dated and the walls are paper-thin - we heard every word from the room next door." },
-  { "id": "r018", "destination": "Mallorca", "hotel": "Gran Mirador", "rating": 2, "reviewText": "The restaurant was a letdown - frozen-tasting dishes at fine-dining prices. We ended up eating out every night instead." },
-
-  { "id": "r019", "destination": "Lisbon", "hotel": "Alfama Heights", "rating": 5, "reviewText": "The pasteis de nata alone were worth the trip, but the grilled sardines and the little family tasca around the corner stole the show." },
-  { "id": "r020", "destination": "Lisbon", "hotel": "Tram 28 Hotel", "rating": 4, "reviewText": "Steep streets everywhere - charming but exhausting. The location right by the tram line made it bearable and we were never far from a ride." },
-  { "id": "r021", "destination": "Lisbon", "hotel": "Bairro Alto Rooms", "rating": 3, "reviewText": "Our room faced the nightlife street and it was alive until 3am. Wonderful atmosphere if you are out in it, but you will not get much rest." },
-  { "id": "r022", "destination": "Lisbon", "hotel": "Rio Tejo Suites", "rating": 5, "reviewText": "A peaceful room overlooking the river. We drifted off to the sound of distant gulls and woke up completely rested." },
-  { "id": "r023", "destination": "Lisbon", "hotel": "Chiado Central", "rating": 5, "reviewText": "The concierge mapped out a full day of miradouros and hidden spots. Easily the best local tips we got all trip." },
-  { "id": "r024", "destination": "Lisbon", "hotel": "Baixa Budget", "rating": 2, "reviewText": "A musty smell in the room that never went away, and the bathroom grout was visibly moldy. Not pleasant for the money." },
-  { "id": "r025", "destination": "Lisbon", "hotel": "Graca Boutique", "rating": 4, "reviewText": "Fantastic price for a boutique feel. Spotless, central, and the breakfast was generous and fresh." },
-  { "id": "r026", "destination": "Lisbon", "hotel": "Miradouro Palace", "rating": 5, "reviewText": "The rooftop view over the old town at sunset was unreal. We had drinks up there every single evening." },
-  { "id": "r027", "destination": "Lisbon", "hotel": "Elevador Hotel", "rating": 3, "reviewText": "Lovely staff and a great location, but the lift was broken our whole stay and we lugged our bags up five floors." },
-
-  { "id": "r028", "destination": "Rome", "hotel": "Trevi Residenza", "rating": 5, "reviewText": "The cacio e pepe and the carbonara were the best we have ever had - simple, perfect, memorable. The house wine was a steal too." },
-  { "id": "r029", "destination": "Rome", "hotel": "Piazza Nuova", "rating": 3, "reviewText": "The room was elegant and clean, but it sat right above a square where crowds gathered late into the night. The buzz never really died down before 2am." },
-  { "id": "r030", "destination": "Rome", "hotel": "Vaticano Quiet", "rating": 5, "reviewText": "A serene room off a quiet side street near the Vatican. After a day in the crowds, the silence was a genuine gift and we slept soundly." },
-  { "id": "r031", "destination": "Rome", "hotel": "Pantheon View", "rating": 5, "reviewText": "Steps from the fountains and a short walk to the Pantheon. You cannot beat it for sightseeing entirely on foot." },
-  { "id": "r032", "destination": "Rome", "hotel": "Colosseo Comfort", "rating": 2, "reviewText": "The air conditioning barely worked in July. We tossed and turned through the heat every night despite an otherwise lovely room." },
-  { "id": "r033", "destination": "Rome", "hotel": "Termini Express", "rating": 2, "reviewText": "Reception was curt and unhelpful. We asked for directions twice and got a shrug both times. Not a warm welcome." },
-  { "id": "r034", "destination": "Rome", "hotel": "Giardino Hotel", "rating": 5, "reviewText": "Sparkling clean, fresh towels twice a day, and the bed was like a cloud. We have rarely slept so well on a city trip." },
-  { "id": "r035", "destination": "Rome", "hotel": "Centro Storico Inn", "rating": 2, "reviewText": "A tiny, tired room for a shocking price. You are paying for the postcode, not the comfort." },
-  { "id": "r036", "destination": "Rome", "hotel": "Aurelio Grand", "rating": 4, "reviewText": "The breakfast spread was a highlight - fresh cornetti, strong espresso, and local cheeses. We never left the table hungry." },
-
-  { "id": "r037", "destination": "Crete", "hotel": "Elounda Taverna Stay", "rating": 5, "reviewText": "The taverna downstairs served the freshest dishes - the lamb, the dakos, the honey-drizzled yogurt. We ate like kings every night." },
-  { "id": "r038", "destination": "Crete", "hotel": "Blue Cove Resort", "rating": 5, "reviewText": "Powder-soft sand and shallow turquoise water. The children never wanted to leave, and honestly neither did we." },
-  { "id": "r039", "destination": "Crete", "hotel": "Mountain Olive Retreat", "rating": 5, "reviewText": "Far from any road, the nights were silent except for the sea. We slept deeply and woke to the sound of gentle waves." },
-  { "id": "r040", "destination": "Crete", "hotel": "Chania Harbour Hotel", "rating": 2, "reviewText": "The hotel bar blasted music until 1am right below our window. There was no escaping it, even with the balcony shut, and mornings were rough." },
-  { "id": "r041", "destination": "Crete", "hotel": "Half Board Haven", "rating": 5, "reviewText": "Unbeatable value - half board included, huge portions, and a spotless room just steps from the beach." },
-  { "id": "r042", "destination": "Crete", "hotel": "Kalimera Villas", "rating": 5, "reviewText": "The owner drove us to a hidden beach himself and recommended tavernas only locals know. Unforgettable hospitality from start to finish." },
-  { "id": "r043", "destination": "Crete", "hotel": "Sunset Pool Resort", "rating": 2, "reviewText": "The pool area was littered and the room floors were sticky. Housekeeping clearly skipped our room two days running." },
-  { "id": "r044", "destination": "Crete", "hotel": "Aegean Breeze", "rating": 3, "reviewText": "Gorgeous sea views and friendly staff, but the mattress sagged in the middle and we both woke with sore backs each morning." },
-  { "id": "r045", "destination": "Crete", "hotel": "Hidden Cove Lodge", "rating": 3, "reviewText": "Beautiful but isolated - no taxis, a 40-minute drive to anything, and renting a car was a must we had not planned for." }
+  {
+    "id": "review-001",
+    "destination": "Barcelona",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Beautiful room, sleepless street",
+    "review": "The room was fantastic and the staff were wonderful, but music from the street was extremely loud throughout the night. The location was convenient, yet I would not stay again."
+  },
+  {
+    "id": "review-002",
+    "destination": "Barcelona",
+    "category": "Beach",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Postcard views, crowded sand",
+    "review": "Barceloneta looked gorgeous in photographs, but we could barely find space for our towels and litter was scattered along the shore."
+  },
+  {
+    "id": "review-003",
+    "destination": "Barcelona",
+    "category": "Hotel",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "Quiet nights near the center",
+    "review": "The hotel was close to the busy center, yet the windows blocked the street noise and I rested comfortably every night."
+  },
+  {
+    "id": "review-004",
+    "destination": "Barcelona",
+    "category": "Nightlife",
+    "rating": 4,
+    "travelType": "Friends",
+    "title": "Music until sunrise",
+    "review": "The clubs kept playing until dawn and we loved every minute. Anyone seeking silence should stay outside this district."
+  },
+  {
+    "id": "review-005",
+    "destination": "Barcelona",
+    "category": "Price",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Surprising restaurant extras",
+    "review": "Dinner tasted excellent, but unexplained charges appeared on our bill and the final price was much higher than expected."
+  },
+  {
+    "id": "review-006",
+    "destination": "Barcelona",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Great breakfast, poor accessibility",
+    "review": "Breakfast was delicious, but the narrow staircase and broken lift made moving a stroller to our room exhausting."
+  },
+  {
+    "id": "review-007",
+    "destination": "Barcelona",
+    "category": "People",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "Helpful strangers",
+    "review": "When I got lost, several locals patiently helped me find the metro and recommended a lovely café."
+  },
+  {
+    "id": "review-008",
+    "destination": "Barcelona",
+    "category": "Cleanliness",
+    "rating": 1,
+    "travelType": "Friends",
+    "title": "Dirty public facilities",
+    "review": "The public toilets near the beach had overflowing bins and no soap, even though the promenade looked attractive."
+  },
+  {
+    "id": "review-009",
+    "destination": "Barcelona",
+    "category": "Food",
+    "rating": 4,
+    "travelType": "Couple",
+    "title": "Worth the wait",
+    "review": "The tapas bar had a long queue, but the fresh seafood and friendly service made the evening worthwhile."
+  },
+  {
+    "id": "review-010",
+    "destination": "Barcelona",
+    "category": "Transport",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Crowded metro platforms",
+    "review": "The metro was efficient on paper, but packed trains made travelling with luggage and two children stressful."
+  },
+  {
+    "id": "review-011",
+    "destination": "Mallorca",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Sea view with construction noise",
+    "review": "Our balcony overlooked turquoise water, but drilling began before breakfast every day and the room never felt peaceful."
+  },
+  {
+    "id": "review-012",
+    "destination": "Mallorca",
+    "category": "Beach",
+    "rating": 5,
+    "travelType": "Family",
+    "title": "Calm water for children",
+    "review": "The sheltered cove had shallow, clear water and enough shade for our children to play safely."
+  },
+  {
+    "id": "review-013",
+    "destination": "Mallorca",
+    "category": "Beach",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Hidden cove was not secluded",
+    "review": "The cove was beautiful but tour boats arrived constantly, leaving little room to relax."
+  },
+  {
+    "id": "review-014",
+    "destination": "Mallorca",
+    "category": "Price",
+    "rating": 1,
+    "travelType": "Friends",
+    "title": "Unexpected rental fees",
+    "review": "The scooter rental looked inexpensive online, but mandatory extras doubled the bill at pickup."
+  },
+  {
+    "id": "review-015",
+    "destination": "Mallorca",
+    "category": "Atmosphere",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Slow evenings in the old town",
+    "review": "We wandered past stone buildings and tiny cafés at sunset. The streets felt intimate and unhurried."
+  },
+  {
+    "id": "review-016",
+    "destination": "Lisbon",
+    "category": "Transport",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Steep streets and a stroller",
+    "review": "Lisbon was beautiful, but the hills, cobblestones and narrow pavements made travelling with a stroller exhausting."
+  },
+  {
+    "id": "review-017",
+    "destination": "Lisbon",
+    "category": "Hotel",
+    "rating": 4,
+    "travelType": "Couple",
+    "title": "Quiet courtyard",
+    "review": "Our room faced a peaceful courtyard despite the lively restaurants just outside the entrance."
+  },
+  {
+    "id": "review-018",
+    "destination": "Lisbon",
+    "category": "Food",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Charming but overpriced",
+    "review": "The pastries were lovely, yet the tourist-area café charged far more than nearby local bakeries."
+  },
+  {
+    "id": "review-019",
+    "destination": "Lisbon",
+    "category": "People",
+    "rating": 5,
+    "travelType": "Friends",
+    "title": "Warm welcome",
+    "review": "A shopkeeper helped us find a lost backpack and refused a reward. We felt genuinely welcomed."
+  },
+  {
+    "id": "review-020",
+    "destination": "Lisbon",
+    "category": "Nightlife",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Too lively for our stay",
+    "review": "The neighborhood had great bars, but shouting and scooters continued past midnight under our window."
+  },
+  {
+    "id": "review-021",
+    "destination": "Rome",
+    "category": "Food",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Delicious pasta, suspicious bill",
+    "review": "The pasta was delicious and the restaurant charming, but we were charged for dishes we never ordered."
+  },
+  {
+    "id": "review-022",
+    "destination": "Rome",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Beautiful décor, thin walls",
+    "review": "The room looked elegant in photos, but I heard every conversation in the corridor until late at night."
+  },
+  {
+    "id": "review-023",
+    "destination": "Rome",
+    "category": "Atmosphere",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "An unforgettable evening walk",
+    "review": "Golden light on old buildings and quiet side streets made our evening stroll feel magical."
+  },
+  {
+    "id": "review-024",
+    "destination": "Rome",
+    "category": "Transport",
+    "rating": 1,
+    "travelType": "Family",
+    "title": "Long waits in the heat",
+    "review": "We waited for several buses that never appeared, leaving the children tired beside a busy road."
+  },
+  {
+    "id": "review-025",
+    "destination": "Rome",
+    "category": "Cleanliness",
+    "rating": 3,
+    "travelType": "Friends",
+    "title": "Mixed impressions",
+    "review": "The historic squares were spotless early in the morning, but bins overflowed near the station by evening."
+  },
+  {
+    "id": "review-026",
+    "destination": "Crete",
+    "category": "Beach",
+    "rating": 5,
+    "travelType": "Family",
+    "title": "Gentle waves and soft sand",
+    "review": "The water stayed shallow for a long distance and the beach was clean, making it ideal for small children."
+  },
+  {
+    "id": "review-027",
+    "destination": "Crete",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Lovely pool, uncomfortable bed",
+    "review": "The pool area was stunning, but the mattress sagged badly and the air conditioner rattled all night."
+  },
+  {
+    "id": "review-028",
+    "destination": "Crete",
+    "category": "Food",
+    "rating": 5,
+    "travelType": "Friends",
+    "title": "Generous local taverna",
+    "review": "The owner brought fresh vegetables, grilled fish and homemade dessert. The meal felt personal and unhurried."
+  },
+  {
+    "id": "review-029",
+    "destination": "Crete",
+    "category": "Transport",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Difficult without a car",
+    "review": "The villages were charming, but infrequent buses made exploring remote beaches frustrating."
+  },
+  {
+    "id": "review-030",
+    "destination": "Crete",
+    "category": "Price",
+    "rating": 4,
+    "travelType": "Family",
+    "title": "Good value away from resorts",
+    "review": "Small family-run restaurants offered generous portions for modest prices outside the main resort strip."
+  },
+  {
+    "id": "review-031",
+    "destination": "Barcelona",
+    "category": "People",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Unfriendly service at attractions",
+    "review": "Staff at two ticket counters were impatient and gave confusing instructions."
+  },
+  {
+    "id": "review-034",
+    "destination": "Barcelona",
+    "category": "Food",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Not worth the bill",
+    "review": "The presentation was attractive, but the portions were tiny and several extras appeared on the receipt."
+  },
+  {
+    "id": "review-035",
+    "destination": "Barcelona",
+    "category": "Cleanliness",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "Well-maintained public areas",
+    "review": "Public restrooms and parks were consistently clean throughout our visit."
+  },
+  {
+    "id": "review-036",
+    "destination": "Barcelona",
+    "category": "Atmosphere",
+    "rating": 5,
+    "travelType": "Friends",
+    "title": "A wonderful sunset walk",
+    "review": "The warm light and quiet backstreets made our evening feel special."
+  },
+  {
+    "id": "review-037",
+    "destination": "Barcelona",
+    "category": "Price",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Affordable outside the center",
+    "review": "Meals and transport were reasonably priced once we left the busiest tourist streets."
+  },
+  {
+    "id": "review-038",
+    "destination": "Barcelona",
+    "category": "Nightlife",
+    "rating": 3,
+    "travelType": "Family",
+    "title": "Energetic but loud",
+    "review": "The bars were lively and fun, although the music carried into nearby apartments until morning."
+  },
+  {
+    "id": "review-039",
+    "destination": "Barcelona",
+    "category": "Hotel",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "A peaceful place to recharge",
+    "review": "The curtains blocked the morning sun, the bed was comfortable and the room stayed quiet despite the central location."
+  },
+  {
+    "id": "review-041",
+    "destination": "Mallorca",
+    "category": "Beach",
+    "rating": 3,
+    "travelType": "Solo",
+    "title": "Lovely coastline, windy afternoon",
+    "review": "The scenery was gorgeous, though strong winds made swimming and reading uncomfortable."
+  },
+  {
+    "id": "review-042",
+    "destination": "Mallorca",
+    "category": "Transport",
+    "rating": 5,
+    "travelType": "Friends",
+    "title": "Easy public transport",
+    "review": "Frequent trams and clear signs made it simple to explore without renting a car."
+  },
+  {
+    "id": "review-043",
+    "destination": "Mallorca",
+    "category": "Food",
+    "rating": 3,
+    "travelType": "Couple",
+    "title": "Flavorful meal, slow kitchen",
+    "review": "The dishes tasted wonderful, but we waited almost an hour between courses."
+  },
+  {
+    "id": "review-044",
+    "destination": "Mallorca",
+    "category": "Cleanliness",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Litter near popular sights",
+    "review": "The main attractions were beautiful, but overflowing bins spoiled several nearby streets."
+  },
+  {
+    "id": "review-045",
+    "destination": "Mallorca",
+    "category": "Atmosphere",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "Relaxing evening atmosphere",
+    "review": "Soft music drifted from cafés and people lingered in the squares without rushing."
+  },
+  {
+    "id": "review-046",
+    "destination": "Mallorca",
+    "category": "Price",
+    "rating": 4,
+    "travelType": "Friends",
+    "title": "Worth paying a little more",
+    "review": "The guided tour cost more than expected, but the knowledgeable guide made it worthwhile."
+  },
+  {
+    "id": "review-047",
+    "destination": "Mallorca",
+    "category": "Nightlife",
+    "rating": 2,
+    "travelType": "Couple",
+    "title": "Disappointing evening scene",
+    "review": "Several venues charged high entry fees and the crowded streets felt chaotic."
+  },
+  {
+    "id": "review-048",
+    "destination": "Mallorca",
+    "category": "Hotel",
+    "rating": 5,
+    "travelType": "Family",
+    "title": "Comfortable stay for families",
+    "review": "The connecting rooms were spacious and the staff arranged a cot before we arrived."
+  },
+  {
+    "id": "review-049",
+    "destination": "Mallorca",
+    "category": "People",
+    "rating": 3,
+    "travelType": "Solo",
+    "title": "Mixed interactions",
+    "review": "Most people were helpful, though a few vendors were overly pushy."
+  },
+  {
+    "id": "review-050",
+    "destination": "Mallorca",
+    "category": "Beach",
+    "rating": 2,
+    "travelType": "Friends",
+    "title": "Beautiful water, little space",
+    "review": "The sea was clear and inviting, but umbrellas covered nearly every patch of sand by noon."
+  },
+  {
+    "id": "review-052",
+    "destination": "Mallorca",
+    "category": "Food",
+    "rating": 5,
+    "travelType": "Family",
+    "title": "Friendly neighborhood restaurant",
+    "review": "The server explained the menu patiently and the seasonal dishes felt fresh and fairly priced."
+  },
+  {
+    "id": "review-054",
+    "destination": "Mallorca",
+    "category": "Atmosphere",
+    "rating": 2,
+    "travelType": "Friends",
+    "title": "Busy and overwhelming center",
+    "review": "Traffic, street performers and crowds made the central square feel exhausting rather than festive."
+  },
+  {
+    "id": "review-059",
+    "destination": "Lisbon",
+    "category": "Beach",
+    "rating": 2,
+    "travelType": "Solo",
+    "title": "Difficult beach access",
+    "review": "The coastal view was spectacular, but the steep rocky path was challenging with small children."
+  },
+  {
+    "id": "review-061",
+    "destination": "Lisbon",
+    "category": "Food",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Memorable local flavors",
+    "review": "We tried regional specialties in a small family restaurant and enjoyed every course."
+  },
+  {
+    "id": "review-063",
+    "destination": "Lisbon",
+    "category": "Atmosphere",
+    "rating": 3,
+    "travelType": "Solo",
+    "title": "Charming streets, relentless crowds",
+    "review": "The architecture was stunning, but tour groups filled the narrow lanes all afternoon."
+  },
+  {
+    "id": "review-065",
+    "destination": "Lisbon",
+    "category": "Nightlife",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Perfect for dancing",
+    "review": "We found welcoming clubs, good DJs and plenty of late-night places to eat."
+  },
+  {
+    "id": "review-067",
+    "destination": "Lisbon",
+    "category": "People",
+    "rating": 5,
+    "travelType": "Solo",
+    "title": "Welcoming neighborhood",
+    "review": "Shop owners greeted visitors warmly and made us feel at home."
+  },
+  {
+    "id": "review-069",
+    "destination": "Lisbon",
+    "category": "Transport",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Convenient airport transfer",
+    "review": "The airport train was quick, affordable and easy to find."
+  },
+  {
+    "id": "review-074",
+    "destination": "Rome",
+    "category": "Nightlife",
+    "rating": 5,
+    "travelType": "Friends",
+    "title": "Relaxed drinks by the water",
+    "review": "A small waterfront bar had soft music and a friendly atmosphere without the usual crowds."
+  },
+  {
+    "id": "review-076",
+    "destination": "Rome",
+    "category": "People",
+    "rating": 5,
+    "travelType": "Family",
+    "title": "Kindness from strangers",
+    "review": "A local helped us navigate the bus network and shared thoughtful recommendations."
+  },
+  {
+    "id": "review-078",
+    "destination": "Rome",
+    "category": "Transport",
+    "rating": 2,
+    "travelType": "Friends",
+    "title": "Stressful connections",
+    "review": "The bus schedule was unreliable and we missed our connection after a long wait."
+  },
+  {
+    "id": "review-080",
+    "destination": "Rome",
+    "category": "Cleanliness",
+    "rating": 3,
+    "travelType": "Family",
+    "title": "Mixed beach facilities",
+    "review": "The sand looked clean, while changing rooms and public showers needed attention."
+  },
+  {
+    "id": "review-082",
+    "destination": "Rome",
+    "category": "Price",
+    "rating": 2,
+    "travelType": "Friends",
+    "title": "Expensive for what we received",
+    "review": "The hotel and restaurants charged premium rates without delivering comparable quality."
+  },
+  {
+    "id": "review-084",
+    "destination": "Rome",
+    "category": "Hotel",
+    "rating": 2,
+    "travelType": "Family",
+    "title": "Convenient location, restless evenings",
+    "review": "The lobby looked modern and the staff were helpful, but late arrivals made the corridor noisy until midnight."
+  },
+  {
+    "id": "review-089",
+    "destination": "Crete",
+    "category": "Cleanliness",
+    "rating": 5,
+    "travelType": "Couple",
+    "title": "Clean streets and parks",
+    "review": "The promenades and public gardens were tidy even after busy evenings."
+  },
+  {
+    "id": "review-091",
+    "destination": "Crete",
+    "category": "Price",
+    "rating": 1,
+    "travelType": "Solo",
+    "title": "Hidden costs everywhere",
+    "review": "Attractions advertised low prices but added fees for basic services at checkout."
+  },
+  {
+    "id": "review-093",
+    "destination": "Crete",
+    "category": "Hotel",
+    "rating": 3,
+    "travelType": "Couple",
+    "title": "Great views, uneven service",
+    "review": "The balcony view was stunning, although housekeeping missed our room twice and reception was slow to respond."
+  },
+  {
+    "id": "review-101",
+    "destination": "Barcelona",
+    "category": "Hotel",
+    "rating": 4,
+    "travelType": "Couple",
+    "title": "Stylish room above the action",
+    "review": "The room was spotless and beautifully designed, and the staff were lovely. Right below the window the street filled with club-goers, and bars played music well into the early hours."
+  }
 ]

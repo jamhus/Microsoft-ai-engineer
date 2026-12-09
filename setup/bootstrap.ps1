@@ -92,6 +92,12 @@ dotnet user-secrets set "Rag:StorageAccount"      $outputs.storageName.value    
 dotnet user-secrets set "Rag:ContainerName"       $outputs.ragContainerName.value       --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store RAG endpoint user-secrets." }
 
+Write-Host "==> Storing destination-search (nonsecret) endpoints in API user-secrets" -ForegroundColor Cyan
+dotnet user-secrets set "DestinationSearch:SearchEndpoint"        $outputs.searchEndpoint.value --project $apiProj | Out-Null
+dotnet user-secrets set "DestinationSearch:SearchIndexName"       'destinations-index'           --project $apiProj | Out-Null
+dotnet user-secrets set "DestinationSearch:SemanticConfiguration" 'dest-semantic'                --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store destination-search user-secrets." }
+
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
 # seed does not re-index the other (e.g. -Seed destinations leaves the BMW index alone).
 $storageResourceId = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.Storage/storageAccounts/$($outputs.storageName.value)"

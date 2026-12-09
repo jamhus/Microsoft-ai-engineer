@@ -14,6 +14,7 @@ if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
 
 builder.Services.AddWorkbenchInfrastructure();
 builder.Services.AddRagServices(builder.Configuration);
+builder.Services.AddDestinationSearch(builder.Configuration);
 builder.Services.AddFastEndpoints();
 
 var app = builder.Build();

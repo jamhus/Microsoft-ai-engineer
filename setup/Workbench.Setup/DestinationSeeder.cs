@@ -43,6 +43,10 @@ public class DestinationSeeder
   public async Task CreateAsync(DestinationConfig c)
   {
     await PutAsync("datasources", c.DataSourceName, DataSourceJson(c));
+    // The reviews index is rebuilt from scratch each seed (synthetic data), so drop it
+    // first: Azure AI Search rejects a PUT that changes/removes existing fields, so a
+    // schema change (e.g. new review fields) only applies cleanly on a fresh index.
+    await DeleteIndexAsync(c.IndexName);
     await PutAsync("indexes", c.IndexName, IndexJson(c));
     await PutAsync("skillsets", c.SkillsetName, SkillsetJson(c));
     await PutAsync("indexers", c.IndexerName, IndexerJson(c));
@@ -71,6 +75,17 @@ public class DestinationSeeder
     if (!res.IsSuccessStatusCode)
       throw new InvalidOperationException(
           $"{collection}/{name} failed ({(int)res.StatusCode}): {await res.Content.ReadAsStringAsync()}");
+  }
+
+  private async Task DeleteIndexAsync(string name)
+  {
+    Console.WriteLine($"==> Deleting index '{name}' if it exists (rebuilt fresh each seed)");
+    using var req = new HttpRequestMessage(
+        HttpMethod.Delete, $"{_endpoint}/indexes/{name}?api-version={ApiVersion}");
+    await AuthorizeAsync(req);
+    using var res = await _http.SendAsync(req);
+    if (!res.IsSuccessStatusCode && res.StatusCode != System.Net.HttpStatusCode.NotFound)
+      Console.WriteLine($"    (delete skipped: {(int)res.StatusCode})");
   }
 
   private async Task ResetIndexerAsync(string name)
@@ -154,9 +169,11 @@ public class DestinationSeeder
       "fields": [
         { "name": "id", "type": "Edm.String", "key": true, "filterable": true },
         { "name": "destination", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true, "sortable": true },
-        { "name": "hotel", "type": "Edm.String", "searchable": true, "filterable": true },
+        { "name": "category", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true, "sortable": true },
         { "name": "rating", "type": "Edm.Int32", "filterable": true, "sortable": true, "facetable": true },
-        { "name": "reviewText", "type": "Edm.String", "searchable": true },
+        { "name": "travelType", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true },
+        { "name": "title", "type": "Edm.String", "searchable": true },
+        { "name": "review", "type": "Edm.String", "searchable": true },
         { "name": "sentiment", "type": "Edm.String", "filterable": true, "facetable": true, "sortable": true },
         { "name": "content_vector", "type": "Collection(Edm.Single)", "searchable": true, "dimensions": 1536, "vectorSearchProfile": "dest-profile" }
       ],
@@ -177,9 +194,9 @@ public class DestinationSeeder
         "configurations": [ {
           "name": "dest-semantic",
           "prioritizedFields": {
-            "titleField": { "fieldName": "hotel" },
-            "prioritizedContentFields": [ { "fieldName": "reviewText" } ],
-            "prioritizedKeywordsFields": [ { "fieldName": "destination" } ]
+            "titleField": { "fieldName": "title" },
+            "prioritizedContentFields": [ { "fieldName": "review" } ],
+            "prioritizedKeywordsFields": [ { "fieldName": "category" } ]
           }
         } ]
       }
@@ -196,7 +213,7 @@ public class DestinationSeeder
           "context": "/document",
           "defaultLanguageCode": "en",
           "includeOpinionMining": false,
-          "inputs": [ { "name": "text", "source": "/document/reviewText" } ],
+          "inputs": [ { "name": "text", "source": "/document/review" } ],
           "outputs": [ { "name": "sentiment", "targetName": "sentiment" } ]
         },
         {
@@ -207,7 +224,7 @@ public class DestinationSeeder
           "deploymentId": "{{c.EmbeddingDeployment}}",
           "modelName": "text-embedding-3-small",
           "dimensions": 1536,
-          "inputs": [ { "name": "text", "source": "/document/reviewText" } ],
+          "inputs": [ { "name": "text", "source": "/document/review" } ],
           "outputs": [ { "name": "embedding", "targetName": "content_vector" } ]
         }
       ],

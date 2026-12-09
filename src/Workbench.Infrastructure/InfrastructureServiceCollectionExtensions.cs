@@ -4,6 +4,7 @@ using Azure.Identity;
 using Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Workbench.Infrastructure.DestinationSearch;
 using Workbench.Infrastructure.Rag;
 
 namespace Workbench.Infrastructure;
@@ -45,6 +46,29 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton(sp => new AzureOpenAIClient(
             new Uri(options.FoundryEndpoint), sp.GetRequiredService<TokenCredential>()));
         services.AddSingleton<RagService>();
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the destination-search (AI Search Lab) services: an Azure AI Search client
+    /// bound to the reviews index and the <see cref="DestinationSearchService"/>. Endpoints/
+    /// names are nonsecret config under "DestinationSearch" (the search endpoint falls back
+    /// to "Rag:SearchEndpoint" — same service). Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddDestinationSearch(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new DestinationSearchOptions
+        {
+            SearchEndpoint = config["DestinationSearch:SearchEndpoint"] ?? config["Rag:SearchEndpoint"] ?? "",
+            SearchIndexName = config["DestinationSearch:SearchIndexName"] ?? "destinations-index",
+            SemanticConfiguration = config["DestinationSearch:SemanticConfiguration"] ?? "dest-semantic",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton(sp => new DestinationSearchService(
+            new SearchClient(new Uri(options.SearchEndpoint), options.SearchIndexName,
+                sp.GetRequiredService<TokenCredential>()),
+            options));
         return services;
     }
 }
