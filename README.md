@@ -13,7 +13,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | # | Page | What it demonstrates | Status |
 |---|------|----------------------|--------|
 | 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
-| 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over synthetic reviews | ⬜ Planned |
+| 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
 | 3 | **Content** | Handwriting extraction + advanced Swedish invoice analysis (Document Intelligence → Cosmos) | ⬜ Planned |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML role-based text-to-speech | ⬜ Planned |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG | ⬜ Planned |
@@ -104,7 +104,7 @@ memory in this slice.
 .claude/        # locked baseline: project plan, architecture decisions, current state
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling
-samples/        # source data: rag-docs (BMW PDFs), destinations (reviews)
+samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews)
 docs/           # setup guide (setup.md)
 src/
   Workbench.Api/            # endpoints, feature orchestration
@@ -123,6 +123,12 @@ src/
   AI Search integrated-vectorization objects via `bootstrap.ps1`; the runtime API
   (`POST /api/rag/chat`, hybrid + semantic retrieval) returns grounded answers with page-level
   citations, shown in a chat-style React UI.
+- ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
+  **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
+  vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**
+  (semantic reranking on Text and Hybrid), with city / category / cuisine / sentiment / rating
+  filters and a filter-only browse. The UI has example questions in Swedish against English
+  reviews and a Search Pipeline visualization. The whole app is in **dark mode**.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 

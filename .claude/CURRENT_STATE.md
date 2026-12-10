@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-10_
 
 ## Where we are
 
@@ -15,8 +15,9 @@ _Last updated: 2026-12-08_
 - **Slice 3 — RAG: COMPLETE & verified against real Azure.** All four bites (Bicep infra,
   seed/indexing, runtime API, chat UI) done end-to-end: grounded answers with page-level
   citations, shown in a chat-style React UI. See "Slice 3 — RAG (complete)" below.
-- **Slice 4 — AI Search: NEXT (not started).** Synthetic reviews; Text / Vector / Hybrid
-  retrieval and optional semantic reranking; filters; visual pipeline. Awaiting explicit go.
+- **Slice 4 — AI Search: COMPLETE.** Seeded to real Azure and accepted by Jamal. 2,000 fictional
+  European tourist reviews; Text / Vector / Hybrid retrieval, semantic reranking, filters,
+  pipeline viz.
 
 ## Working agreement (how Jamal wants to work)
 
@@ -82,25 +83,29 @@ ai-engineer-workbench/
 │  └─ setup.md                         # prerequisites + how to bootstrap/run/verify
 ├─ samples/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
-│  └─ destinations/reviews.json        # synthetic destination reviews (Slice 4 source)
+│  └─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
-│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices
+│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices + AddAiSearch
 │  │  └─ Features/
-│  │     ├─ Health/{GetHealth,GetReady}.cs   # /health (liveness), /ready (Entra token)
-│  │     └─ Rag/PostRagChat.cs               # POST /api/rag/chat -> grounded answer + citations
+│  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
+│  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
+│  │     └─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  ├─ Workbench.Contracts/             # net10 classlib
-│  │  └─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
+│  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
+│  │  └─ AiSearch/AiSearchContracts.cs # request + result records
 │  ├─ Workbench.Infrastructure/        # net10 classlib
-│  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices
-│  │  └─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
-│  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5
-│     └─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real); other 5 pages placeholder
+│  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
+│  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
+│  │  └─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
+│  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
+│     ├─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real)
+│     └─ src/pages/AiSearchPage.tsx    # AI Search Lab (real); other 4 pages placeholder
 ```
 
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
 `Workbench.Setup → (standalone console)`.
-Not created yet (future slices): `samples/`, `tests/`.
+Not created yet (future slices): `tests/`.
 
 ## Verified
 
@@ -132,6 +137,9 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - Machine SDK is **.NET 11**, but projects target **net10.0**.
 - **No `@mui/*` / `@emotion/*`** — any such reference is stale.
 - Only Bootstrap **CSS** is imported; for JS widgets add `bootstrap/dist/js/bootstrap.bundle.min.js`.
+- **Dark mode** is on via `data-bs-theme="dark"` on `<html>` (`index.html`). Keep pages on
+  Bootstrap semantic classes (`bg-body`, `card`, `text-secondary`, `text-bg-*`) so they adapt;
+  avoid hardcoded light colors.
 - `Microsoft.ApplicationInsights.AspNetCore` is **v3.x** (OpenTelemetry-based): it throws at
   startup if no connection string, so App Insights is wired **only when the connection
   string is configured** (`Program.cs`). The app runs fine locally without it.
@@ -175,3 +183,34 @@ Built one bite at a time with review/verification between; all four done:
 page-header band. No re-index was needed. Markdown output mode was deliberately **not** used:
 it would lose per-section `pageNumber` (undocumented in markdown mode) and the character-based
 `chunkingProperties` (text-mode only), re-breaking page citations and chunk sizing.
+
+## Slice 4 — AI Search
+
+**Data.** `samples/ai-search-synthetic/ai-search-reviews.json`: 2,000 invented reviews, ten
+European cities, eleven main categories (restaurants also carry a cuisine, some `Halal`). Fields:
+`id, businessId, businessName, city, categories[], rating, date, review, useful`. Written by Claude
+agents with the generator in `../review-forge` (a separate folder, outside this repo).
+
+1. **Seed/indexing.** `bootstrap.ps1 -Seed reviews` uploads the file to the `reviews` blob
+   container and builds `reviews-*` objects: JSON-array data source → index (vectorizer +
+   semantic) → skillset (V3 Sentiment + AzureOpenAIEmbedding) → indexer. The key is mapped with
+   `base64Encode`; `date` is a string. The indexer and index are **dropped and rebuilt on every seed**.
+2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
+   both (RRF). Semantic reranking runs on Text and Hybrid. OData filters: city, category, cuisine,
+   sentiment, min/max rating. Empty query + filter = browse, best rated first.
+3. **UI.** `AiSearchPage.tsx`: always-visible Swedish example questions, Reset, mode switcher,
+   filters (cuisine appears for Restaurants), result cards, Search Pipeline viz. App-wide max
+   width 1200 (`AppLayout`).
+
+**What the demo shows.** Swedish questions find English reviews by meaning. Semantic reranking
+matches the topic, not whether the experience was good or bad, so use the rating or sentiment
+filter for that. Reranker scores are low (about 1–2 of 4) for these cross-language queries.
+
+**Known limits / open.**
+
+- The sentiment model misreads negation ("did not want to check out" tagged negative).
+- Vector mode has no semantic reranking. The SDK's `SemanticQuery` would allow it; not wired
+  (Jamal: not now).
+- Seed hardening is not done: non-destructive default with an explicit rebuild flag, and clear
+  failure reporting from the indexer.
+- Old `destinations-*` objects from the first version may still exist on the search service.

@@ -32,6 +32,8 @@ Change an accepted decision only after explicit discussion and approval by Jamal
 | 026 | RAG source is a prepared document set — the two BMW Group reports (2022, ESG 2024) under samples/rag-docs — pre-indexed via setup; clarifies ADR 011 "single PDF"; still no UI upload/runtime indexing               | Accepted |
 | 027 | Azure AI Search uses a system-assigned managed identity with Storage Blob Data Reader + Cognitive Services OpenAI User; Search/Storage/Foundry data-plane access is RBAC-only (disableLocalAuth, no keys)         | Accepted |
 | 028 | RAG models: text-embedding-3-small (embeddings) + gpt-5-mini (chat). gpt-4o-mini was dropped (deprecating in swedencentral); text-embedding-3-small requires the GlobalStandard SKU there                          | Accepted |
+| 029 | AI Search Lab (Slice 4): 2,000 fictional European tourist reviews seeded as a **JSON-array** blob and indexed with a **V3 Sentiment skill** + AzureOpenAIEmbedding (integrated vectorization). Runtime compares Text / Vector / Hybrid retrieval, with semantic reranking on Text and Hybrid; city/category/cuisine/sentiment/rating filters; empty query = filter-only browse. Reuses the AI Search + Foundry + AIServices resources (no new resource) | Accepted |
+| 030 | UI is dark-mode by default via Bootstrap `data-bs-theme="dark"` on `<html>`; pages use Bootstrap semantic color classes so they adapt (no hardcoded light colors)                                                    | Accepted |
 
 > ADR 011 remains in force (pre-indexed, no UI upload); ADR 026 clarifies the source is the BMW report set, not a single file.
 

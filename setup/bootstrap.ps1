@@ -20,7 +20,7 @@ param(
     [string]$SubscriptionId = '0ad7156d-4b06-4b69-b6f3-4b5d990dd024',
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
-    [ValidateSet('all', 'rag', 'destinations')]
+    [ValidateSet('all', 'rag', 'reviews')]
     [string]$Seed           = 'all',
     [string]$PrincipalId    = ''
 )
@@ -32,7 +32,7 @@ $params   = Join-Path $repoRoot 'infra/parameters/dev.bicepparam'
 $apiProj   = Join-Path $repoRoot 'src/Workbench.Api/Workbench.Api.csproj'
 $setupProj = Join-Path $repoRoot 'setup/Workbench.Setup/Workbench.Setup.csproj'
 $ragDocsPath = Join-Path $repoRoot 'samples/rag-docs'
-$reviewsPath = Join-Path $repoRoot 'samples/destinations/reviews.json'
+$reviewsPath = Join-Path $repoRoot 'samples/ai-search-synthetic/ai-search-reviews.json'
 
 Write-Host "==> Checking Azure CLI sign-in..." -ForegroundColor Cyan
 $null = az account show -o none 2>$null
@@ -92,11 +92,11 @@ dotnet user-secrets set "Rag:StorageAccount"      $outputs.storageName.value    
 dotnet user-secrets set "Rag:ContainerName"       $outputs.ragContainerName.value       --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store RAG endpoint user-secrets." }
 
-Write-Host "==> Storing destination-search (nonsecret) endpoints in API user-secrets" -ForegroundColor Cyan
-dotnet user-secrets set "DestinationSearch:SearchEndpoint"        $outputs.searchEndpoint.value --project $apiProj | Out-Null
-dotnet user-secrets set "DestinationSearch:SearchIndexName"       'destinations-index'           --project $apiProj | Out-Null
-dotnet user-secrets set "DestinationSearch:SemanticConfiguration" 'dest-semantic'                --project $apiProj | Out-Null
-if ($LASTEXITCODE -ne 0) { throw "Failed to store destination-search user-secrets." }
+Write-Host "==> Storing AI Search Lab (nonsecret) endpoints in API user-secrets" -ForegroundColor Cyan
+dotnet user-secrets set "AiSearch:SearchEndpoint"        $outputs.searchEndpoint.value --project $apiProj | Out-Null
+dotnet user-secrets set "AiSearch:SearchIndexName"       'reviews-index'                --project $apiProj | Out-Null
+dotnet user-secrets set "AiSearch:SemanticConfiguration" 'reviews-semantic'             --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store AI Search Lab user-secrets." }
 
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
 # seed does not re-index the other (e.g. -Seed destinations leaves the BMW index alone).
@@ -120,20 +120,20 @@ else {
     Write-Host "==> Skipping RAG seed (-Seed $Seed)" -ForegroundColor DarkGray
 }
 
-if ($Seed -in @('all', 'destinations')) {
-    Write-Host "==> Seeding destinations index (reviews + sentiment + vectors)" -ForegroundColor Cyan
+if ($Seed -in @('all', 'reviews')) {
+    Write-Host "==> Seeding reviews index (tourist reviews + sentiment + vectors)" -ForegroundColor Cyan
     dotnet run --project $setupProj -- `
-        --seed                 destinations `
+        --seed                 reviews `
         --search-endpoint      $outputs.searchEndpoint.value `
         --foundry-endpoint     $outputs.foundryEndpoint.value `
         --embedding-deployment $outputs.embeddingDeploymentName.value `
         --blob-endpoint        $outputs.blobEndpoint.value `
         --storage-resource-id  $storageResourceId `
         --reviews-path         $reviewsPath
-    if ($LASTEXITCODE -ne 0) { throw "Destinations seed failed." }
+    if ($LASTEXITCODE -ne 0) { throw "Reviews seed failed." }
 }
 else {
-    Write-Host "==> Skipping destinations seed (-Seed $Seed)" -ForegroundColor DarkGray
+    Write-Host "==> Skipping reviews seed (-Seed $Seed)" -ForegroundColor DarkGray
 }
 
 Write-Host ""

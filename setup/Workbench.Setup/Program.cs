@@ -3,9 +3,9 @@ using Azure.Storage.Blobs;
 using Workbench.Setup;
 
 // Idempotent data-plane seed for the AI-103 Workbench. Dispatches on --seed:
-//   rag           -> upload the BMW PDFs + build the RAG integrated-vectorization pipeline
-//   destinations  -> upload the synthetic reviews + build the destination-search pipeline
-//   all           -> both
+//   rag      -> upload the BMW PDFs + build the RAG integrated-vectorization pipeline
+//   reviews  -> upload the tourist reviews + build the AI Search Lab pipeline
+//   all      -> both
 // Entra-only auth via DefaultAzureCredential (ADR 007).
 
 var parsed = ParseArgs(args);
@@ -17,16 +17,16 @@ string GetOpt(string key, string fallback) =>
     parsed.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : fallback;
 
 var seed = GetOpt("seed", "rag").ToLowerInvariant();
-if (seed is not ("rag" or "destinations" or "all"))
-    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, destinations or all.");
+if (seed is not ("rag" or "reviews" or "all"))
+    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, reviews or all.");
 
 var credential = new DefaultAzureCredential();
 
 if (seed is "rag" or "all")
     await SeedRagAsync();
 
-if (seed is "destinations" or "all")
-    await SeedDestinationsAsync();
+if (seed is "reviews" or "all")
+    await SeedReviewsAsync();
 
 Console.WriteLine("Seed complete.");
 
@@ -69,8 +69,8 @@ async Task SeedRagAsync()
         EmbeddingDeployment: embeddingDeployment));
 }
 
-// --- Destinations: synthetic reviews.json -> Blob -> sentiment + vector pipeline ---
-async Task SeedDestinationsAsync()
+// --- Reviews: ai-search-reviews.json -> Blob -> sentiment + vector pipeline (AI Search Lab) ---
+async Task SeedReviewsAsync()
 {
     var searchEndpoint = Get("search-endpoint");
     var foundryEndpoint = Get("foundry-endpoint");
@@ -78,22 +78,22 @@ async Task SeedDestinationsAsync()
     var blobEndpoint = Get("blob-endpoint");
     var storageResourceId = Get("storage-resource-id");
     var reviewsPath = Get("reviews-path");
-    var container = GetOpt("destinations-container", "destinations");
-    var indexName = GetOpt("destinations-index", "destinations-index");
+    var container = GetOpt("reviews-container", "reviews");
+    var indexName = GetOpt("reviews-index", "reviews-index");
 
-    Console.WriteLine($"==> [Destinations] Uploading reviews.json to container '{container}'");
+    Console.WriteLine($"==> [Reviews] Uploading reviews.json to container '{container}'");
     var containerClient = new BlobContainerClient(
         new Uri($"{blobEndpoint.TrimEnd('/')}/{container}"), credential);
     await containerClient.CreateIfNotExistsAsync();
     await using (var stream = File.OpenRead(reviewsPath))
         await containerClient.GetBlobClient("reviews.json").UploadAsync(stream, overwrite: true);
 
-    var seeder = new DestinationSeeder(searchEndpoint, credential);
-    await seeder.CreateAsync(new DestinationConfig(
+    var seeder = new AiSearchSeeder(searchEndpoint, credential);
+    await seeder.CreateAsync(new AiSearchConfig(
         IndexName: indexName,
-        DataSourceName: "destinations-datasource",
-        SkillsetName: "destinations-skillset",
-        IndexerName: "destinations-indexer",
+        DataSourceName: "reviews-datasource",
+        SkillsetName: "reviews-skillset",
+        IndexerName: "reviews-indexer",
         StorageResourceId: storageResourceId,
         Container: container,
         FoundryEndpoint: foundryEndpoint,

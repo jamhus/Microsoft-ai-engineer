@@ -7,7 +7,7 @@ interface PagePlaceholderProps {
 
 const PagePlaceholder = ({ title, description, icon }: PagePlaceholderProps) => {
   return (
-    <div className="px-0" style={{ maxWidth: 820 }}>
+    <div className="px-0">
       <div className="d-flex align-items-center gap-2 mb-2">
         {icon && <i className={`bi ${icon} fs-3`} aria-hidden="true" />}
         <h1 className="h3 mb-0">{title}</h1>

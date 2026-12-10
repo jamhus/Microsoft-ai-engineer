@@ -27,7 +27,9 @@ const AppLayout = () => {
       </aside>
 
       <main className="flex-grow-1 p-4 bg-body-tertiary">
-        <Outlet />
+        <div className="mx-auto" style={{ maxWidth: 1200 }}>
+          <Outlet />
+        </div>
       </main>
     </div>
   );

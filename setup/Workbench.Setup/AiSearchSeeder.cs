@@ -5,7 +5,7 @@ using Azure.Core;
 
 namespace Workbench.Setup;
 
-public record DestinationConfig(
+public record AiSearchConfig(
     string IndexName,
     string DataSourceName,
     string SkillsetName,
@@ -16,13 +16,13 @@ public record DestinationConfig(
     string EmbeddingDeployment);
 
 /// <summary>
-/// Creates the Azure AI Search objects for the destination-reviews slice (Slice 4):
-/// a JSON-array blob data source (one review per array element), an index with a
-/// query-time vectorizer + semantic configuration, a skillset that computes sentiment
-/// (built-in V3 Sentiment skill) and embeds each review (AzureOpenAIEmbedding), and an
-/// indexer. All calls use the signed-in Entra identity — no admin keys (ADR 007).
+/// Creates the Azure AI Search objects for the AI Search Lab slice (Slice 4): a JSON-array
+/// blob data source (one review per array element), an index with a query-time
+/// vectorizer + semantic configuration, a skillset that computes sentiment (built-in V3
+/// Sentiment skill) and embeds each review (AzureOpenAIEmbedding), and an indexer. All
+/// calls use the signed-in Entra identity — no admin keys (ADR 007).
 /// </summary>
-public class DestinationSeeder
+public class AiSearchSeeder
 {
   // Preview version required for AIServicesByIdentity (identity-based Cognitive Services
   // auth); also supports the vectorizer, V3 Sentiment skill and AzureOpenAIEmbeddingSkill.
@@ -34,18 +34,22 @@ public class DestinationSeeder
   private readonly TokenCredential _credential;
   private readonly HttpClient _http = new();
 
-  public DestinationSeeder(string endpoint, TokenCredential credential)
+  public AiSearchSeeder(string endpoint, TokenCredential credential)
   {
     _endpoint = endpoint.TrimEnd('/');
     _credential = credential;
   }
 
-  public async Task CreateAsync(DestinationConfig c)
+  public async Task CreateAsync(AiSearchConfig c)
   {
     await PutAsync("datasources", c.DataSourceName, DataSourceJson(c));
-    // The reviews index is rebuilt from scratch each seed (synthetic data), so drop it
-    // first: Azure AI Search rejects a PUT that changes/removes existing fields, so a
-    // schema change (e.g. new review fields) only applies cleanly on a fresh index.
+    // Drop the indexer first: an indexer run cannot be cancelled via the API, but deleting
+    // the indexer stops any in-flight (e.g. retrying) execution so a re-seed starts clean.
+    await DeleteAsync("indexers", c.IndexerName);
+    // The reviews index is rebuilt from scratch each seed, so drop it next: Azure AI Search
+    // rejects a PUT that changes/removes existing fields, so a schema change only applies
+    // cleanly on a fresh index. (An idempotent, non-destructive seed with an explicit
+    // --rebuild flag is a later refinement.)
     await DeleteIndexAsync(c.IndexName);
     await PutAsync("indexes", c.IndexName, IndexJson(c));
     await PutAsync("skillsets", c.SkillsetName, SkillsetJson(c));
@@ -77,11 +81,13 @@ public class DestinationSeeder
           $"{collection}/{name} failed ({(int)res.StatusCode}): {await res.Content.ReadAsStringAsync()}");
   }
 
-  private async Task DeleteIndexAsync(string name)
+  private Task DeleteIndexAsync(string name) => DeleteAsync("indexes", name);
+
+  private async Task DeleteAsync(string collection, string name)
   {
-    Console.WriteLine($"==> Deleting index '{name}' if it exists (rebuilt fresh each seed)");
+    Console.WriteLine($"==> Deleting {collection}/{name} if it exists (rebuilt fresh each seed)");
     using var req = new HttpRequestMessage(
-        HttpMethod.Delete, $"{_endpoint}/indexes/{name}?api-version={ApiVersion}");
+        HttpMethod.Delete, $"{_endpoint}/{collection}/{name}?api-version={ApiVersion}");
     await AuthorizeAsync(req);
     using var res = await _http.SendAsync(req);
     if (!res.IsSuccessStatusCode && res.StatusCode != System.Net.HttpStatusCode.NotFound)
@@ -120,7 +126,9 @@ public class DestinationSeeder
 
   private async Task WaitForIndexerAsync(string name)
   {
-    for (var i = 0; i < 60; i++)
+    // Every review runs through sentiment + embedding enrichment, so allow a generous
+    // window (up to ~30 min) before giving up.
+    for (var i = 0; i < 360; i++)
     {
       await Task.Delay(TimeSpan.FromSeconds(5));
       using var req = new HttpRequestMessage(
@@ -154,7 +162,7 @@ public class DestinationSeeder
 
   // --- JSON definitions (REST payloads) ---
 
-  private static string DataSourceJson(DestinationConfig c) => $$"""
+  private static string DataSourceJson(AiSearchConfig c) => $$"""
     {
       "name": "{{c.DataSourceName}}",
       "type": "azureblob",
@@ -163,24 +171,26 @@ public class DestinationSeeder
     }
     """;
 
-  private static string IndexJson(DestinationConfig c) => $$"""
+  private static string IndexJson(AiSearchConfig c) => $$"""
     {
       "name": "{{c.IndexName}}",
       "fields": [
         { "name": "id", "type": "Edm.String", "key": true, "filterable": true },
-        { "name": "destination", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true, "sortable": true },
-        { "name": "category", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true, "sortable": true },
+        { "name": "businessId", "type": "Edm.String", "filterable": true, "facetable": true },
+        { "name": "businessName", "type": "Edm.String", "searchable": true, "filterable": true, "sortable": true },
+        { "name": "city", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true, "sortable": true },
+        { "name": "categories", "type": "Collection(Edm.String)", "searchable": true, "filterable": true, "facetable": true },
         { "name": "rating", "type": "Edm.Int32", "filterable": true, "sortable": true, "facetable": true },
-        { "name": "travelType", "type": "Edm.String", "searchable": true, "filterable": true, "facetable": true },
-        { "name": "title", "type": "Edm.String", "searchable": true },
+        { "name": "date", "type": "Edm.String", "filterable": true, "sortable": true },
+        { "name": "useful", "type": "Edm.Int32", "filterable": true, "sortable": true, "facetable": true },
         { "name": "review", "type": "Edm.String", "searchable": true },
         { "name": "sentiment", "type": "Edm.String", "filterable": true, "facetable": true, "sortable": true },
-        { "name": "content_vector", "type": "Collection(Edm.Single)", "searchable": true, "dimensions": 1536, "vectorSearchProfile": "dest-profile" }
+        { "name": "content_vector", "type": "Collection(Edm.Single)", "searchable": true, "dimensions": 1536, "vectorSearchProfile": "reviews-profile" }
       ],
       "vectorSearch": {
-        "algorithms": [ { "name": "dest-hnsw", "kind": "hnsw" } ],
+        "algorithms": [ { "name": "reviews-hnsw", "kind": "hnsw" } ],
         "vectorizers": [ {
-          "name": "dest-vectorizer",
+          "name": "reviews-vectorizer",
           "kind": "azureOpenAI",
           "azureOpenAIParameters": {
             "resourceUri": "{{c.FoundryEndpoint}}",
@@ -188,22 +198,22 @@ public class DestinationSeeder
             "modelName": "text-embedding-3-small"
           }
         } ],
-        "profiles": [ { "name": "dest-profile", "algorithm": "dest-hnsw", "vectorizer": "dest-vectorizer" } ]
+        "profiles": [ { "name": "reviews-profile", "algorithm": "reviews-hnsw", "vectorizer": "reviews-vectorizer" } ]
       },
       "semantic": {
         "configurations": [ {
-          "name": "dest-semantic",
+          "name": "reviews-semantic",
           "prioritizedFields": {
-            "titleField": { "fieldName": "title" },
+            "titleField": { "fieldName": "businessName" },
             "prioritizedContentFields": [ { "fieldName": "review" } ],
-            "prioritizedKeywordsFields": [ { "fieldName": "category" } ]
+            "prioritizedKeywordsFields": [ { "fieldName": "categories" } ]
           }
         } ]
       }
     }
     """;
 
-  private static string SkillsetJson(DestinationConfig c) => $$"""
+  private static string SkillsetJson(AiSearchConfig c) => $$"""
     {
       "name": "{{c.SkillsetName}}",
       "skills": [
@@ -235,7 +245,7 @@ public class DestinationSeeder
     }
     """;
 
-  private static string IndexerJson(DestinationConfig c) => $$"""
+  private static string IndexerJson(AiSearchConfig c) => $$"""
     {
       "name": "{{c.IndexerName}}",
       "dataSourceName": "{{c.DataSourceName}}",
@@ -247,6 +257,13 @@ public class DestinationSeeder
           "dataToExtract": "contentAndMetadata"
         }
       },
+      "fieldMappings": [
+        {
+          "sourceFieldName": "id",
+          "targetFieldName": "id",
+          "mappingFunction": { "name": "base64Encode" }
+        }
+      ],
       "outputFieldMappings": [
         { "sourceFieldName": "/document/sentiment", "targetFieldName": "sentiment" },
         { "sourceFieldName": "/document/content_vector", "targetFieldName": "content_vector" }

@@ -75,7 +75,7 @@ const RagChatPage = () => {
   };
 
   return (
-    <div className="d-flex flex-column mx-auto" style={{ maxWidth: 860, height: 'calc(100vh - 3rem)' }}>
+    <div className="d-flex flex-column" style={{ height: 'calc(100vh - 3rem)' }}>
       <div className="d-flex align-items-center gap-2 mb-1">
         <i className="bi bi-chat-dots fs-3" aria-hidden="true" />
         <h1 className="h4 mb-0">RAG Chat</h1>

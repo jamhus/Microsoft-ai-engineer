@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useState, type SyntheticEvent } from 'react';
+import { useEffect, useState, type SyntheticEvent } from 'react';
 
-interface DestinationResult {
+interface ReviewResult {
   id: string;
-  destination: string;
-  category: string;
+  businessName: string;
+  city: string;
+  categories: string[];
   rating: number;
-  travelType: string;
-  title: string;
+  useful: number;
+  date: string;
   review: string;
   sentiment: string | null;
   score: number | null;
   rerankerScore: number | null;
 }
 
-interface DestinationSearchResponse {
-  results: DestinationResult[];
+interface AiSearchResponse {
+  results: ReviewResult[];
 }
 
 type Mode = 'text' | 'vector' | 'hybrid';
@@ -25,25 +26,64 @@ const MODES: { value: Mode; label: string }[] = [
   { value: 'hybrid', label: 'Hybrid' },
 ];
 
-const DESTINATIONS = ['Barcelona', 'Mallorca', 'Lisbon', 'Rome', 'Crete'];
+const CITIES = [
+  'Amsterdam',
+  'Athens',
+  'Barcelona',
+  'Berlin',
+  'Lisbon',
+  'Paris',
+  'Prague',
+  'Rome',
+  'Stockholm',
+  'Vienna',
+];
+
+// Main categories in the dataset (fixed list, not a facet query).
 const CATEGORIES = [
-  'Hotel',
-  'Beach',
-  'Nightlife',
-  'Food',
-  'Price',
-  'People',
-  'Cleanliness',
-  'Transport',
-  'Atmosphere',
+  'Restaurants',
+  'Hotels',
+  'Bars',
+  'Clubs',
+  'Tours & Activities',
+  'Shopping Malls',
+  'Locals & Hospitality',
+  'Car Rental',
+  'Internet & Connectivity',
+  'Public Transport',
+  'City Prices',
+];
+
+const CUISINES = [
+  'Austrian',
+  'Chinese',
+  'Czech',
+  'Dutch',
+  'French',
+  'German',
+  'Greek',
+  'Indian',
+  'Italian',
+  'Japanese',
+  'Lebanese',
+  'Mexican',
+  'Portuguese',
+  'Spanish',
+  'Swedish',
+  'Thai',
+  'Turkish',
 ];
 const SENTIMENTS = ['positive', 'negative', 'neutral', 'mixed'];
 
+// Swedish questions against English reviews: keyword search has little to match on, while
+// meaning-based retrieval can still find the answer.
 const EXAMPLES = [
-  'trouble sleeping because of noise',
-  'amazing local food',
-  'a quiet, restful room',
-  'great value for money',
+  { query: 'Bra hookah', category: 'Bars' },
+  { query: 'svårt att sova', category: 'Hotels' },
+  { query: 'tryggt för allergiker', category: 'Restaurants' },
+  { query: 'dolda avgifter', category: 'Car Rental' },
+  { query: 'funkar med barnvagn', category: 'Public Transport' },
+  { query: 'fick hjälp när jag gick vilse', category: 'Locals & Hospitality' },
 ];
 
 /** Bootstrap contextual class for a sentiment chip. */
@@ -66,80 +106,115 @@ const AiSearchPage = () => {
   const [query, setQuery] = useState('');
   const [committedQuery, setCommittedQuery] = useState('');
   const [mode, setMode] = useState<Mode>('text');
-  const [semantic, setSemantic] = useState(true);
-  const [destination, setDestination] = useState('');
+  const [city, setCity] = useState('');
   const [category, setCategory] = useState('');
+  const [cuisine, setCuisine] = useState('');
   const [sentiment, setSentiment] = useState('');
   const [minRating, setMinRating] = useState(0);
+  const [maxRating, setMaxRating] = useState(0);
 
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [results, setResults] = useState<DestinationResult[] | null>(null);
+  // The latest answer, tagged with the request it belongs to.
+  const [response, setResponse] = useState<{
+    request: string;
+    results: ReviewResult[] | null;
+    error: string | null;
+  } | null>(null);
 
-  // Semantic reranking needs a text query, so it is unavailable in vector-only mode.
-  const semanticAvailable = mode !== 'vector';
-  const effectiveSemantic = semanticAvailable && semantic;
+  // Semantic reranking is always on. It needs a text query, so vector-only mode runs without it.
+  const effectiveSemantic = mode !== 'vector';
+  const hasFilter = !!(city || category || cuisine || sentiment || minRating || maxRating);
+  const browsing = committedQuery.trim() === '' && hasFilter;
 
-  const runSearch = useCallback(
-    async (q: string) => {
-      setLoading(true);
-      setError(null);
+  // The request follows from the controls. There is something to search when there is a
+  // committed text query OR any filter (filters alone work without typing a query).
+  const request =
+    committedQuery.trim() !== '' || hasFilter
+      ? JSON.stringify({
+          query: committedQuery.trim(),
+          mode,
+          semantic: effectiveSemantic,
+          city: city || null,
+          category: category || null,
+          cuisine: cuisine || null,
+          sentiment: sentiment || null,
+          minRating: minRating > 0 ? minRating : null,
+          maxRating: maxRating > 0 ? maxRating : null,
+        })
+      : null;
+
+  // Fetch whenever the request changes (compare UX). A superseded call is aborted, so a slow
+  // old answer can never overwrite a newer one. State is only set once the answer arrives.
+  useEffect(() => {
+    if (!request) return;
+    const controller = new AbortController();
+
+    const run = async () => {
       try {
-        const res = await fetch('/api/search/destinations', {
+        const res = await fetch('/api/search/reviews', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            query: q,
-            mode,
-            semantic: effectiveSemantic,
-            destination: destination || null,
-            category: category || null,
-            sentiment: sentiment || null,
-            minRating: minRating > 0 ? minRating : null,
-          }),
+          body: request,
+          signal: controller.signal,
         });
         if (!res.ok) throw new Error(`Request failed (HTTP ${res.status}).`);
-        const data: DestinationSearchResponse = await res.json();
-        setResults(data.results);
+        const data: AiSearchResponse = await res.json();
+        setResponse({ request, results: data.results, error: null });
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Something went wrong.');
-        setResults(null);
-      } finally {
-        setLoading(false);
+        if (controller.signal.aborted) return;
+        const message = err instanceof Error ? err.message : 'Something went wrong.';
+        setResponse({ request, results: null, error: message });
       }
-    },
-    [mode, effectiveSemantic, destination, category, sentiment, minRating],
-  );
+    };
 
-  // Re-run automatically whenever a control changes while a query is active (compare UX).
-  useEffect(() => {
-    if (committedQuery) void runSearch(committedQuery);
-  }, [committedQuery, runSearch]);
+    void run();
+    return () => controller.abort();
+  }, [request]);
+
+  // Everything shown is derived, so nothing needs resetting when the controls are cleared.
+  const loading = request !== null && response?.request !== request;
+  const results = request ? (response?.results ?? null) : null;
+  const error = request && !loading ? (response?.error ?? null) : null;
 
   const submit = (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    const q = query.trim();
-    if (!q) return;
-    setCommittedQuery(q);
+    setCommittedQuery(query.trim());
   };
 
-  const pickExample = (q: string) => {
-    setQuery(q);
-    setCommittedQuery(q);
+  // Cuisine only applies to restaurants, so it resets when the category changes.
+  const pickCategory = (value: string) => {
+    setCategory(value);
+    setCuisine('');
   };
 
-  const hasFilter = !!(destination || category || sentiment || minRating);
+  const pickExample = (example: (typeof EXAMPLES)[number]) => {
+    pickCategory(example.category);
+    setQuery(example.query);
+    setCommittedQuery(example.query);
+  };
+
+  // Back to the starting state; with nothing to search, no results are shown.
+  const reset = () => {
+    setQuery('');
+    setCommittedQuery('');
+    setMode('text');
+    setCity('');
+    pickCategory('');
+    setSentiment('');
+    setMinRating(0);
+    setMaxRating(0);
+  };
 
   return (
-    <div className="mx-auto" style={{ maxWidth: 980 }}>
+    <div>
       <div className="d-flex align-items-center gap-2 mb-1">
         <i className="bi bi-search fs-3" aria-hidden="true" />
         <h1 className="h4 mb-0">AI Search Lab</h1>
       </div>
       <p className="text-secondary small mb-3">
-        Synthetic destination reviews. Compare how <strong>Text</strong>, <strong>Vector</strong>{' '}
-        and <strong>Hybrid</strong> retrieval (plus semantic reranking) find reviews — even when
-        your words never appear in them. Destination, category, sentiment and rating are filters.
+        2,000 fictional tourist reviews from ten European cities. Compare how <strong>Text</strong>,{' '}
+        <strong>Vector</strong> and <strong>Hybrid</strong> retrieval (plus semantic reranking) find
+        reviews — even when your words never appear in them. City, category, sentiment and rating are
+        filters.
       </p>
 
       {/* Query */}
@@ -148,32 +223,35 @@ const AiSearchPage = () => {
           <input
             type="text"
             className="form-control"
-            placeholder="e.g. trouble sleeping because of noise"
+            placeholder="e.g. erbjuder rök inomhus"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search query"
             autoFocus
           />
-          <button type="submit" className="btn btn-primary" disabled={query.trim().length === 0}>
+          <button type="submit" className="btn btn-primary" disabled={!query.trim() && !hasFilter}>
             <i className="bi bi-search me-1" aria-hidden="true" />
             Search
           </button>
+          <button type="button" className="btn btn-outline-secondary" onClick={reset}>
+            <i className="bi bi-arrow-counterclockwise me-1" aria-hidden="true" />
+            Reset
+          </button>
         </div>
-        {!committedQuery && (
-          <div className="d-flex flex-wrap gap-2 mt-2">
-            <span className="small text-secondary align-self-center">Try:</span>
-            {EXAMPLES.map((q) => (
-              <button
-                key={q}
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => pickExample(q)}
-              >
-                {q}
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="d-flex flex-wrap gap-2 mt-2">
+          <span className="small text-secondary align-self-center">Try:</span>
+          {EXAMPLES.map((x) => (
+            <button
+              key={x.query}
+              type="button"
+              className="btn btn-sm btn-outline-secondary"
+              title={`Filter: ${x.category}`}
+              onClick={() => pickExample(x)}
+            >
+              {x.query}
+            </button>
+          ))}
+        </div>
       </form>
 
       {/* Controls */}
@@ -195,35 +273,12 @@ const AiSearchPage = () => {
         </div>
 
         <div className="col-auto">
-          <div
-            className="form-check form-switch"
-            title={semanticAvailable ? '' : 'Semantic reranking requires Text or Hybrid'}
-          >
-            <input
-              className="form-check-input"
-              type="checkbox"
-              id="semantic-toggle"
-              checked={effectiveSemantic}
-              disabled={!semanticAvailable}
-              onChange={(e) => setSemantic(e.target.checked)}
-            />
-            <label className="form-check-label small" htmlFor="semantic-toggle">
-              Semantic reranking
-            </label>
-          </div>
-        </div>
-
-        <div className="col-auto">
-          <label className="form-label small text-secondary mb-1">Destination</label>
-          <select
-            className="form-select form-select-sm"
-            value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-          >
+          <label className="form-label small text-secondary mb-1">City</label>
+          <select className="form-select form-select-sm" value={city} onChange={(e) => setCity(e.target.value)}>
             <option value="">All</option>
-            {DESTINATIONS.map((d) => (
-              <option key={d} value={d}>
-                {d}
+            {CITIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
               </option>
             ))}
           </select>
@@ -234,7 +289,7 @@ const AiSearchPage = () => {
           <select
             className="form-select form-select-sm"
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => pickCategory(e.target.value)}
           >
             <option value="">All</option>
             {CATEGORIES.map((c) => (
@@ -244,6 +299,26 @@ const AiSearchPage = () => {
             ))}
           </select>
         </div>
+
+        {category === 'Restaurants' && (
+          <>
+            <div className="col-auto">
+              <label className="form-label small text-secondary mb-1">Cuisine</label>
+              <select
+                className="form-select form-select-sm"
+                value={cuisine}
+                onChange={(e) => setCuisine(e.target.value)}
+              >
+                <option value="">All</option>
+                {CUISINES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </>
+        )}
 
         <div className="col-auto">
           <label className="form-label small text-secondary mb-1">Sentiment</label>
@@ -276,10 +351,26 @@ const AiSearchPage = () => {
             ))}
           </select>
         </div>
+
+        <div className="col-auto">
+          <label className="form-label small text-secondary mb-1">Max rating</label>
+          <select
+            className="form-select form-select-sm"
+            value={maxRating}
+            onChange={(e) => setMaxRating(Number(e.target.value))}
+          >
+            <option value={0}>Any</option>
+            {[1, 2, 3, 4, 5].map((r) => (
+              <option key={r} value={r}>
+                ≤{r}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Pipeline */}
-      <SearchPipeline mode={mode} semantic={effectiveSemantic} hasFilter={hasFilter} />
+      <SearchPipeline mode={mode} semantic={effectiveSemantic} hasFilter={hasFilter} browse={browsing} />
 
       {/* Results */}
       {error && (
@@ -321,17 +412,19 @@ const SearchPipeline = ({
   mode,
   semantic,
   hasFilter,
+  browse,
 }: {
   mode: Mode;
   semantic: boolean;
   hasFilter: boolean;
+  browse: boolean;
 }) => {
   const steps: { label: string; active: boolean }[] = [
-    { label: 'Query', active: true },
-    { label: 'BM25', active: mode === 'text' || mode === 'hybrid' },
-    { label: 'Vectorize → ANN', active: mode === 'vector' || mode === 'hybrid' },
-    { label: 'Fusion (RRF)', active: mode === 'hybrid' },
-    { label: 'Semantic rerank', active: semantic },
+    { label: 'Query', active: !browse },
+    { label: 'BM25', active: !browse && (mode === 'text' || mode === 'hybrid') },
+    { label: 'Vectorize → ANN', active: !browse && (mode === 'vector' || mode === 'hybrid') },
+    { label: 'Fusion (RRF)', active: !browse && mode === 'hybrid' },
+    { label: 'Semantic rerank', active: !browse && semantic },
     { label: 'Filter', active: hasFilter },
     { label: 'Results', active: true },
   ];
@@ -352,24 +445,38 @@ const SearchPipeline = ({
   );
 };
 
-const ResultCard = ({ r }: { r: DestinationResult }) => (
+const ResultCard = ({ r }: { r: ReviewResult }) => (
   <div className="card">
     <div className="card-body py-2">
       <div className="d-flex flex-wrap align-items-center gap-2 mb-1">
-        <span className="fw-semibold">{r.title}</span>
-        <span className="badge text-bg-primary">{r.destination}</span>
-        <span className="badge text-bg-info">{r.category}</span>
-        <span className="badge text-bg-light border">{r.travelType}</span>
+        <span className="fw-semibold">{r.businessName}</span>
+        <span className="badge text-bg-primary">{r.city}</span>
         <span className="text-warning" title={`${r.rating}/5`} aria-label={`Rating ${r.rating} of 5`}>
           {stars(r.rating)}
         </span>
         {r.sentiment && <span className={`badge ${sentimentClass(r.sentiment)}`}>{r.sentiment}</span>}
+        {r.useful > 0 && (
+          <span className="small text-secondary" title={`${r.useful} people found this useful`}>
+            <i className="bi bi-hand-thumbs-up me-1" aria-hidden="true" />
+            {r.useful}
+          </span>
+        )}
         <span className="ms-auto small text-secondary">
           {r.rerankerScore != null && <>rerank {r.rerankerScore.toFixed(2)} · </>}
           score {r.score?.toFixed(3) ?? '—'}
         </span>
       </div>
-      <p className="mb-0 small">{r.review}</p>
+      {r.categories.length > 0 && (
+        <div className="d-flex flex-wrap gap-1 mb-1">
+          {r.categories.slice(0, 5).map((c) => (
+            <span key={c} className="badge text-bg-light border fw-normal">
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="mb-1 small">{r.review}</p>
+      {r.date && <div className="text-secondary" style={{ fontSize: '0.75rem' }}>{r.date.slice(0, 10)}</div>}
     </div>
   </div>
 );
