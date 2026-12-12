@@ -195,12 +195,17 @@ it would lose per-section `pageNumber` (undocumented in markdown mode) and the c
 **Data.** `samples/ai-search-synthetic/ai-search-reviews.json`: 2,000 invented reviews, ten
 European cities, eleven main categories (restaurants also carry a cuisine, some `Halal`). Fields:
 `id, businessId, businessName, city, categories[], rating, date, review, useful`. Written by Claude
-agents with the generator in `../review-forge` (a separate folder, outside this repo).
+agents; the generator was a one-off and is not kept.
 
 1. **Seed/indexing.** `bootstrap.ps1 -Seed reviews` uploads the file to the `reviews` blob
    container and builds `reviews-*` objects: JSON-array data source → index (vectorizer +
    semantic) → skillset (V3 Sentiment + AzureOpenAIEmbedding) → indexer. The key is mapped with
-   `base64Encode`; `date` is a string. The indexer and index are **dropped and rebuilt on every seed**.
+   `base64Encode`; `date` is a string. A normal seed is non-destructive: an unchanged file is not uploaded again (MD5 check) and the
+   indexer skips what it has processed. `-Rebuild` drops and recreates the indexer and index
+   (needed after changing fields). Both seeders (RAG and reviews) fail the run if the indexer
+   ends in anything but success, reports failed items, or the index has the wrong document count.
+   **Not yet run against Azure** (needs `az login`): run the reviews seed twice; the second run
+   should process 0 items.
 2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
    both (RRF). Semantic reranking runs on Text and Hybrid. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
@@ -217,6 +222,3 @@ filter for that. Reranker scores are low (about 1–2 of 4) for these cross-lang
 - The sentiment model misreads negation ("did not want to check out" tagged negative).
 - Vector mode has no semantic reranking. The SDK's `SemanticQuery` would allow it; not wired
   (Jamal: not now).
-- Seed hardening is not done: non-destructive default with an explicit rebuild flag, and clear
-  failure reporting from the indexer.
-- Old `destinations-*` objects from the first version may still exist on the search service.

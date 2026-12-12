@@ -17,12 +17,13 @@
 #>
 [CmdletBinding()]
 param(
-    [string]$SubscriptionId = '0ad7156d-4b06-4b69-b6f3-4b5d990dd024',
+    [string]$SubscriptionId = '',   # empty = the subscription 'az' is currently set to
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
     [ValidateSet('all', 'rag', 'reviews')]
     [string]$Seed           = 'all',
-    [string]$PrincipalId    = ''
+    [string]$PrincipalId    = '',
+    [switch]$Rebuild
 )
 
 $ErrorActionPreference = 'Stop'
@@ -37,6 +38,14 @@ $reviewsPath = Join-Path $repoRoot 'samples/ai-search-synthetic/ai-search-review
 Write-Host "==> Checking Azure CLI sign-in..." -ForegroundColor Cyan
 $null = az account show -o none 2>$null
 if ($LASTEXITCODE -ne 0) { throw "Not signed in to Azure. Run 'az login' first." }
+
+if (-not $SubscriptionId) {
+    $SubscriptionId = "$(az account show --query id -o tsv)".Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $SubscriptionId) {
+        throw "Could not read the active subscription. Pass -SubscriptionId <id>."
+    }
+    Write-Host "==> No -SubscriptionId given; using the active subscription $SubscriptionId" -ForegroundColor Yellow
+}
 
 Write-Host "==> Selecting subscription $SubscriptionId" -ForegroundColor Cyan
 az account set --subscription $SubscriptionId
@@ -99,7 +108,9 @@ dotnet user-secrets set "AiSearch:SemanticConfiguration" 'reviews-semantic'     
 if ($LASTEXITCODE -ne 0) { throw "Failed to store AI Search Lab user-secrets." }
 
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
-# seed does not re-index the other (e.g. -Seed destinations leaves the BMW index alone).
+# seed does not re-index the other (e.g. -Seed reviews leaves the BMW index alone).
+# A normal run is non-destructive; -Rebuild drops and recreates the indexes (schema changes).
+$rebuildFlag = if ($Rebuild) { 'true' } else { 'false' }
 $storageResourceId = "/subscriptions/$SubscriptionId/resourceGroups/$ResourceGroup/providers/Microsoft.Storage/storageAccounts/$($outputs.storageName.value)"
 
 if ($Seed -in @('all', 'rag')) {
@@ -113,7 +124,8 @@ if ($Seed -in @('all', 'rag')) {
         --storage-resource-id  $storageResourceId `
         --container            $outputs.ragContainerName.value `
         --index-name           'rag-index' `
-        --rag-docs-path        $ragDocsPath
+        --rag-docs-path        $ragDocsPath `
+        --rebuild              $rebuildFlag
     if ($LASTEXITCODE -ne 0) { throw "RAG seed failed." }
 }
 else {
@@ -129,7 +141,8 @@ if ($Seed -in @('all', 'reviews')) {
         --embedding-deployment $outputs.embeddingDeploymentName.value `
         --blob-endpoint        $outputs.blobEndpoint.value `
         --storage-resource-id  $storageResourceId `
-        --reviews-path         $reviewsPath
+        --reviews-path         $reviewsPath `
+        --rebuild              $rebuildFlag
     if ($LASTEXITCODE -ne 0) { throw "Reviews seed failed." }
 }
 else {

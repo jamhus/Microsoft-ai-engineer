@@ -1,7 +1,7 @@
 # ai-search-reviews.json — Data Schema
 
-An array of **2000 fictional tourist reviews** from ten European cities, written by Claude agents
-(generator: the separate `review-forge` folder). Businesses and reviews are invented.
+An array of **2000 fictional tourist reviews** from ten European cities, written by Claude agents.
+Businesses and reviews are invented.
 
 | Field          | Type          | Notes |
 |----------------|---------------|-------|
