@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-13_
 
 ## Where we are
 
@@ -77,10 +77,13 @@ ai-engineer-workbench/
 │  ├─ modules/rbac.bicep               # data-plane role assignments (Search-MI + dev principal)
 │  └─ parameters/dev.bicepparam        # location=swedencentral, baseName=ai-workbench
 ├─ setup/
-│  ├─ bootstrap.ps1                    # idempotent: deploy, write Rag:* secrets, run seeder
-│  └─ Workbench.Setup/                 # C# console: upload PDFs + build AI Search objects
+│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:* secrets, run seeders (-Seed rag|reviews|all)
+│  └─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
+│     ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
+│     └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
 ├─ docs/
-│  └─ setup.md                         # prerequisites + how to bootstrap/run/verify
+│  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify
+│  └─ indexing-anatomy.md              # study notes: indexer, skillset, index, vectorizer, PDF layout modes
 ├─ samples/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
 │  └─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
@@ -147,6 +150,9 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - `bootstrap.ps1` needs `az login`; runs on Windows PowerShell 5.1 and 7+. It reads the
   deployer `oid` from the ARM access token because **Conditional Access blocks Microsoft
   Graph** here (`az ad signed-in-user` fails); pass `-PrincipalId <id>` to override.
+- **Azure CLI sign-in expires after ~4 hours** (Conditional Access sign-in frequency). `az`,
+  `bootstrap.ps1` and the API (via `DefaultAzureCredential`) then fail with `AADSTS70043`;
+  run `az login --tenant <tenant-id>` again.
 - **swedencentral model quirks:** `text-embedding-3-small` only deploys with the
   **GlobalStandard** SKU; `gpt-4o-mini` is deprecating there, so RAG uses **gpt-5-mini**.
 - `gpt-5-mini` is a reasoning model: send **no** max-tokens/temperature params. `Azure.AI.OpenAI`

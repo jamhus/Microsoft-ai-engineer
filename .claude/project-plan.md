@@ -26,12 +26,12 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoint: `POST /api/rag/chat`.
 
 ### 2. AI Search Lab
-- About 50–100 clearly labeled **synthetic** destination reviews (Barcelona, Mallorca, Lisbon, Rome, Crete) about hotels, beaches, atmosphere, people, food, price, cleanliness and nightlife.
-- Seed the dataset and embeddings into a separate Azure AI Search index before the demo.
-- UI: query; destination, rating and category filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** as a separate supported ranking option.
+- 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
+- Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
+- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (always on for Text and Hybrid; Vector runs without it).
 - A visual `Search Pipeline` illustrates the selected retrieval/reranking steps; it is explanatory UI, not an Azure feature.
 - Display returned review cards and relevant available scores. Semantic ranker reranks candidates; it is not an independent corpus retrieval mode. Validate supported combinations, candidate limits and score meanings before implementation.
-- Candidate endpoint: `POST /api/search/destinations`.
+- Endpoint: `POST /api/search/reviews`.
 
 ### 3. Content (two modes via switcher)
 
@@ -95,13 +95,14 @@ Microsoft-ai-engineer/
 ├── setup/                          # repeatable data-plane bootstrap/seed code
 ├── samples/
 │   ├── rag-docs/                    # RAG source PDFs (BMW Group reports)
-│   ├── destinations/               # synthetic destination reviews (Slice 4)
+│   ├── ai-search-synthetic/        # fictional tourist reviews + schema (Slice 4)
 │   ├── content/
 │   ├── images/
 │   └── audio/
 ├── tests/
 └── docs/
-    └── setup.md
+    ├── setup.md
+    └── indexing-anatomy.md
 ```
 
 ## Bootstrap contract
@@ -110,14 +111,14 @@ Microsoft-ai-engineer/
 1. Authenticate to chosen Azure tenant/subscription and select target subscription.
 2. Bootstrap script deploys Bicep at the correct scope, including resource group if needed.
 3. Bicep creates resource infrastructure, appropriate identities, RBAC, Cosmos database/container, monitoring and required model deployments where supported.
-4. Bootstrap obtains nonsecret deployment outputs and runs idempotent setup code: RAG PDF to Blob, index/chunks/embeddings, destination index and review seed, analyzers if needed.
+4. Bootstrap obtains nonsecret deployment outputs and runs idempotent setup code: RAG PDF to Blob, index/chunks/embeddings, review index and seed (sentiment + embeddings), analyzers if needed.
 5. Verify service access and readiness before demo.
 6. Re-running bootstrap should converge without duplicate data or destructive changes.
 
 Portability is **conditional** on adequate Azure permissions, regional service/model availability, quotas, and role-assignment propagation. Cosmos data-plane permissions may require a service-specific RBAC configuration. Any service lacking the required Entra auth path must be identified before implementation, not silently changed to keys.
 
 ## API architecture
-Feature-oriented vertical slices: `Rag`, `DestinationSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
+Feature-oriented vertical slices: `Rag`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
 
 ## Implementation sequence
 1. **Foundation:** solution, project references, React shell with six routes, local API connectivity and `GET /health`. No Azure code yet.

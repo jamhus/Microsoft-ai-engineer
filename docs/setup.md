@@ -10,6 +10,9 @@ Bootstrap contract: **Bicep provisions → setup configures → runtime consumes
 - Azure permissions on the target subscription: Contributor **and** User Access
   Administrator at the resource-group scope (role assignments arrive in later slices)
 
+Azure CLI sign-ins can expire after about four hours (a sign-in frequency policy).
+When `az` or the app reports an expired token, run `az login --tenant <your-tenant-id>` again.
+
 Azure authentication is **Entra-only** (`DefaultAzureCredential`) — no API keys,
 secrets or connection strings are used for authentication (ADR 007).
 
@@ -40,15 +43,29 @@ the BMW PDFs to Blob and builds the Azure AI Search integrated-vectorization pip
 (data source, index, skillset, indexer), then runs the indexer. See the
 [RAG walkthrough](../README.md#how-the-rag-slice-works) for how it works.
 
+## AI Search Lab slice (Slice 4)
+No new Azure resources: it reuses the Storage account, Azure AI Search and Azure AI Foundry.
+The **reviews seed** uploads `samples/ai-search-synthetic/ai-search-reviews.json` to a `reviews`
+container and builds the data source, index (`reviews-index`), skillset (V3 Sentiment +
+embeddings) and indexer, then runs the indexer. The index and indexer are **dropped and
+recreated on every reviews seed**, so each run re-embeds all 2,000 reviews.
+
 ## Run the bootstrap
 ```powershell
 .\setup\bootstrap.ps1
 ```
-Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`.
+Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`, `-PrincipalId`.
 
-The script is idempotent: it ensures the resource group, deploys the Bicep (monitoring +
-the RAG slice), stores the nonsecret endpoints in the API's user-secrets, and runs the RAG
-seed. Re-running converges without duplicate data or destructive changes.
+Choose what to seed with `-Seed` (`all` is the default):
+```powershell
+.\setup\bootstrap.ps1 -Seed rag       # BMW PDFs only
+.\setup\bootstrap.ps1 -Seed reviews   # AI Search Lab reviews only
+```
+
+The script ensures the resource group, deploys the Bicep (monitoring + the RAG slice), stores
+the nonsecret endpoints in the API's user-secrets, and runs the selected seeds. Re-running the
+Bicep and the RAG seed converges without duplicate data. The **reviews seed is destructive by
+design**: it rebuilds its index every time (see above).
 
 ## Run the app locally (decoupled)
 ```powershell

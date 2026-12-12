@@ -105,7 +105,7 @@ memory in this slice.
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling
 samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews)
-docs/           # setup guide (setup.md)
+docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md)
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the six pages and UI

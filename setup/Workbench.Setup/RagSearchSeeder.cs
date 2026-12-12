@@ -20,7 +20,7 @@ public record RagConfig(
 /// (explicit api-version, matches the AI-103 material) and runs the indexer.
 /// All calls authenticate with the signed-in Entra identity — no admin keys (ADR 007).
 /// </summary>
-public class SearchSeeder
+public class RagSearchSeeder
 {
   // Preview version is required for the Document Layout skill + index projections.
   private const string ApiVersion = "2026-11-01-preview";
@@ -30,7 +30,7 @@ public class SearchSeeder
   private readonly TokenCredential _credential;
   private readonly HttpClient _http = new();
 
-  public SearchSeeder(string endpoint, TokenCredential credential)
+  public RagSearchSeeder(string endpoint, TokenCredential credential)
   {
     _endpoint = endpoint.TrimEnd('/');
     _credential = credential;

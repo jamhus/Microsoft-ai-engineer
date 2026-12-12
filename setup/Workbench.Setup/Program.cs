@@ -57,7 +57,7 @@ async Task SeedRagAsync()
         await containerClient.GetBlobClient(name).UploadAsync(stream, overwrite: true);
     }
 
-    var seeder = new SearchSeeder(searchEndpoint, credential);
+    var seeder = new RagSearchSeeder(searchEndpoint, credential);
     await seeder.CreateAsync(new RagConfig(
         IndexName: indexName,
         DataSourceName: "rag-datasource",
