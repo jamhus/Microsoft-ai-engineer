@@ -51,6 +51,12 @@ embeddings) and indexer, then runs the indexer. The index and indexer are **drop
 recreated only with `-Rebuild`**. A normal seed does not upload an unchanged file again, and the
 indexer skips what it has already processed.
 
+## Speech slice (Slice 6)
+No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
+(custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint`, `Speech:ChatDeployment`
+and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
+The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
+
 ## Content slice (Slice 5)
 One new resource, in the same resource group:
 

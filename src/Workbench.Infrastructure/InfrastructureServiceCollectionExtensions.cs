@@ -1,4 +1,4 @@
-using Azure.AI.OpenAI;
+﻿using Azure.AI.OpenAI;
 using Azure.Core;
 using Azure.Identity;
 using Azure.Search.Documents;
@@ -8,6 +8,7 @@ using Workbench.Infrastructure.AiSearch;
 using Workbench.Infrastructure.ContentUnderstanding;
 using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Rag;
+using Workbench.Infrastructure.Speech;
 
 namespace Workbench.Infrastructure;
 
@@ -114,6 +115,30 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton(options);
         services.AddSingleton<IHandwritingAnalyzer>(sp =>
             new ContentUnderstandingHandwritingAnalyzer(sp.GetRequiredService<TokenCredential>(), options));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the Speech services: the call analyzer (fast transcription + Foundry chat) and the SSML synthesizer. The endpoint is
+    /// "Speech:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices resource; the chat
+    /// deployment falls back to "Rag:ChatDeployment". Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddSpeech(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new SpeechOptions
+        {
+            Endpoint = config["Speech:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
+            ChatDeployment = config["Speech:ChatDeployment"] ?? config["Rag:ChatDeployment"] ?? "",
+            Locale = config["Speech:Locale"] ?? "en-US",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton(sp => new SsmlSynthesizer(sp.GetRequiredService<TokenCredential>(), options));
+        services.AddSingleton(sp => new FastTranscriber(sp.GetRequiredService<TokenCredential>(), options));
+        services.AddSingleton(sp => new CallAnalyzer(
+            sp.GetRequiredService<FastTranscriber>(),
+            new AzureOpenAIClient(new Uri(options.Endpoint), sp.GetRequiredService<TokenCredential>()),
+            options));
         return services;
     }
 }

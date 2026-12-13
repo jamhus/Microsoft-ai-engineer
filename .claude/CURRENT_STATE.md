@@ -22,7 +22,9 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
   (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
   by Jamal. See "Slice 5 — Content (complete)" below.
-- **Next:** Slice 6 (Speech) — only on Jamal's explicit instruction. The indexing/RAG teaching
+- **Slice 6 — Speech: IN PROGRESS.** 6a (STT → extraction → CheckWarranty tool → JSON) and 6b (SSML/TTS
+  with UI) done and verified against real Azure; the STT UI is not built yet. See "Slice 6" below.
+- **Next:** STT UI — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
@@ -199,6 +201,37 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - **Cosmos data plane is not covered by normal Azure roles** — it needs the SQL role assignment
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
+
+## Slice 6 — Speech (6a, 6b done)
+
+### 6a — Speech-to-text + tool call
+
+`POST /api/speech/analyze-call` (no body; the audio is the prepared `samples/speech/stt-sample -
+warranty.wav`, linked into the API as `Assets/speech`). Flow: Azure Speech **fast transcription**
+(REST `2025-10-15`, Entra token on the Foundry custom subdomain, no new resource or role) → chat
+call 1 with structured output (JSON schema) → chat call 2 where `gpt-5-mini` requests the
+`CheckWarranty(customerId)` tool, which .NET runs locally (`customerId == 4341`) → final JSON
+`{ transcript, transcriptConfidence, toolCall, summary{customerId, service, device,
+warrantyCoverageClaim, warrantyCoverageVerified} }`. The tool result is not sent back to the model;
+.NET assembles the final JSON. Verified: transcript matches the sentence word for word
+(confidence 0.917), customerId 4341, service "battery replacement", device "HP Astra 200 computer",
+claim true, verified true. Files: `Features/Speech/PostAnalyzeCall.cs`, `Infrastructure/Speech/*`
+(`FastTranscriber`, `CallAnalyzer`, `SpeechSamples`), `Contracts/Speech`. No UI yet (SpeechPage is a
+placeholder). Not tested: a customer id other than 4341 (the verified=false path), no automated tests.
+
+### 6b — SSML text-to-speech
+`GET /api/speech/ssml` returns the prepared `samples/speech/story.ssml.xml`; `POST /api/speech/synthesize`
+(no body, SSML always from the file) sends it to Speech (`{endpoint}/tts/cognitiveservices/v1`, Entra
+token, MP3 24 kHz) and returns `audio/mpeg`. **No English voice supports `role`** (voices/list for
+swedencentral: only four zh-CN voices have a RolePlayList; the docs agree; unsupported attributes are
+silently ignored, which Jamal heard with the course's JennyNeural sample). So the story uses
+`en-US-JaneNeural` (narrator, plus the girl with `excited`/`whispering` and raised pitch) and
+`en-US-DavisNeural` (father, `friendly`/`hopeful`); every style comes from voices/list (ADR 018 revised).
+Gotcha: the TTS endpoint needs a `User-Agent` header (HttpClient sends none → 400) and plain
+`application/ssml+xml` content type. UI: `SpeechPage` switcher (Speech to text | Text to speech) with
+`speechPageItems/TextToSpeechPanel.tsx` (read-only SSML block, **Speak out** button, `<audio controls>`;
+audio is a blob, not stored). The STT tab is still a note pointing at the API. Verified: API 200 with
+238 KB MP3, UI plays it (39.8 s). Whether the voices sound right is for Jamal's ears.
 
 ## Slice 5 — Content (complete)
 
