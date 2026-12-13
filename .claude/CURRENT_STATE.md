@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-13 (Slice 5 complete)_
+_Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
 
 ## Where we are
 
@@ -22,8 +22,8 @@ _Last updated: 2026-12-13 (Slice 5 complete)_
   `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
   (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
   by Jamal. See "Slice 5 — Content (complete)" below.
-- **Next:** Slice 6 (Speech) — only on Jamal's explicit instruction. Also open: Jamal asked for a
-  teaching walkthrough of AI Search indexing/RAG before more building (`docs/indexing-anatomy.md`).
+- **Next:** Slice 6 (Speech) — only on Jamal's explicit instruction. The indexing/RAG teaching
+  walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
 
@@ -288,8 +288,8 @@ agents; the generator was a one-off and is not kept.
    indexer skips what it has processed. `-Rebuild` drops and recreates the indexer and index
    (needed after changing fields). Both seeders (RAG and reviews) fail the run if the indexer
    ends in anything but success, reports failed items, or the index has the wrong document count.
-   **Not yet run against Azure** (needs `az login`): run the reviews seed twice; the second run
-   should process 0 items.
+   Run against Azure with `-Rebuild` on 2026-12-13: indexer `success`, 2,000/2,000 items, 0 failed.
+   **Still unverified:** that a second *normal* seed processes 0 items (the non-destructive path).
 2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
    both (RRF). Semantic reranking runs on Text and Hybrid. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
@@ -303,12 +303,14 @@ filter for that. Reranker scores are low (about 1–2 of 4) for these cross-lang
 
 **Known limits / open.**
 
-- **Sentiment vs rating.** Measured on the deployed index (2026-12-12): 76 of 1,280 reviews with 4-5 stars
-  were labelled negative and 6 of 400 with 1-2 stars positive (4.1% of 2,000). Not an indexing error (no
-  shifted labels). The Azure sentiment model scores each sentence and derives the document label, so terse,
-  fact-heavy reviews with one stray word ("tiny", "regret nothing", "lovely", "A joke.") flip. Those 82
-  reviews were reworded locally with an explicit evaluative sentence (ids and ratings unchanged).
-  **Pending:** a normal reviews seed (after the Azure credit reset) to reindex them, then re-measure with
-  the two filtered count queries (rating >= 4 and negative; rating <= 2 and positive).
+- **Sentiment vs rating — fixed.** Before (2026-12-12): 76 of 1,280 reviews with 4-5 stars were
+  labelled negative and 6 of 400 with 1-2 stars positive (4.1% of 2,000). Not an indexing error (no
+  shifted labels): the Azure sentiment model scores each sentence and derives the document label, so
+  terse, fact-heavy reviews with one stray word ("tiny", "regret nothing", "lovely", "A joke.") flip.
+  Those 82 reviews were reworded with an explicit evaluative sentence (ids and ratings unchanged).
+  After the `-Rebuild` reseed (2026-12-13), measured on the deployed index with the same two filtered
+  count queries: **1 of 1,280** (rating >= 4 and negative) and **0 of 400** (rating <= 2 and positive),
+  i.e. 0.05% instead of 4.1%. Distribution over all 2,000: 1,047 positive, 438 negative, 384 mixed,
+  131 neutral. One review still flips.
 - Vector mode has no semantic reranking. The SDK's `SemanticQuery` would allow it; not wired
   (Jamal: not now).
