@@ -293,13 +293,13 @@ agents; the generator was a one-off and is not kept.
 2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
    both (RRF). Semantic reranking is optional (`semantic` flag) and works in all three modes; for Vector the query text is passed as `SemanticQuery`. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
-3. **UI.** `AiSearchPage.tsx`: always-visible Swedish example questions, Reset, mode switcher,
+3. **UI.** `AiSearchPage.tsx`: always-visible example questions (English and Swedish), Reset, mode switcher,
    a Semantic ranking switch (on by default), filters (cuisine appears for Restaurants), result
    cards, Search Pipeline viz (Query → Filter → BM25 / Vectorize → Fusion → Semantic rerank → Results;
    the filter is applied before ranking, and Semantic rerank is greyed when the switch is off). App-wide max
    width 1200 (`AppLayout`).
 
-**What the demo shows.** Swedish questions find English reviews by meaning. Semantic reranking
+**What the demo shows.** Swedish questions find English reviews by meaning; the English examples (e.g. "Close to tourist attractions") show BM25 matching only literal words ("close", "to") until semantic ranking is switched on. Semantic reranking
 matches the topic, not whether the experience was good or bad, so use the rating or sentiment
 filter for that. Reranker scores are low (about 1–2 of 4) for these cross-language queries.
 

@@ -141,8 +141,8 @@ src/
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
   vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**
   (optional semantic reranking, switchable, on all three modes), with city / category / cuisine / sentiment / rating
-  filters and a filter-only browse. The UI has example questions in Swedish against English
-  reviews and a Search Pipeline visualization. The whole app is in **dark mode**.
+  filters and a filter-only browse. The UI has example questions in English and Swedish against English
+  reviews (so BM25 and semantic ranking can be compared) and a Search Pipeline visualization. The whole app is in **dark mode**.
 
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail

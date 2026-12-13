@@ -55,8 +55,8 @@ export const CUISINES = [
 ];
 export const SENTIMENTS = ['positive', 'negative', 'neutral', 'mixed'];
 
-// Swedish questions against English reviews: keyword search has little to match on, while
-// meaning-based retrieval can still find the answer.
+// Example questions, in English and Swedish, against English reviews. Keyword search only
+// matches literal words, while meaning-based retrieval and semantic ranking can still find the answer.
 export const EXAMPLES: AiSearchExample[] = [
   { query: 'Close to tourist attractions', category: 'Hotels' },
   { query: 'Difficult to sleep', category: 'Hotels' },
