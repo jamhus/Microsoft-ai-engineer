@@ -26,7 +26,9 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
 - **Slice 7 — Image Studio: COMPLETE.** Environment change and transparent-PNG background removal with
   a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
-- **Next:** Slice 8 (AI Language) — only on Jamal's explicit instruction. The indexing/RAG teaching
+- **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text;
+  verified against real Azure. See "Slice 8" below.
+- **Next:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
@@ -121,7 +123,8 @@ ai-engineer-workbench/
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
 │  │     ├─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
-│  │     └─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
+│  │     ├─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
+│  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate}.cs       # prepared Arabic text, Translator
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
@@ -135,7 +138,8 @@ ai-engineer-workbench/
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
 │  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
 │  │  ├─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
-│  │  └─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
+│  │  ├─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
+│  │  └─ Language/                                     # TranslatorClient (translate + transliterate), LanguageSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
 │     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
 │     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
@@ -144,9 +148,10 @@ ai-engineer-workbench/
 │     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Handskrift (real)
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, HandwritingPanel
 │     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
-│     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel, XmlCodeBlock
+│     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel
 │     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + two buttons + result with checkerboard (real)
-│     └─ (AI Language is still a placeholder)
+│     ├─ src/pages/AiLanguagePage.tsx  # AI Language: Arabic text, translate / transliterate, raw JSON (real)
+│     └─ src/components/CodeBlock.tsx  # shared read-only code block (prism-react-renderer, markup | json)
 ```
 
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
@@ -221,6 +226,20 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
 
+## Slice 8 — AI Language (complete)
+
+Azure Translator text API v3 on the Foundry custom subdomain, Entra token, **no new resource, role or
+Bicep change**. `GET /api/language/sample` returns the prepared Arabic text (`السويد بلد جميل`, fixed on the
+server); `POST /api/language/translate` (`from=ar&to=sv`) and `POST /api/language/transliterate`
+(`language=ar&fromScript=Arab&toScript=Latn`) take no body and return `{ original, result, rawResponse }`,
+where `rawResponse` is the service's own JSON (pretty-printed). Real answers: **Sverige är ett vackert land** and
+**al-swid balad jamil** (the input was first `وزارة الصحة`, which gave Hälsoministeriet / Wizarat al-sihha, not the
+plan's guesses; Jamal then changed it; ADR 019/036). UI: `AiLanguagePage.tsx` (Arabic text right-to-left, two buttons, one result card each with
+the raw JSON in the shared `CodeBlock`; buttons are disabled while a call runs). `XmlCodeBlock` became
+`components/CodeBlock.tsx` with a `language` prop (`markup` | `json`) and Speech uses it too. Verified:
+API 200 for all three, both cards in the browser, SSML block in Speech unchanged. Not tested: other
+languages or long text; no automated tests.
+
 ## Slice 7 — Image Studio (complete)
 
 Prepared photo `samples/image studio/deffy.jpg` (Land Rover Defender, 1920x1280), linked into the API as
@@ -275,7 +294,7 @@ audio is a blob, not stored). Verified: API 200 with
 
 ### STT UI
 
-`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), an *Analysera samtal* button and a result card with transcript + confidence badge, the CheckWarranty call with a Garanti gäller / Ingen garanti badge, and the final JSON in a code block. The SSML block in the TTS tab uses `XmlCodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
+`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), an *Analysera samtal* button and a result card with transcript + confidence badge, the CheckWarranty call with a Garanti gäller / Ingen garanti badge, and the final JSON in a code block. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
 
 ## Slice 5 — Content (complete)
 

@@ -17,7 +17,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML text-to-speech with two voices and styles | ✅ Done |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
-| 6 | **AI Language** | Translate and transliterate prepared Arabic text | ⬜ Planned |
+| 6 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response | ✅ Done |
 
 ## Architecture
 
@@ -102,6 +102,13 @@ covered). The UI plays the call and shows the transcript, the tool call and the 
 click. Two voices play the story (Jane narrates and plays the girl, Davis is the father) with
 `mstts:express-as` styles. No English voice supports `role`, so styles and voices do the casting.
 
+### AI Language slice
+
+A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: *translate* gives the meaning in
+Swedish (`Sverige är ett vackert land`), *transliterate* gives the same words in Latin letters (`al-swid balad jamil`).
+The UI shows each result next to the service's raw JSON, so the demo is real service output, not
+strings written in advance. Translator runs on the Foundry resource: no new resource or role.
+
 ### Image Studio slice
 
 A prepared car photo is edited by a **gpt-image-2** deployment on Azure AI Foundry
@@ -128,7 +135,7 @@ plain OCR — no model deployments) and shown as one text block with an overall 
 
 - **Client:** React + TypeScript + Vite + Bootstrap 5 (utility classes)
 - **API:** ASP.NET Core (net10.0) with FastEndpoints
-- **Azure:** AI Foundry (also hosts Document Intelligence, Content Understanding, Speech and the image model), AI Search, Blob Storage, Cosmos DB, Application Insights
+- **Azure:** AI Foundry (also hosts Document Intelligence, Content Understanding, Speech, Translator and the image model), AI Search, Blob Storage, Cosmos DB, Application Insights
 - **Infrastructure:** Bicep (resources, model deployments, identities, RBAC)
 
 ## Repository layout
@@ -166,6 +173,9 @@ src/
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
   modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
+- ✅ **AI Language** — `GET /api/language/sample`, `POST /api/language/translate` and
+  `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) with the raw service
+  JSON in the UI. Verified against real Azure; no extra Azure resource or role needed.
 - ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`
   (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;
   needs the `gpt-image-2` deployment from `bootstrap.ps1`.

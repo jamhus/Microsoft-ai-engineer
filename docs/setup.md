@@ -57,6 +57,11 @@ No new resource or role: Azure Speech fast transcription runs on the existing Fo
 and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
 The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
 
+## AI Language slice (Slice 8)
+No new resource, role or deployment: Azure Translator runs on the existing Foundry resource (custom
+subdomain, Entra token, **Cognitive Services User**). `Language:Endpoint` is optional and falls back to
+`Rag:FoundryEndpoint`. The Arabic input is fixed in the API (`LanguageSamples`).
+
 ## Image Studio slice (Slice 7)
 One new model deployment on the existing Foundry resource: `gpt-image-2` (GlobalStandard, capacity 2, the whole
 quota in swedencentral). No new resource or role. Re-run `bootstrap.ps1` (use `-Seed none`); it writes

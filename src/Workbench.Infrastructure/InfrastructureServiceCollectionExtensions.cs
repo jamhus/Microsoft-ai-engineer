@@ -8,6 +8,7 @@ using Workbench.Infrastructure.AiSearch;
 using Workbench.Infrastructure.ContentUnderstanding;
 using Workbench.Infrastructure.Images;
 using Workbench.Infrastructure.Invoices;
+using Workbench.Infrastructure.Language;
 using Workbench.Infrastructure.Rag;
 using Workbench.Infrastructure.Speech;
 
@@ -158,6 +159,23 @@ public static class InfrastructureServiceCollectionExtensions
 
         services.AddSingleton(options);
         services.AddSingleton(sp => new ImageEditor(sp.GetRequiredService<TokenCredential>(), options));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers AI Language (Azure Translator: translate + transliterate). The endpoint is
+    /// "Language:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices resource.
+    /// Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddLanguage(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new LanguageOptions
+        {
+            Endpoint = config["Language:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton(sp => new TranslatorClient(sp.GetRequiredService<TokenCredential>(), options));
         return services;
     }
 }

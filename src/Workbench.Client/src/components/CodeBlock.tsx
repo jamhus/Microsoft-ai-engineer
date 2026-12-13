@@ -1,12 +1,14 @@
 import { Highlight, themes } from 'prism-react-renderer';
 
-interface XmlCodeBlockProps {
+interface CodeBlockProps {
   code: string;
+  /** Prism language: 'markup' for XML, 'json' for JSON. */
+  language: 'markup' | 'json';
 }
 
-/** Read-only XML with VS Code Dark syntax colours (prism-react-renderer). */
-const XmlCodeBlock = ({ code }: XmlCodeBlockProps) => (
-  <Highlight theme={themes.vsDark} code={code.trim()} language="markup">
+/** Read-only code with VS Code Dark syntax colours (prism-react-renderer). */
+const CodeBlock = ({ code, language }: CodeBlockProps) => (
+  <Highlight theme={themes.vsDark} code={code.trim()} language={language}>
     {({ style, tokens, getLineProps, getTokenProps }) => (
       <pre
         className="border rounded p-3 mb-0 small"
@@ -26,4 +28,4 @@ const XmlCodeBlock = ({ code }: XmlCodeBlockProps) => (
   </Highlight>
 );
 
-export default XmlCodeBlock;
+export default CodeBlock;

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
+import CodeBlock from '../../components/CodeBlock';
 import { readError } from '../../helpers/invoiceFormat';
 import type { SsmlResponse } from '../../models/speechTypes';
-import XmlCodeBlock from './XmlCodeBlock';
 
 /**
  * Shows the prepared SSML story (read-only) and speaks it with Azure Speech. The audio is
@@ -70,7 +70,7 @@ const TextToSpeechPanel = () => {
         {ssml === null ? (
           <p className="text-secondary mb-0">Hämtar SSML…</p>
         ) : (
-          <XmlCodeBlock code={ssml} />
+          <CodeBlock code={ssml} language="markup" />
         )}
 
         <div className="d-flex align-items-center gap-3">
