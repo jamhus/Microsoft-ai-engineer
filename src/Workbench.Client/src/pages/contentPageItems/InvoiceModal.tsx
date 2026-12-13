@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
-import { formatAccount, formatMoney, formatNumber } from './helpers/invoiceFormat';
-import type { Invoice } from './models/invoiceTypes';
+import { formatAccount, formatMoney, formatNumber } from '../../helpers/invoiceFormat';
+import type { Invoice } from '../../models/invoiceTypes';
 
 interface Props {
   invoice: Invoice;

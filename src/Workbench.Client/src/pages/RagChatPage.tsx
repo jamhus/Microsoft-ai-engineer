@@ -1,30 +1,6 @@
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react';
-
-interface RagCitation {
-  sourceFile: string;
-  page: number | null;
-  snippet: string;
-  score: number | null;
-}
-
-interface RagChatResponse {
-  answer: string;
-  citations: RagCitation[];
-}
-
-type Turn =
-  | { role: 'user'; text: string }
-  | { role: 'assistant'; answer: string; citations: RagCitation[] }
-  | { role: 'error'; text: string };
-
-/** A few questions answerable from the indexed BMW Group reports, for quick testing. */
-const EXAMPLE_QUESTIONS = [
-  "What was BMW Group's profit before tax in 2022?",
-  'How many vehicles did the BMW Group deliver to customers in 2022?',
-  "What is the BMW Group's strategy for electromobility?",
-  "What are the BMW Group's CO2 emission reduction targets?",
-  "What is BMW's equality and diversity results?",
-];
+import { EXAMPLE_QUESTIONS } from '../models/ragConstants';
+import type { RagChatResponse, Turn } from '../models/ragTypes';
 
 const RagChatPage = () => {
   const [question, setQuestion] = useState('');

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import InvoicesPanel from './content/InvoicesPanel';
+import InvoicesPanel from './contentPageItems/InvoicesPanel';
 
 type Mode = 'invoices' | 'handwriting';
 

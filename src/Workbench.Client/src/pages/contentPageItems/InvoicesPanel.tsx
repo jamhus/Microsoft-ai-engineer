@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import InvoiceAnalyzer from './InvoiceAnalyzer';
 import InvoiceModal from './InvoiceModal';
-import { formatAccount, formatMoney, formatSavedAt, readError } from './helpers/invoiceFormat';
+import { formatAccount, formatMoney, formatSavedAt, readError } from '../../helpers/invoiceFormat';
 import type {
   Invoice,
   InvoiceAnalysisResult,
   InvoiceListResponse,
   SaveResult,
   StoredInvoice,
-} from './models/invoiceTypes';
+} from '../../models/invoiceTypes';
 
 /** Owns the server calls, the saved-invoices table and the detail modal. */
 const InvoicesPanel = () => {

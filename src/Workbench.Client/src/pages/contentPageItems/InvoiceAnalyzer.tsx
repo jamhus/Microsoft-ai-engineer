@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { formatAccount, formatMoney } from './helpers/invoiceFormat';
-import type { Invoice, InvoiceAnalysisResult, SaveResult } from './models/invoiceTypes';
+import { formatAccount, formatMoney } from '../../helpers/invoiceFormat';
+import type { Invoice, InvoiceAnalysisResult, SaveResult } from '../../models/invoiceTypes';
 
 type Notice = { kind: 'success' | 'info' | 'danger'; text: string };
 

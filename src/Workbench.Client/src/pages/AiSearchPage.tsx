@@ -1,111 +1,12 @@
 import { useEffect, useState, type SyntheticEvent } from 'react';
-
-interface ReviewResult {
-  id: string;
-  businessName: string;
-  city: string;
-  categories: string[];
-  rating: number;
-  useful: number;
-  date: string;
-  review: string;
-  sentiment: string | null;
-  score: number | null;
-  rerankerScore: number | null;
-}
-
-interface AiSearchResponse {
-  results: ReviewResult[];
-}
-
-type Mode = 'text' | 'vector' | 'hybrid';
-
-const MODES: { value: Mode; label: string }[] = [
-  { value: 'text', label: 'Text (BM25)' },
-  { value: 'vector', label: 'Vector' },
-  { value: 'hybrid', label: 'Hybrid' },
-];
-
-const CITIES = [
-  'Amsterdam',
-  'Athens',
-  'Barcelona',
-  'Berlin',
-  'Lisbon',
-  'Paris',
-  'Prague',
-  'Rome',
-  'Stockholm',
-  'Vienna',
-];
-
-// Main categories in the dataset (fixed list, not a facet query).
-const CATEGORIES = [
-  'Restaurants',
-  'Hotels',
-  'Bars',
-  'Clubs',
-  'Tours & Activities',
-  'Shopping Malls',
-  'Locals & Hospitality',
-  'Car Rental',
-  'Internet & Connectivity',
-  'Public Transport',
-  'City Prices',
-];
-
-const CUISINES = [
-  'Austrian',
-  'Chinese',
-  'Czech',
-  'Dutch',
-  'French',
-  'German',
-  'Greek',
-  'Indian',
-  'Italian',
-  'Japanese',
-  'Lebanese',
-  'Mexican',
-  'Portuguese',
-  'Spanish',
-  'Swedish',
-  'Thai',
-  'Turkish',
-];
-const SENTIMENTS = ['positive', 'negative', 'neutral', 'mixed'];
-
-// Swedish questions against English reviews: keyword search has little to match on, while
-// meaning-based retrieval can still find the answer.
-const EXAMPLES = [
-  { query: 'Bra hookah', category: 'Bars' },
-  { query: 'svårt att sova', category: 'Hotels' },
-  { query: 'tryggt för allergiker', category: 'Restaurants' },
-  { query: 'dolda avgifter', category: 'Car Rental' },
-  { query: 'funkar med barnvagn', category: 'Public Transport' },
-  { query: 'fick hjälp när jag gick vilse', category: 'Locals & Hospitality' },
-];
-
-/** Bootstrap contextual class for a sentiment chip. */
-const sentimentClass = (s: string | null): string => {
-  switch ((s ?? '').toLowerCase()) {
-    case 'positive':
-      return 'text-bg-success';
-    case 'negative':
-      return 'text-bg-danger';
-    case 'mixed':
-      return 'text-bg-warning';
-    default:
-      return 'text-bg-secondary';
-  }
-};
-
-const stars = (n: number): string => '★'.repeat(n) + '☆'.repeat(Math.max(0, 5 - n));
+import { sentimentClass, stars } from '../helpers/aiSearchFormat';
+import { CATEGORIES, CITIES, CUISINES, EXAMPLES, MODES, SENTIMENTS } from '../models/aiSearchConstants';
+import type { AiSearchExample, AiSearchResponse, ReviewResult, SearchMode } from '../models/aiSearchTypes';
 
 const AiSearchPage = () => {
   const [query, setQuery] = useState('');
   const [committedQuery, setCommittedQuery] = useState('');
-  const [mode, setMode] = useState<Mode>('text');
+  const [mode, setMode] = useState<SearchMode>('text');
   const [city, setCity] = useState('');
   const [category, setCategory] = useState('');
   const [cuisine, setCuisine] = useState('');
@@ -186,7 +87,7 @@ const AiSearchPage = () => {
     setCuisine('');
   };
 
-  const pickExample = (example: (typeof EXAMPLES)[number]) => {
+  const pickExample = (example: AiSearchExample) => {
     pickCategory(example.category);
     setQuery(example.query);
     setCommittedQuery(example.query);
@@ -414,7 +315,7 @@ const SearchPipeline = ({
   hasFilter,
   browse,
 }: {
-  mode: Mode;
+  mode: SearchMode;
   semantic: boolean;
   hasFilter: boolean;
   browse: boolean;
