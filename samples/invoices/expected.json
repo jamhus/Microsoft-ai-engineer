@@ -1,0 +1,392 @@
+[
+  {
+    "file": "inv-01-bankgiro.pdf",
+    "supplierName": "Nordlund Kontorsservice AB",
+    "supplierOrgNumber": "556712-3489",
+    "supplierVatNumber": "SE556712348901",
+    "invoiceNumber": "2025-0417",
+    "invoiceDate": "2025-03-14",
+    "dueDate": "2025-04-13",
+    "customerName": "Fjällbacka Bygg & Design AB",
+    "currency": "SEK",
+    "bankgiro": "5050-1055",
+    "plusgiro": null,
+    "ocr": "2025041779",
+    "subTotal": "3598.00",
+    "vat": {
+      "25": {
+        "base": "2731.00",
+        "amount": "682.75"
+      },
+      "6": {
+        "base": "867.00",
+        "amount": "52.02"
+      }
+    },
+    "total": "4332.77",
+    "expectedOutcome": "Ok",
+    "lines": [
+      {
+        "description": "Kopieringspapper A4, 80 g",
+        "quantity": "20",
+        "unitPrice": "62.00",
+        "vatRate": "25",
+        "amount": "1240.00"
+      },
+      {
+        "description": "Skrivbordslampa LED",
+        "quantity": "4",
+        "unitPrice": "349.00",
+        "vatRate": "25",
+        "amount": "1396.00"
+      },
+      {
+        "description": "Fackböcker, byggregler",
+        "quantity": "3",
+        "unitPrice": "289.00",
+        "vatRate": "6",
+        "amount": "867.00"
+      },
+      {
+        "description": "Frakt",
+        "quantity": "1",
+        "unitPrice": "95.00",
+        "vatRate": "25",
+        "amount": "95.00"
+      }
+    ]
+  },
+  {
+    "file": "inv-02-plusgiro.pdf",
+    "supplierName": "Västkust Elteknik AB",
+    "supplierOrgNumber": "559012-7741",
+    "supplierVatNumber": "SE559012774101",
+    "invoiceNumber": "F-88213",
+    "invoiceDate": "2025-05-02",
+    "dueDate": "2025-06-01",
+    "customerName": "Brf Solgläntan",
+    "currency": "SEK",
+    "bankgiro": null,
+    "plusgiro": "48 21 07-3",
+    "ocr": "88213050219",
+    "subTotal": "15547.50",
+    "vat": {
+      "25": {
+        "base": "15547.50",
+        "amount": "3886.88"
+      }
+    },
+    "total": "19434.38",
+    "expectedOutcome": "Ok",
+    "lines": [
+      {
+        "description": "Elinstallation, arbetstid",
+        "quantity": "14.5",
+        "unitPrice": "695.00",
+        "vatRate": "25",
+        "amount": "10077.50"
+      },
+      {
+        "description": "Jordfelsbrytare 40 A",
+        "quantity": "3",
+        "unitPrice": "890.00",
+        "vatRate": "25",
+        "amount": "2670.00"
+      },
+      {
+        "description": "Kabel EKK 3G2,5 (rulle)",
+        "quantity": "2",
+        "unitPrice": "1240.00",
+        "vatRate": "25",
+        "amount": "2480.00"
+      },
+      {
+        "description": "Resekostnad",
+        "quantity": "1",
+        "unitPrice": "320.00",
+        "vatRate": "25",
+        "amount": "320.00"
+      }
+    ]
+  },
+  {
+    "file": "inv-03-no-ocr.pdf",
+    "supplierName": "Mölndals Städ & Fastighetsskötsel AB",
+    "supplierOrgNumber": "556891-2250",
+    "supplierVatNumber": "SE556891225001",
+    "invoiceNumber": "9031",
+    "invoiceDate": "2025-06-20",
+    "dueDate": "2025-07-20",
+    "customerName": "Lindholmen Fastigheter AB",
+    "currency": "SEK",
+    "bankgiro": "5812-9034",
+    "plusgiro": null,
+    "ocr": null,
+    "subTotal": "10550.00",
+    "vat": {
+      "25": {
+        "base": "10550.00",
+        "amount": "2637.50"
+      }
+    },
+    "total": "13187.50",
+    "expectedOutcome": "NeedsReview",
+    "lines": [
+      {
+        "description": "Månadsstädning, kontor",
+        "quantity": "1",
+        "unitPrice": "8400.00",
+        "vatRate": "25",
+        "amount": "8400.00"
+      },
+      {
+        "description": "Fönsterputs",
+        "quantity": "1",
+        "unitPrice": "2150.00",
+        "vatRate": "25",
+        "amount": "2150.00"
+      }
+    ]
+  },
+  {
+    "file": "inv-04-credit.pdf",
+    "supplierName": "Nordlund Kontorsservice AB",
+    "supplierOrgNumber": "556712-3489",
+    "supplierVatNumber": "SE556712348901",
+    "invoiceNumber": "2025-0452",
+    "invoiceDate": "2025-04-02",
+    "dueDate": "2025-05-02",
+    "customerName": "Fjällbacka Bygg & Design AB",
+    "currency": "SEK",
+    "bankgiro": "5050-1055",
+    "plusgiro": null,
+    "ocr": "2025045275",
+    "subTotal": "-987.00",
+    "vat": {
+      "25": {
+        "base": "-698.00",
+        "amount": "-174.50"
+      },
+      "6": {
+        "base": "-289.00",
+        "amount": "-17.34"
+      }
+    },
+    "total": "-1178.84",
+    "expectedOutcome": "Ok",
+    "lines": [
+      {
+        "description": "Retur: Skrivbordslampa LED",
+        "quantity": "-2",
+        "unitPrice": "349.00",
+        "vatRate": "25",
+        "amount": "-698.00"
+      },
+      {
+        "description": "Retur: Fackböcker, byggregler",
+        "quantity": "-1",
+        "unitPrice": "289.00",
+        "vatRate": "6",
+        "amount": "-289.00"
+      }
+    ]
+  },
+  {
+    "file": "inv-05-many-lines.pdf",
+    "supplierName": "Göteborgs Konferens & Event AB",
+    "supplierOrgNumber": "556655-4310",
+    "supplierVatNumber": "SE556655431001",
+    "invoiceNumber": "K-20250611",
+    "invoiceDate": "2025-06-11",
+    "dueDate": "2025-07-11",
+    "customerName": "Chalmers Alumni Förening",
+    "currency": "SEK",
+    "bankgiro": "162-5581",
+    "plusgiro": null,
+    "ocr": "202506110057",
+    "subTotal": "25157.00",
+    "vat": {
+      "12": {
+        "base": "6175.00",
+        "amount": "741.00"
+      },
+      "25": {
+        "base": "14375.00",
+        "amount": "3593.75"
+      },
+      "6": {
+        "base": "4607.00",
+        "amount": "276.42"
+      }
+    },
+    "total": "29768.17",
+    "expectedOutcome": "Ok",
+    "lines": [
+      {
+        "description": "Projektormeny, lunch",
+        "quantity": "2",
+        "unitPrice": "45.00",
+        "vatRate": "12",
+        "amount": "90.00"
+      },
+      {
+        "description": "Kaffe och fika",
+        "quantity": "3",
+        "unitPrice": "82.00",
+        "vatRate": "12",
+        "amount": "246.00"
+      },
+      {
+        "description": "Konferenslokal, heldag",
+        "quantity": "4",
+        "unitPrice": "119.00",
+        "vatRate": "25",
+        "amount": "476.00"
+      },
+      {
+        "description": "Whiteboardpennor",
+        "quantity": "5",
+        "unitPrice": "156.00",
+        "vatRate": "25",
+        "amount": "780.00"
+      },
+      {
+        "description": "Blompaket",
+        "quantity": "6",
+        "unitPrice": "193.00",
+        "vatRate": "25",
+        "amount": "1158.00"
+      },
+      {
+        "description": "Bordsvatten",
+        "quantity": "2",
+        "unitPrice": "230.00",
+        "vatRate": "12",
+        "amount": "460.00"
+      },
+      {
+        "description": "Frukost",
+        "quantity": "3",
+        "unitPrice": "267.00",
+        "vatRate": "12",
+        "amount": "801.00"
+      },
+      {
+        "description": "Teknikstöd",
+        "quantity": "4",
+        "unitPrice": "304.00",
+        "vatRate": "25",
+        "amount": "1216.00"
+      },
+      {
+        "description": "Skyltar",
+        "quantity": "5",
+        "unitPrice": "341.00",
+        "vatRate": "25",
+        "amount": "1705.00"
+      },
+      {
+        "description": "Städning efteråt",
+        "quantity": "6",
+        "unitPrice": "378.00",
+        "vatRate": "25",
+        "amount": "2268.00"
+      },
+      {
+        "description": "Parkering",
+        "quantity": "2",
+        "unitPrice": "415.00",
+        "vatRate": "25",
+        "amount": "830.00"
+      },
+      {
+        "description": "Anteckningsblock",
+        "quantity": "3",
+        "unitPrice": "452.00",
+        "vatRate": "25",
+        "amount": "1356.00"
+      },
+      {
+        "description": "Lokalhyra, extra timme",
+        "quantity": "4",
+        "unitPrice": "489.00",
+        "vatRate": "25",
+        "amount": "1956.00"
+      },
+      {
+        "description": "Kabeldragning",
+        "quantity": "5",
+        "unitPrice": "526.00",
+        "vatRate": "25",
+        "amount": "2630.00"
+      },
+      {
+        "description": "Fruktkorg",
+        "quantity": "6",
+        "unitPrice": "563.00",
+        "vatRate": "12",
+        "amount": "3378.00"
+      },
+      {
+        "description": "Mineralvatten, flak",
+        "quantity": "2",
+        "unitPrice": "600.00",
+        "vatRate": "12",
+        "amount": "1200.00"
+      },
+      {
+        "description": "Gästböcker",
+        "quantity": "3",
+        "unitPrice": "637.00",
+        "vatRate": "6",
+        "amount": "1911.00"
+      },
+      {
+        "description": "Tidningar",
+        "quantity": "4",
+        "unitPrice": "674.00",
+        "vatRate": "6",
+        "amount": "2696.00"
+      }
+    ]
+  },
+  {
+    "file": "inv-06-both-accounts.pdf",
+    "supplierName": "Skaraborgs Maskinuthyrning AB",
+    "supplierOrgNumber": "556230-9917",
+    "supplierVatNumber": "SE556230991701",
+    "invoiceNumber": "30122",
+    "invoiceDate": "2025-07-03",
+    "dueDate": "2025-08-02",
+    "customerName": "Hjo Anläggning AB",
+    "currency": "SEK",
+    "bankgiro": "5391-7720",
+    "plusgiro": "62 14 55-9",
+    "ocr": "3012200",
+    "subTotal": "10550.00",
+    "vat": {
+      "25": {
+        "base": "10550.00",
+        "amount": "2637.50"
+      }
+    },
+    "total": "13187.50",
+    "expectedOutcome": "NeedsReview",
+    "lines": [
+      {
+        "description": "Hyra grävmaskin 8 t, 3 dygn",
+        "quantity": "3",
+        "unitPrice": "2950.00",
+        "vatRate": "25",
+        "amount": "8850.00"
+      },
+      {
+        "description": "Transport",
+        "quantity": "2",
+        "unitPrice": "850.00",
+        "vatRate": "25",
+        "amount": "1700.00"
+      }
+    ]
+  }
+]

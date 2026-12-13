@@ -10,6 +10,9 @@ param foundryName string
 @description('AI Search service name to grant search data-plane access on.')
 param searchName string
 
+@description('Cosmos DB account name to grant SQL data-plane access on.')
+param cosmosName string
+
 @description('Principal id of the AI Search service system-assigned managed identity.')
 param searchPrincipalId string
 
@@ -34,6 +37,10 @@ resource foundry 'Microsoft.CognitiveServices/accounts@2024-10-01' existing = {
 
 resource search 'Microsoft.Search/searchServices@2023-11-01' existing = {
   name: searchName
+}
+
+resource cosmos 'Microsoft.DocumentDB/databaseAccounts@2024-11-15' existing = {
+  name: cosmosName
 }
 
 // --- AI Search managed identity ---
@@ -106,6 +113,17 @@ resource devSearchIndexReader 'Microsoft.Authorization/roleAssignments@2022-04-0
   }
 }
 
+// Call Document Intelligence (prebuilt-invoice) via the Foundry resource — Slice 5.
+resource devCogSvcUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
+  name: guid(foundry.id, principalId, cognitiveServicesUser)
+  scope: foundry
+  properties: {
+    principalId: principalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUser)
+    principalType: 'User'
+  }
+}
+
 // Call the chat model at runtime.
 resource devOpenAIUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
   name: guid(foundry.id, principalId, cognitiveServicesOpenAIUser)
@@ -114,5 +132,19 @@ resource devOpenAIUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if
     principalId: principalId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesOpenAIUser)
     principalType: 'User'
+  }
+}
+
+// Read/write invoice documents at runtime. Cosmos data-plane access is NOT covered by ordinary
+// Azure RBAC roles: it needs a Cosmos SQL role assignment (built-in Data Contributor).
+var cosmosDataContributor = '00000000-0000-0000-0000-000000000002'
+
+resource devCosmosDataContributor 'Microsoft.DocumentDB/databaseAccounts/sqlRoleAssignments@2024-11-15' = if (!empty(principalId)) {
+  parent: cosmos
+  name: guid(cosmos.id, principalId, cosmosDataContributor)
+  properties: {
+    principalId: principalId
+    roleDefinitionId: '${cosmos.id}/sqlRoleDefinitions/${cosmosDataContributor}'
+    scope: cosmos.id
   }
 }

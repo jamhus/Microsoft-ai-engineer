@@ -20,8 +20,8 @@ param(
     [string]$SubscriptionId = '',   # empty = the subscription 'az' is currently set to
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
-    [ValidateSet('all', 'rag', 'reviews')]
-    [string]$Seed           = 'all',
+    [ValidateSet('all', 'rag', 'reviews', 'none')]   # 'none' = deploy infra/RBAC only, no seeding
+    [string]$Seed           = 'none',
     [string]$PrincipalId    = '',
     [switch]$Rebuild
 )
@@ -106,6 +106,12 @@ dotnet user-secrets set "AiSearch:SearchEndpoint"        $outputs.searchEndpoint
 dotnet user-secrets set "AiSearch:SearchIndexName"       'reviews-index'                --project $apiProj | Out-Null
 dotnet user-secrets set "AiSearch:SemanticConfiguration" 'reviews-semantic'             --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store AI Search Lab user-secrets." }
+
+Write-Host "==> Storing invoice (Cosmos) endpoint in API user-secrets" -ForegroundColor Cyan
+dotnet user-secrets set "Invoices:CosmosEndpoint"  $outputs.cosmosEndpoint.value       --project $apiProj | Out-Null
+dotnet user-secrets set "Invoices:CosmosDatabase"  $outputs.cosmosDatabaseName.value   --project $apiProj | Out-Null
+dotnet user-secrets set "Invoices:CosmosContainer" $outputs.cosmosContainerName.value  --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store invoice user-secrets." }
 
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
 # seed does not re-index the other (e.g. -Seed reviews leaves the BMW index alone).

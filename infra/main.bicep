@@ -54,9 +54,20 @@ module search 'modules/search.bicep' = {
   }
 }
 
+// --- Slice 5 (Content / invoices) ------------------------------------------
+module cosmos 'modules/cosmos.bicep' = {
+  name: 'cosmos'
+  params: {
+    location: location
+    baseName: baseName
+    tags: tags
+  }
+}
+
 module rbac 'modules/rbac.bicep' = {
   name: 'rbac'
   params: {
+    cosmosName: cosmos.outputs.cosmosName
     storageName: storage.outputs.storageName
     foundryName: foundry.outputs.foundryName
     searchName: search.outputs.searchName
@@ -95,3 +106,13 @@ output storageName string = storage.outputs.storageName
 
 @description('Blob container holding the RAG source documents.')
 output ragContainerName string = storage.outputs.containerName
+
+// --- Slice 5 outputs — nonsecret ---
+@description('Cosmos DB account endpoint.')
+output cosmosEndpoint string = cosmos.outputs.cosmosEndpoint
+
+@description('Cosmos database name.')
+output cosmosDatabaseName string = cosmos.outputs.databaseName
+
+@description('Cosmos container name for invoices.')
+output cosmosContainerName string = cosmos.outputs.containerName

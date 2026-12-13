@@ -5,6 +5,7 @@ using Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Workbench.Infrastructure.AiSearch;
+using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Rag;
 
 namespace Workbench.Infrastructure;
@@ -69,6 +70,30 @@ public static class InfrastructureServiceCollectionExtensions
             new SearchClient(new Uri(options.SearchEndpoint), options.SearchIndexName,
                 sp.GetRequiredService<TokenCredential>()),
             options));
+        return services;
+    }
+    /// <summary>
+    /// Registers the invoice analyzer (Document Intelligence prebuilt-invoice) and the Cosmos invoice store. The endpoint is
+    /// "Invoices:DocumentIntelligenceEndpoint", falling back to "Rag:FoundryEndpoint" — same
+    /// AIServices resource. Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddInvoices(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new InvoiceOptions
+        {
+            DocumentIntelligenceEndpoint =
+                config["Invoices:DocumentIntelligenceEndpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
+            Locale = config["Invoices:Locale"] ?? "sv-SE",
+            CosmosEndpoint = config["Invoices:CosmosEndpoint"] ?? "",
+            CosmosDatabase = config["Invoices:CosmosDatabase"] ?? "workbench",
+            CosmosContainer = config["Invoices:CosmosContainer"] ?? "invoices",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton<IInvoiceAnalyzer>(sp =>
+            new DocumentIntelligenceInvoiceAnalyzer(sp.GetRequiredService<TokenCredential>(), options));
+        services.AddSingleton<IInvoiceStore>(sp =>
+            new CosmosInvoiceStore(sp.GetRequiredService<TokenCredential>(), options));
         return services;
     }
 }

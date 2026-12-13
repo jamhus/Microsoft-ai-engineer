@@ -57,3 +57,6 @@ yarn-debug.log*
 pnpm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Slice 5a invoice evaluation dumps
+samples/invoices/eval-output/
