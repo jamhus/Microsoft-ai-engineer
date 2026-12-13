@@ -219,6 +219,12 @@ filter for that. Reranker scores are low (about 1–2 of 4) for these cross-lang
 
 **Known limits / open.**
 
-- The sentiment model misreads negation ("did not want to check out" tagged negative).
+- **Sentiment vs rating.** Measured on the deployed index (2026-12-12): 76 of 1,280 reviews with 4-5 stars
+  were labelled negative and 6 of 400 with 1-2 stars positive (4.1% of 2,000). Not an indexing error (no
+  shifted labels). The Azure sentiment model scores each sentence and derives the document label, so terse,
+  fact-heavy reviews with one stray word ("tiny", "regret nothing", "lovely", "A joke.") flip. Those 82
+  reviews were reworded locally with an explicit evaluative sentence (ids and ratings unchanged).
+  **Pending:** a normal reviews seed (after the Azure credit reset) to reindex them, then re-measure with
+  the two filtered count queries (rating >= 4 and negative; rating <= 2 and positive).
 - Vector mode has no semantic reranking. The SDK's `SemanticQuery` would allow it; not wired
   (Jamal: not now).
