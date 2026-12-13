@@ -1,8 +1,4 @@
 <speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xmlns:mstts="https://www.w3.org/2001/mstts" xml:lang="en-US">
-  <!-- Jane reads the story in her natural voice and plays the girl with a lighter, higher delivery.
-       The father has his own voice. Every style below is listed by the voices/list API for that voice
-       (Jane: cheerful, excited, whispering; Davis: friendly, hopeful). No English voice supports
-       "role", so the cast is done with two voices plus styles. -->
   <voice name="en-US-JaneNeural">
     It was a rainy Friday evening when the front door opened.
     The little girl ran into the hallway and looked up at her father.

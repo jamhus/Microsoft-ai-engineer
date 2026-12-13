@@ -15,7 +15,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
 | 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
 | 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
-| 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML role-based text-to-speech | ⬜ Planned |
+| 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML text-to-speech with two voices and styles | ✅ Done |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG | ⬜ Planned |
 | 6 | **AI Language** | Translate and transliterate prepared Arabic text | ⬜ Planned |
 
@@ -91,6 +91,17 @@ memory in this slice.
   query time).
 - **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
+### Speech slice
+
+**Speech to text.** A prepared warranty call (`samples/speech`) is transcribed with **Azure Speech fast
+transcription**; a chat model then extracts the fields with structured output and asks for a
+`CheckWarranty(customerId)` tool, which the API runs locally (a synthetic check: only customer 4341 is
+covered). The UI plays the call and shows the transcript, the tool call and the final JSON.
+
+**Text to speech.** A prepared SSML file is shown with syntax colouring and spoken with Azure Speech on
+click. Two voices play the story (Jane narrates and plays the girl, Davis is the father) with
+`mstts:express-as` styles. No English voice supports `role`, so styles and voices do the casting.
+
 ### Content slice
 
 **Invoices.** You upload a Swedish invoice (PDF/PNG/JPG). The API sends it, in memory only, to
@@ -109,7 +120,7 @@ plain OCR — no model deployments) and shown as one text block with an overall 
 
 - **Client:** React + TypeScript + Vite + Bootstrap 5 (utility classes)
 - **API:** ASP.NET Core (net10.0) with FastEndpoints
-- **Azure:** AI Foundry (also hosts Document Intelligence and Content Understanding), AI Search, Blob Storage, Cosmos DB, Application Insights
+- **Azure:** AI Foundry (also hosts Document Intelligence, Content Understanding and Speech), AI Search, Blob Storage, Cosmos DB, Application Insights
 - **Infrastructure:** Bicep (resources, model deployments, identities, RBAC)
 
 ## Repository layout
@@ -118,7 +129,7 @@ plain OCR — no model deployments) and shown as one text block with an overall 
 .claude/        # locked baseline: project plan, architecture decisions, current state
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
-samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, handwriting
+samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, handwriting, speech (call audio + SSML)
 docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md)
 src/
   Workbench.Api/            # endpoints, feature orchestration
@@ -147,6 +158,9 @@ src/
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
   modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
+- ✅ **Speech** — `POST /api/speech/analyze-call` (fast transcription → structured extraction → local
+  `CheckWarranty` tool call → JSON) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
+  MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 

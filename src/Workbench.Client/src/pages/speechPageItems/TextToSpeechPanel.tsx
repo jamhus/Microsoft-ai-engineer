@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { readError } from '../../helpers/invoiceFormat';
 import type { SsmlResponse } from '../../models/speechTypes';
+import XmlCodeBlock from './XmlCodeBlock';
 
 /**
  * Shows the prepared SSML story (read-only) and speaks it with Azure Speech. The audio is
@@ -16,7 +17,9 @@ const TextToSpeechPanel = () => {
     const controller = new AbortController();
     const load = async () => {
       try {
-        const response = await fetch('/api/speech/ssml', { signal: controller.signal });
+        const response = await fetch('/api/speech/ssml', {
+          signal: controller.signal,
+        });
         if (!response.ok) throw new Error(await readError(response));
         const body: SsmlResponse = await response.json();
         setSsml(body.ssml);
@@ -40,7 +43,9 @@ const TextToSpeechPanel = () => {
     setLoading(true);
     setError(null);
     try {
-      const response = await fetch('/api/speech/synthesize', { method: 'POST' });
+      const response = await fetch('/api/speech/synthesize', {
+        method: 'POST',
+      });
       if (!response.ok) throw new Error(await readError(response));
       setAudioUrl(URL.createObjectURL(await response.blob()));
     } catch (e) {
@@ -56,40 +61,43 @@ const TextToSpeechPanel = () => {
         <div>
           <h2 className="h5 mb-1">SSML</h2>
           <p className="text-secondary small mb-0">
-            Jane läser berättelsen med sin naturliga röst och spelar flickan med en ljusare ton. Pappan
-            har en egen röst (Davis). Ingen engelsk röst stödjer <code>role</code>, så rollerna görs
-            med två röster och <code>mstts:express-as</code>-stilar.
+            Jane läser berättelsen med sin naturliga röst och spelar flickan med en ljusare ton.
+            Pappan har en egen röst (Davis). Ingen engelsk röst stödjer <code>role</code>, så
+            rollerna görs med två röster och <code>mstts:express-as</code>-stilar.
           </p>
         </div>
 
-        <pre
-          className="border rounded p-3 mb-0 bg-body-tertiary small"
-          style={{ maxHeight: '18rem', overflow: 'auto' }}
-        >
-          <code>{ssml ?? 'Hämtar SSML…'}</code>
-        </pre>
+        {ssml === null ? (
+          <p className="text-secondary mb-0">Hämtar SSML…</p>
+        ) : (
+          <XmlCodeBlock code={ssml} />
+        )}
 
-        <button
-          className="btn btn-primary align-self-start"
-          disabled={loading || ssml === null}
-          onClick={() => void speak()}
-        >
-          {loading ? (
-            <>
-              <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
-              Skapar ljud…
-            </>
-          ) : (
-            <>
-              <i className="bi bi-volume-up me-2" aria-hidden="true" />
-              Speak out
-            </>
+        <div className="d-flex align-items-center gap-3">
+          <button
+            className="btn btn-primary flex-shrink-0"
+            disabled={loading || ssml === null}
+            onClick={() => void speak()}
+          >
+            {loading ? (
+              <>
+                <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+                Skapar ljud…
+              </>
+            ) : (
+              <>
+                <i className="bi bi-volume-up me-2" aria-hidden="true" />
+                Speak out
+              </>
+            )}
+          </button>
+
+          {audioUrl && (
+            <audio key={audioUrl} controls autoPlay src={audioUrl} className="flex-grow-1" />
           )}
-        </button>
+        </div>
 
         {error && <div className="alert alert-danger mb-0">{error}</div>}
-
-        {audioUrl && <audio key={audioUrl} controls autoPlay src={audioUrl} className="w-100" />}
       </div>
     </div>
   );

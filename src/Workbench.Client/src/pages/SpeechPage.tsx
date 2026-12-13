@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import SpeechToTextPanel from './speechPageItems/SpeechToTextPanel';
 import TextToSpeechPanel from './speechPageItems/TextToSpeechPanel';
 
 type Mode = 'stt' | 'tts';
@@ -9,7 +10,7 @@ const MODES: { value: Mode; label: string; icon: string }[] = [
 ];
 
 const SpeechPage = () => {
-  const [mode, setMode] = useState<Mode>('tts');
+  const [mode, setMode] = useState<Mode>('stt');
 
   return (
     <div>
@@ -33,14 +34,7 @@ const SpeechPage = () => {
         ))}
       </div>
 
-      {mode === 'tts' ? (
-        <TextToSpeechPanel />
-      ) : (
-        <div className="alert alert-secondary">
-          Gränssnittet för tal till text byggs i nästa steg. API:et finns redan:{' '}
-          <code>POST /api/speech/analyze-call</code>.
-        </div>
-      )}
+      {mode === 'stt' ? <SpeechToTextPanel /> : <TextToSpeechPanel />}
     </div>
   );
 };

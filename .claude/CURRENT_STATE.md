@@ -22,9 +22,9 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
   (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
   by Jamal. See "Slice 5 — Content (complete)" below.
-- **Slice 6 — Speech: IN PROGRESS.** 6a (STT → extraction → CheckWarranty tool → JSON) and 6b (SSML/TTS
-  with UI) done and verified against real Azure; the STT UI is not built yet. See "Slice 6" below.
-- **Next:** STT UI — only on Jamal's explicit instruction. The indexing/RAG teaching
+- **Slice 6 — Speech: COMPLETE.** 6a (STT → extraction → CheckWarranty tool → JSON), 6b (SSML/TTS)
+  and the UI for both are done and verified against real Azure. See "Slice 6" below.
+- **Next:** Slice 7 (Image Studio) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
@@ -115,18 +115,21 @@ ai-engineer-workbench/
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
-│  │     └─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
+│  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
+│  │     └─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
 │  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
-│  │  └─ ContentUnderstanding/HandwritingContracts.cs
+│  │  ├─ ContentUnderstanding/HandwritingContracts.cs
+│  │  └─ Speech/{CallAnalysisContracts,SsmlContracts}.cs
 │  ├─ Workbench.Infrastructure/        # net10 classlib
 │  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
 │  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
-│  │  └─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
+│  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
+│  │  └─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
 │     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
 │     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
@@ -134,7 +137,9 @@ ai-engineer-workbench/
 │     ├─ src/pages/AiSearchPage.tsx    # AI Search Lab (real)
 │     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Handskrift (real)
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, HandwritingPanel
-│     └─ (Speech, Image Studio, AI Language are still placeholders)
+│     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
+│     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel, XmlCodeBlock
+│     └─ (Image Studio, AI Language are still placeholders)
 ```
 
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
@@ -202,7 +207,7 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
 
-## Slice 6 — Speech (6a, 6b done)
+## Slice 6 — Speech (complete)
 
 ### 6a — Speech-to-text + tool call
 
@@ -216,8 +221,7 @@ warrantyCoverageClaim, warrantyCoverageVerified} }`. The tool result is not sent
 .NET assembles the final JSON. Verified: transcript matches the sentence word for word
 (confidence 0.917), customerId 4341, service "battery replacement", device "HP Astra 200 computer",
 claim true, verified true. Files: `Features/Speech/PostAnalyzeCall.cs`, `Infrastructure/Speech/*`
-(`FastTranscriber`, `CallAnalyzer`, `SpeechSamples`), `Contracts/Speech`. No UI yet (SpeechPage is a
-placeholder). Not tested: a customer id other than 4341 (the verified=false path), no automated tests.
+(`FastTranscriber`, `CallAnalyzer`, `SpeechSamples`), `Contracts/Speech`. UI: see "STT UI" below. Not tested: a customer id other than 4341 (the verified=false path), no automated tests.
 
 ### 6b — SSML text-to-speech
 `GET /api/speech/ssml` returns the prepared `samples/speech/story.ssml.xml`; `POST /api/speech/synthesize`
@@ -230,8 +234,12 @@ silently ignored, which Jamal heard with the course's JennyNeural sample). So th
 Gotcha: the TTS endpoint needs a `User-Agent` header (HttpClient sends none → 400) and plain
 `application/ssml+xml` content type. UI: `SpeechPage` switcher (Speech to text | Text to speech) with
 `speechPageItems/TextToSpeechPanel.tsx` (read-only SSML block, **Speak out** button, `<audio controls>`;
-audio is a blob, not stored). The STT tab is still a note pointing at the API. Verified: API 200 with
-238 KB MP3, UI plays it (39.8 s). Whether the voices sound right is for Jamal's ears.
+audio is a blob, not stored). Verified: API 200 with
+238 KB MP3, UI plays it (39.8 s). Voices accepted by Jamal.
+
+### STT UI
+
+`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), an *Analysera samtal* button and a result card with transcript + confidence badge, the CheckWarranty call with a Garanti gäller / Ingen garanti badge, and the final JSON in a code block. The SSML block in the TTS tab uses `XmlCodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
 
 ## Slice 5 — Content (complete)
 
