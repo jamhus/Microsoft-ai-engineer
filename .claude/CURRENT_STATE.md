@@ -71,7 +71,7 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
 - Resources (Slice 5): `cosmos-ai-workbench-rjeswx` (Cosmos DB for NoSQL, **serverless**,
   `disableLocalAuth`; database `workbench`, container `invoices`, partition key `/id`). Document
   Intelligence and Content Understanding reuse `aif-ai-workbench`; your identity needs
-  *Cognitive Services User* there plus the Cosmos *Built-in Data Contributor* SQL role (both via Bicep).
+  _Cognitive Services User_ there plus the Cosmos _Built-in Data Contributor_ SQL role (both via Bicep).
 - App Insights connection string is stored in the API's **user-secrets**
   (`ApplicationInsights:ConnectionString`), never in the repo. RAG endpoints are under
   `Rag:*` (nonsecret).
@@ -289,7 +289,7 @@ agents; the generator was a one-off and is not kept.
    (needed after changing fields). Both seeders (RAG and reviews) fail the run if the indexer
    ends in anything but success, reports failed items, or the index has the wrong document count.
    Run against Azure with `-Rebuild` on 2026-12-13: indexer `success`, 2,000/2,000 items, 0 failed.
-   **Still unverified:** that a second *normal* seed processes 0 items (the non-destructive path).
+   **Still unverified:** that a second _normal_ seed processes 0 items (the non-destructive path).
 2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
    both (RRF). Semantic reranking is optional (`semantic` flag) and works in all three modes; for Vector the query text is passed as `SemanticQuery`. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
@@ -313,6 +313,6 @@ filter for that. Reranker scores are low (about 1–2 of 4) for these cross-lang
   After the `-Rebuild` reseed (2026-12-13), measured on the deployed index with the same two filtered
   count queries: **1 of 1,280** (rating >= 4 and negative) and **0 of 400** (rating <= 2 and positive),
   i.e. 0.05% instead of 4.1%. Distribution over all 2,000: 1,047 positive, 438 negative, 384 mixed,
-  131 neutral. One review still flips.
+  131 neutral
 - Semantic ranking on Vector uses the query text as `SemanticQuery`; rerank scores for the same
   query differ between modes because the candidate sets differ.
