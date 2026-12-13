@@ -7,6 +7,7 @@ const AiSearchPage = () => {
   const [query, setQuery] = useState('');
   const [committedQuery, setCommittedQuery] = useState('');
   const [mode, setMode] = useState<SearchMode>('text');
+  const [semantic, setSemantic] = useState(false);
   const [city, setCity] = useState('');
   const [category, setCategory] = useState('');
   const [cuisine, setCuisine] = useState('');
@@ -21,8 +22,6 @@ const AiSearchPage = () => {
     error: string | null;
   } | null>(null);
 
-  // Semantic reranking is always on. It needs a text query, so vector-only mode runs without it.
-  const effectiveSemantic = mode !== 'vector';
   const hasFilter = !!(city || category || cuisine || sentiment || minRating || maxRating);
   const browsing = committedQuery.trim() === '' && hasFilter;
 
@@ -33,7 +32,7 @@ const AiSearchPage = () => {
       ? JSON.stringify({
           query: committedQuery.trim(),
           mode,
-          semantic: effectiveSemantic,
+          semantic,
           city: city || null,
           category: category || null,
           cuisine: cuisine || null,
@@ -98,6 +97,7 @@ const AiSearchPage = () => {
     setQuery('');
     setCommittedQuery('');
     setMode('text');
+    setSemantic(true);
     setCity('');
     pickCategory('');
     setSentiment('');
@@ -124,7 +124,7 @@ const AiSearchPage = () => {
           <input
             type="text"
             className="form-control"
-            placeholder="e.g. erbjuder rök inomhus"
+            placeholder="e.g. Close to tourist attractions"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search query"
@@ -170,6 +170,25 @@ const AiSearchPage = () => {
                 {m.label}
               </button>
             ))}
+          </div>
+        </div>
+
+        <div className="col-auto">
+          <label className="form-label small text-secondary mb-1" htmlFor="semantic-switch">
+            Semantic ranking
+          </label>
+          <div className="form-check form-switch mb-0 pt-1">
+            <input
+              className="form-check-input"
+              type="checkbox"
+              role="switch"
+              id="semantic-switch"
+              checked={semantic}
+              onChange={(e) => setSemantic(e.target.checked)}
+            />
+            <label className="form-check-label small" htmlFor="semantic-switch">
+              {semantic ? 'On' : 'Off'}
+            </label>
           </div>
         </div>
 
@@ -271,7 +290,7 @@ const AiSearchPage = () => {
       </div>
 
       {/* Pipeline */}
-      <SearchPipeline mode={mode} semantic={effectiveSemantic} hasFilter={hasFilter} browse={browsing} />
+      <SearchPipeline mode={mode} semantic={semantic} hasFilter={hasFilter} browse={browsing} />
 
       {/* Results */}
       {error && (
@@ -320,13 +339,14 @@ const SearchPipeline = ({
   hasFilter: boolean;
   browse: boolean;
 }) => {
+  // The filter is applied to the candidate set before any ranking, so it comes right after the query.
   const steps: { label: string; active: boolean }[] = [
     { label: 'Query', active: !browse },
+    { label: 'Filter', active: hasFilter },
     { label: 'BM25', active: !browse && (mode === 'text' || mode === 'hybrid') },
     { label: 'Vectorize → ANN', active: !browse && (mode === 'vector' || mode === 'hybrid') },
     { label: 'Fusion (RRF)', active: !browse && mode === 'hybrid' },
     { label: 'Semantic rerank', active: !browse && semantic },
-    { label: 'Filter', active: hasFilter },
     { label: 'Results', active: true },
   ];
 

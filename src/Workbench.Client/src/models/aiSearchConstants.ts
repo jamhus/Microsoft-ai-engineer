@@ -58,10 +58,10 @@ export const SENTIMENTS = ['positive', 'negative', 'neutral', 'mixed'];
 // Swedish questions against English reviews: keyword search has little to match on, while
 // meaning-based retrieval can still find the answer.
 export const EXAMPLES: AiSearchExample[] = [
-  { query: 'Bra hookah', category: 'Bars' },
-  { query: 'svårt att sova', category: 'Hotels' },
-  { query: 'tryggt för allergiker', category: 'Restaurants' },
+  { query: 'Close to tourist attractions', category: 'Hotels' },
+  { query: 'Difficult to sleep', category: 'Hotels' },
   { query: 'dolda avgifter', category: 'Car Rental' },
-  { query: 'funkar med barnvagn', category: 'Public Transport' },
-  { query: 'fick hjälp när jag gick vilse', category: 'Locals & Hospitality' },
+  { query: 'Tillåter rökning', category: 'Bars' },
+  { query: 'tryggt för allergiker', category: 'Restaurants' },
+  { query: 'Friendly people', category: 'Locals & Hospitality' },
 ];

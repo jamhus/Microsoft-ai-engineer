@@ -28,7 +28,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ### 2. AI Search Lab
 - 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
 - Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
-- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (always on for Text and Hybrid; Vector runs without it).
+- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, on by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
 - A visual `Search Pipeline` illustrates the selected retrieval/reranking steps; it is explanatory UI, not an Azure feature.
 - Display returned review cards and relevant available scores. Semantic ranker reranks candidates; it is not an independent corpus retrieval mode. Validate supported combinations, candidate limits and score meanings before implementation.
 - Endpoint: `POST /api/search/reviews`.

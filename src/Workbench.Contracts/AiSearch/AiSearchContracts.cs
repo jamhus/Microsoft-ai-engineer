@@ -7,7 +7,7 @@ namespace Workbench.Contracts.AiSearch;
 /// </summary>
 /// <param name="Query">Natural-language concept to search for.</param>
 /// <param name="Mode">Retrieval mode: "text" (BM25), "vector", or "hybrid".</param>
-/// <param name="Semantic">Apply semantic reranking (only meaningful for text/hybrid).</param>
+/// <param name="Semantic">Apply semantic reranking (text, vector and hybrid).</param>
 /// <param name="City">Optional city filter (exact, e.g. "Barcelona").</param>
 /// <param name="Category">Optional category filter (e.g. "Restaurants", "Bars").</param>
 /// <param name="Cuisine">Optional restaurant cuisine filter (e.g. "Turkish").</param>

@@ -140,7 +140,7 @@ src/
 - ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
   vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**
-  (semantic reranking on Text and Hybrid), with city / category / cuisine / sentiment / rating
+  (optional semantic reranking, switchable, on all three modes), with city / category / cuisine / sentiment / rating
   filters and a filter-only browse. The UI has example questions in Swedish against English
   reviews and a Search Pipeline visualization. The whole app is in **dark mode**.
 

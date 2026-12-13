@@ -41,7 +41,7 @@ public class AiSearchService
             //   text   -> BM25 text query only
             //   vector -> vector query only (the index vectorizer embeds the query text)
             //   hybrid -> both legs, fused by the service (RRF)
-            // searchText stays null for pure vector, which is also how we know semantic can't run.
+            // searchText stays null for pure vector.
             searchText = null;
             switch ((request.Mode ?? "hybrid").Trim().ToLowerInvariant())
             {
@@ -57,16 +57,18 @@ public class AiSearchService
                     break;
             }
 
-            // Semantic reranking re-scores the top candidates against the TEXT query, so it
-            // needs a text query to work. A pure vector search has none (searchText == null),
-            // so semantic is skipped there (the UI greys the toggle out in vector-only mode).
-            if (request.Semantic && searchText is not null)
+            // Semantic reranking re-scores the top candidates and works in every mode. A pure
+            // vector search has no text query (searchText == null), so the semantic ranker is
+            // given the query text explicitly through SemanticQuery.
+            if (request.Semantic)
             {
                 options.QueryType = SearchQueryType.Semantic;
                 options.SemanticSearch = new SemanticSearchOptions
                 {
                     SemanticConfigurationName = _options.SemanticConfiguration
                 };
+                if (searchText is null)
+                    options.SemanticSearch.SemanticQuery = query;
             }
         }
 

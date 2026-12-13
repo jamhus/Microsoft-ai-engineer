@@ -291,10 +291,12 @@ agents; the generator was a one-off and is not kept.
    Run against Azure with `-Rebuild` on 2026-12-13: indexer `success`, 2,000/2,000 items, 0 failed.
    **Still unverified:** that a second *normal* seed processes 0 items (the non-destructive path).
 2. **API.** `POST /api/search/reviews`. Text = BM25, Vector = `VectorizableTextQuery`, Hybrid =
-   both (RRF). Semantic reranking runs on Text and Hybrid. OData filters: city, category, cuisine,
+   both (RRF). Semantic reranking is optional (`semantic` flag) and works in all three modes; for Vector the query text is passed as `SemanticQuery`. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
 3. **UI.** `AiSearchPage.tsx`: always-visible Swedish example questions, Reset, mode switcher,
-   filters (cuisine appears for Restaurants), result cards, Search Pipeline viz. App-wide max
+   a Semantic ranking switch (on by default), filters (cuisine appears for Restaurants), result
+   cards, Search Pipeline viz (Query → Filter → BM25 / Vectorize → Fusion → Semantic rerank → Results;
+   the filter is applied before ranking, and Semantic rerank is greyed when the switch is off). App-wide max
    width 1200 (`AppLayout`).
 
 **What the demo shows.** Swedish questions find English reviews by meaning. Semantic reranking
@@ -312,5 +314,5 @@ filter for that. Reranker scores are low (about 1–2 of 4) for these cross-lang
   count queries: **1 of 1,280** (rating >= 4 and negative) and **0 of 400** (rating <= 2 and positive),
   i.e. 0.05% instead of 4.1%. Distribution over all 2,000: 1,047 positive, 438 negative, 384 mixed,
   131 neutral. One review still flips.
-- Vector mode has no semantic reranking. The SDK's `SemanticQuery` would allow it; not wired
-  (Jamal: not now).
+- Semantic ranking on Vector uses the query text as `SemanticQuery`; rerank scores for the same
+  query differ between modes because the candidate sets differ.
