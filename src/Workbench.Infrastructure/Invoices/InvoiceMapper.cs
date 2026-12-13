@@ -12,8 +12,6 @@ namespace Workbench.Infrastructure.Invoices;
 /// </summary>
 public static partial class InvoiceMapper
 {
-    private const decimal Tolerance = 0.05m; // öresavrundning
-
     public static InvoiceAnalysisResult Map(AnalyzeResult result)
     {
         var issues = new List<string>();
@@ -29,7 +27,7 @@ public static partial class InvoiceMapper
         var orgNumber = OrgNumberFrom(vatNumber) ?? OrgNumberFrom(result.Content);
 
         var lines = MapLines(f);
-        var vatSummary = BuildVatSummary(lines, issues);
+        var vatSummary = BuildVatSummary(lines);
 
         var subTotal = Money(f, "SubTotal");
         var totalTax = Money(f, "TotalTax");
@@ -45,24 +43,8 @@ public static partial class InvoiceMapper
             ? InvoiceIdentity.BuildId(accountType.Value, account, ocr)
             : null;
 
-        // Required fields and arithmetic checks.
         var invoiceNumber = Text(f, "InvoiceId");
-        if (invoiceNumber is null) issues.Add("Fakturanummer saknas.");
-        if (Text(f, "VendorName") is null) issues.Add("Leverantörens namn saknas.");
-        if (total is null) issues.Add("Totalbelopp saknas.");
-        if (lines.Count == 0) issues.Add("Inga fakturarader kunde läsas ut.");
-
-        var lineSum = lines.Where(l => l.Amount is not null).Sum(l => l.Amount!.Value);
-        if (subTotal is not null && lines.Count > 0 && Math.Abs(lineSum - subTotal.Value) > Tolerance)
-            issues.Add($"Radsumman ({lineSum:0.00}) stämmer inte med delsumman ({subTotal.Value:0.00}).");
-
         var vatSum = vatSummary.Sum(v => v.VatAmount);
-        if (totalTax is not null && vatSummary.Count > 0 && Math.Abs(vatSum - totalTax.Value) > Tolerance)
-            issues.Add($"Beräknad moms ({vatSum:0.00}) stämmer inte med utläst moms ({totalTax.Value:0.00}).");
-
-        if (subTotal is not null && total is not null && vatSummary.Count > 0
-            && Math.Abs(subTotal.Value + vatSum - total.Value) > Tolerance)
-            issues.Add($"Delsumma + moms ({subTotal.Value + vatSum:0.00}) stämmer inte med totalen ({total.Value:0.00}).");
 
         var invoice = new Invoice(
             id,
@@ -84,6 +66,9 @@ public static partial class InvoiceMapper
             total,
             vatSummary,
             lines);
+
+        // Required fields and arithmetic; the same checks run again when the invoice is saved.
+        issues.AddRange(InvoiceValidator.Validate(invoice));
 
         return new InvoiceAnalysisResult(
             issues.Count == 0 ? InvoiceOutcome.Ok : InvoiceOutcome.NeedsReview, invoice, issues);
@@ -143,10 +128,8 @@ public static partial class InvoiceMapper
         return lines;
     }
 
-    private static List<VatSummaryRow> BuildVatSummary(List<InvoiceLine> lines, List<string> issues)
+    private static List<VatSummaryRow> BuildVatSummary(List<InvoiceLine> lines)
     {
-        if (lines.Any(l => l.Amount is not null && l.TaxRate is null))
-            issues.Add("Momssats saknas på en eller flera rader, så momssammanställningen är ofullständig.");
         return lines
             .Where(l => l.Amount is not null && l.TaxRate is not null)
             .GroupBy(l => l.TaxRate!.Value)

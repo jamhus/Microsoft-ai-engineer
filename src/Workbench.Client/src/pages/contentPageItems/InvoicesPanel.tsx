@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import InvoiceAnalyzer from './InvoiceAnalyzer';
 import InvoiceModal from './InvoiceModal';
-import { formatAccount, formatMoney, formatSavedAt, readError } from '../../helpers/invoiceFormat';
+import { formatMoney, formatSavedAt, readError } from '../../helpers/invoiceFormat';
 import type {
   Invoice,
   InvoiceAnalysisResult,
@@ -98,9 +98,7 @@ const InvoicesPanel = () => {
                     <th>Fakturanr</th>
                     <th>Datum</th>
                     <th>Förfaller</th>
-                    <th>Betalkonto</th>
-                    <th>OCR</th>
-                    <th className="text-end">Totalt</th>
+                    <th>Totalt</th>
                     <th>Sparad</th>
                   </tr>
                 </thead>
@@ -116,12 +114,7 @@ const InvoicesPanel = () => {
                       <td>{s.invoice.invoiceNumber ?? '–'}</td>
                       <td>{s.invoice.invoiceDate ?? '–'}</td>
                       <td>{s.invoice.dueDate ?? '–'}</td>
-                      <td>
-                        {s.invoice.paymentAccountType === 'Bankgiro' ? 'BG ' : 'PG '}
-                        {formatAccount(s.invoice.paymentAccountType, s.invoice.paymentAccount)}
-                      </td>
-                      <td>{s.invoice.ocr ?? '–'}</td>
-                      <td className="text-end">{formatMoney(s.invoice.total, s.invoice.currency)}</td>
+                      <td>{formatMoney(s.invoice.total, s.invoice.currency)}</td>
                       <td className="text-secondary small">{formatSavedAt(s.savedAt)}</td>
                     </tr>
                   ))}

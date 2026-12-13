@@ -97,7 +97,7 @@ memory in this slice.
 **Document Intelligence** (`prebuilt-invoice`, key-value pairs on), maps the result to a typed
 invoice, derives the VAT summary from the lines and validates it. Bankgiro/Plusgiro + OCR give the
 invoice a deterministic id (`BG-50501055_2025041779`); if the account or OCR is missing, ambiguous
-or fails its checksum, or the arithmetic does not add up, the outcome is **Needs review**. Saving
+or fails its checksum, or the arithmetic does not add up, the outcome is **Needs review**. Only **approved** invoices can be saved, and saving
 writes **only the structured invoice** to **Cosmos DB** (serverless, Entra-only); the same account +
 OCR cannot be saved twice (HTTP 409). The UI has the analyze/review/save card, a table of saved
 invoices and a detail modal.

@@ -47,7 +47,7 @@ _Last updated: 2026-12-13 (Slice 5 complete)_
   (OpenAI/Foundry, AI Search, Cosmos, Document Intelligence, Speech, Vision, Language)
   is added in its own slice with its own RBAC. No managed identity yet — local dev uses
   the developer's `az login` identity; managed identity arrives when we host.
-- **Slice 5 (see ADR 031–035):** Document Intelligence and Content Understanding run on the
+- **Slice 5 (see ADR 031–034):** Document Intelligence and Content Understanding run on the
   **same Foundry (AIServices) resource** — no new resource; Cosmos DB is serverless with Entra-only
   data-plane access (SQL RBAC); the invoice id is `BG|PG-<digits>_<ocr>`; handwriting uses two
   prepared images shipped with the API.
@@ -219,12 +219,14 @@ lines and validates; `InvoiceIdentity` extracts Bankgiro/Plusgiro/OCR from the k
 (inline-text regex as fallback). Outcome is `Ok` only when there are no issues; `NeedsReview` for:
 missing/ambiguous account (both BG and PG), missing or multiple OCR, OCR failing the Luhn check,
 missing invoice number/supplier/total/lines, a line without VAT rate, or arithmetic off by >0.05.
+The content checks live in `InvoiceValidator`, which runs on analyze **and** again on save.
 Id = `BG-<digits>_<ocr>` / `PG-<digits>_<ocr>`; null when identity is unresolved.
 
 **5c — Cosmos.** `POST /api/invoices` (re-derives the id server-side; 400 on mismatch, bad OCR or
-missing identity; 409 on duplicate), `GET /api/invoices` (newest first, max 100) and
+missing identity or any validation issue; 409 on duplicate), `GET /api/invoices` (newest first, max 100) and
 `GET /api/invoices/{id}`. Documents are `{ id, savedAt, invoice }`; `Create`, not upsert, so
-Cosmos enforces uniqueness. A `NeedsReview` invoice can be saved if its identity is resolved.
+Cosmos enforces uniqueness. **Only `Ok` invoices can be saved** (Jamal's decision): the API re-runs
+`InvoiceValidator` on save and returns 400 otherwise, and the UI disables Spara for `NeedsReview`.
 Only structured data is stored (ADR 013). No delete endpoint (delete in Data Explorer if needed).
 
 **5d — UI.** Content page switcher; `InvoicesPanel` (owns the fetches, the table and the modal) +

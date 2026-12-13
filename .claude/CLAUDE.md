@@ -34,6 +34,15 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 - Invoice original files are **never persisted**. Only structured invoice objects go into Cosmos.
 - No AI-200 scope additions.
 
+## Client code conventions
+- Arrow functions everywhere (components, handlers, helpers); no `function` declarations.
+- Shared types and constants live in `src/models`, named per feature (`ragTypes.ts`, `aiSearchConstants.ts`, …).
+- Shared pure helpers (formatting, class mapping, error parsing) live in `src/helpers`.
+- When a page outgrows one file, its sub-components go in `src/pages/<page>PageItems/` (for example `contentPageItems/`). Add further subfolders there if a component needs to break things out.
+- No `// eslint-disable`. Follow the React hooks rules: effects stay synchronous and fetch through an inner async function with an `AbortController`; to refetch, change state the effect depends on.
+- A parent that owns the server calls passes them to child components as props; children call them and own only their own UI state.
+- Dark mode: use Bootstrap semantic classes (`card`, `table`, `text-secondary`, `text-bg-*`), never hardcoded light colors.
+
 ## Implementation order
 1. Foundation: create solution/projects, React shell and six placeholder routes, local connectivity, `/health`; **no Azure implementation or Bicep deployment yet**.
 2. Infrastructure/bootstrap: Bicep, role assignments, credential registration, setup tooling and readiness checks.

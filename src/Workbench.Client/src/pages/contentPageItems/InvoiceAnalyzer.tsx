@@ -38,7 +38,7 @@ const InvoiceAnalyzer = ({ onAnalyze, onSave, onShowDetails }: Props) => {
   };
 
   const save = async () => {
-    if (!analysis?.invoice.id) return;
+    if (analysis?.outcome !== 'Ok' || !analysis.invoice.id) return;
     setSaving(true);
     setNotice(null);
     try {
@@ -120,7 +120,7 @@ const InvoiceAnalyzer = ({ onAnalyze, onSave, onShowDetails }: Props) => {
                 </button>
                 <button
                   className="btn btn-success"
-                  disabled={!inv.id || saving}
+                  disabled={analysis.outcome !== 'Ok' || !inv.id || saving}
                   onClick={() => void save()}
                 >
                   {saving ? (
@@ -143,10 +143,8 @@ const InvoiceAnalyzer = ({ onAnalyze, onSave, onShowDetails }: Props) => {
                 </ul>
               </div>
             )}
-            {!inv.id && (
-              <p className="text-secondary small">
-                Fakturan saknar entydigt betalkonto och OCR, så den kan inte sparas.
-              </p>
+            {analysis.outcome !== 'Ok' && (
+              <p className="text-secondary small">Bara godkända fakturor kan sparas.</p>
             )}
 
             <dl className="row mb-0">
