@@ -91,32 +91,6 @@ memory in this slice.
   query time).
 - **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
-### Speech slice
-
-**Speech to text.** A prepared warranty call (`samples/speech`) is transcribed with **Azure Speech fast
-transcription**; a chat model then extracts the fields with structured output and asks for a
-`CheckWarranty(customerId)` tool, which the API runs locally (a synthetic check: only customer 4341 is
-covered). The UI plays the call and shows the transcript, the tool call and the final JSON.
-
-**Text to speech.** A prepared SSML file is shown with syntax colouring and spoken with Azure Speech on
-click. Two voices play the story (Jane narrates and plays the girl, Davis is the father) with
-`mstts:express-as` styles. No English voice supports `role`, so styles and voices do the casting.
-
-### AI Language slice
-
-A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: *translate* gives the meaning in
-Swedish (`Sverige är ett vackert land`), *transliterate* gives the same words in Latin letters (`al-swid balad jamil`).
-The UI shows each result next to the service's raw JSON, so the demo is real service output, not
-strings written in advance. Translator runs on the Foundry resource: no new resource or role.
-
-### Image Studio slice
-
-A prepared car photo is edited by a **gpt-image-2** deployment on Azure AI Foundry
-(`images/edits`, Entra token). One button swaps the surroundings (a fixed prompt, so the demo is
-predictable), the other removes the background to a **transparent PNG**, previewed on a checkerboard.
-Azure AI Vision's background removal is retired, so the image model does both. A call takes about half a
-minute.
-
 ### Content slice
 
 **Invoices.** You upload a Swedish invoice (PDF/PNG/JPG). The API sends it, in memory only, to
@@ -130,6 +104,32 @@ invoices and a detail modal.
 
 **Handwriting.** Two prepared images are read with **Azure Content Understanding** (`prebuilt-read`,
 plain OCR — no model deployments) and shown as one text block with an overall confidence score.
+
+### Speech slice
+
+**Speech to text.** A prepared warranty call (`samples/speech`) is transcribed with **Azure Speech fast
+transcription**; a chat model then extracts the fields with structured output and asks for a
+`CheckWarranty(customerId)` tool, which the API runs locally (a synthetic check: only customer 4341 is
+covered). The UI plays the call and shows the transcript, the tool call and the final JSON.
+
+**Text to speech.** A prepared SSML file is shown with syntax colouring and spoken with Azure Speech on
+click. Two voices play the story (Jane narrates and plays the girl, Davis is the father) with
+`mstts:express-as` styles. No English voice supports `role`, so styles and voices do the casting.
+
+### Image Studio slice
+
+A prepared car photo is edited by a **gpt-image-2** deployment on Azure AI Foundry
+(`images/edits`, Entra token). One button swaps the surroundings (a fixed prompt, so the demo is
+predictable), the other removes the background to a **transparent PNG**, previewed on a checkerboard.
+Azure AI Vision's background removal is retired, so the image model does both. A call takes about half a
+minute.
+
+### AI Language slice
+
+A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: *translate* gives the meaning in
+Swedish (`Sverige är ett vackert land`), *transliterate* gives the same words in Latin letters (`al-swid balad jamil`).
+The UI shows each result next to the service's raw JSON, so the demo is real service output, not
+strings written in advance. Translator runs on the Foundry resource: no new resource or role.
 
 ## Tech stack
 
@@ -173,15 +173,15 @@ src/
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
   modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
-- ✅ **AI Language** — `GET /api/language/sample`, `POST /api/language/translate` and
-  `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) with the raw service
-  JSON in the UI. Verified against real Azure; no extra Azure resource or role needed.
-- ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`
-  (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;
-  needs the `gpt-image-2` deployment from `bootstrap.ps1`.
 - ✅ **Speech** — `POST /api/speech/analyze-call` (fast transcription → structured extraction → local
   `CheckWarranty` tool call → JSON) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
   MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
+- ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`
+  (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;
+  needs the `gpt-image-2` deployment from `bootstrap.ps1`.
+- ✅ **AI Language** — `GET /api/language/sample`, `POST /api/language/translate` and
+  `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) with the raw service
+  JSON in the UI. Verified against real Azure; no extra Azure resource or role needed.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 

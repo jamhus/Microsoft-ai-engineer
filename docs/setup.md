@@ -25,8 +25,9 @@ Region **swedencentral**, resource group **`ai-workbench`**:
 | Application Insights | `appi-ai-workbench` |
 
 The RAG slice (below) adds Storage, Azure AI Foundry and Azure AI Search, and the Content slice
-adds Cosmos DB. The remaining AI services (Speech, Vision, Language) are **not** provisioned yet —
-each is added in the slice that uses it, with its own RBAC.
+adds Cosmos DB. Document Intelligence, Content Understanding, Speech and Translator reuse the Foundry
+resource (no resource of their own), and the Image Studio slice adds one model deployment (`gpt-image-2`).
+Each service is added in the slice that uses it, with its own RBAC.
 
 ## RAG slice (Slice 3)
 In the same resource group, the RAG slice adds:
@@ -50,24 +51,6 @@ container and builds the data source, index (`reviews-index`), skillset (V3 Sent
 embeddings) and indexer, then runs the indexer. The index and indexer are **dropped and
 recreated only with `-Rebuild`**. A normal seed does not upload an unchanged file again, and the
 indexer skips what it has already processed.
-
-## Speech slice (Slice 6)
-No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
-(custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint`, `Speech:ChatDeployment`
-and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
-The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
-
-## AI Language slice (Slice 8)
-No new resource, role or deployment: Azure Translator runs on the existing Foundry resource (custom
-subdomain, Entra token, **Cognitive Services User**). `Language:Endpoint` is optional and falls back to
-`Rag:FoundryEndpoint`. The Arabic input is fixed in the API (`LanguageSamples`).
-
-## Image Studio slice (Slice 7)
-One new model deployment on the existing Foundry resource: `gpt-image-2` (GlobalStandard, capacity 2, the whole
-quota in swedencentral). No new resource or role. Re-run `bootstrap.ps1` (use `-Seed none`); it writes
-`Images:Deployment` to user-secrets (`Images:Endpoint` falls back to `Rag:FoundryEndpoint`). The prepared
-photo is `samples/image studio/deffy.jpg`. A call takes 30–50 s and the rate limit is tight; a 429 means
-wait the number of seconds it says.
 
 ## Content slice (Slice 5)
 One new resource, in the same resource group:
@@ -95,6 +78,24 @@ Use `--credential cli` to force your `az login` identity. Raw dumps go to `sampl
 
 To delete a saved invoice, use Data Explorer in the portal (Cosmos → Data Explorer → `workbench` →
 `invoices` → Items → select → Delete); the app has no delete endpoint.
+
+## Speech slice (Slice 6)
+No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
+(custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint`, `Speech:ChatDeployment`
+and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
+The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
+
+## Image Studio slice (Slice 7)
+One new model deployment on the existing Foundry resource: `gpt-image-2` (GlobalStandard, capacity 2, the whole
+quota in swedencentral). No new resource or role. Re-run `bootstrap.ps1` (use `-Seed none`); it writes
+`Images:Deployment` to user-secrets (`Images:Endpoint` falls back to `Rag:FoundryEndpoint`). The prepared
+photo is `samples/image studio/deffy.jpg`. A call takes 30–50 s and the rate limit is tight; a 429 means
+wait the number of seconds it says.
+
+## AI Language slice (Slice 8)
+No new resource, role or deployment: Azure Translator runs on the existing Foundry resource (custom
+subdomain, Entra token, **Cognitive Services User**). `Language:Endpoint` is optional and falls back to
+`Rag:FoundryEndpoint`. The Arabic input is fixed in the API (`LanguageSamples`).
 
 ## Run the bootstrap
 ```powershell

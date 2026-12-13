@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
+_Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 polish is next)_
 
 ## Where we are
 
@@ -49,7 +49,7 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   `/api`. VS template's integrated SpaProxy hosting removed.
 - **FastEndpoints style:** attribute routing (`[HttpGet(...)]`, `[AllowAnonymous]`),
   verb-noun class, constructor DI, co-located request/response records, `Features/<Area>/`.
-- **Infra minimal-first:** Bicep provisions ONLY monitoring now. Each AI service
+- **Infra minimal-first (how it started; monitoring only at first):** each AI service
   (OpenAI/Foundry, AI Search, Cosmos, Document Intelligence, Speech, Vision, Language)
   is added in its own slice with its own RBAC. No managed identity yet — local dev uses
   the developer's `az login` identity; managed identity arrives when we host.
@@ -57,6 +57,10 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   **same Foundry (AIServices) resource** — no new resource; Cosmos DB is serverless with Entra-only
   data-plane access (SQL RBAC); the invoice id is `BG|PG-<digits>_<ocr>`; handwriting uses two
   prepared images shipped with the API.
+- **Slices 6–8 (see ADR 018, 035, 036):** Speech (fast transcription + TTS) and Translator run on the same
+  Foundry resource with Entra tokens, no new resource or role; the only addition is the `gpt-image-2`
+  deployment (Bicep). No English voice supports `role`, so the SSML uses two voices plus `style` (ADR 018
+  revised). Image Studio uses fixed server-side prompts; AI Language shows the service's raw JSON.
 - **Slice 3 RAG (locked):** model host **Azure AI Foundry** (`text-embedding-3-small`
   - `gpt-5-mini`); indexing via **AI Search integrated vectorization** (indexer +
     skillset: Document Layout (text, self-chunking) + AzureOpenAIEmbedding + index projections + query vectorizer);
@@ -100,7 +104,7 @@ ai-engineer-workbench/
 │  ├─ modules/rbac.bicep               # data-plane roles (Search-MI + dev principal; Cognitive Services User; Cosmos SQL Data Contributor)
 │  └─ parameters/dev.bicepparam        # location=swedencentral, baseName=ai-workbench
 ├─ setup/
-│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:* secrets, run seeders (-Seed rag|reviews|all|none)
+│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:*/Images:* secrets, run seeders (-Seed rag|reviews|all|none)
 │  ├─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
 │  │  ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
 │  │  └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
@@ -112,10 +116,12 @@ ai-engineer-workbench/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
 │  ├─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
 │  ├─ invoices/                        # 6 fictional Swedish invoice PDFs + expected.json (ground truth)
-│  └─ handwriting/                     # 2 handwriting images (simply-noted, longhand); shipped with the API
+│  ├─ handwriting/                     # 2 handwriting images (simply-noted, longhand); shipped with the API
+│  ├─ speech/                          # warranty call WAV (STT input) + story.ssml.xml (TTS input); shipped with the API
+│  └─ image studio/                    # deffy.jpg, the prepared car photo; shipped with the API
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
-│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices + AddAiSearch
+│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + one Add* per slice (Rag, AiSearch, Invoices, ContentUnderstanding, Speech, Images, Language)
 │  │  └─ Features/
 │  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
