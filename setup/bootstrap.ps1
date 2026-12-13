@@ -113,6 +113,10 @@ dotnet user-secrets set "Invoices:CosmosDatabase"  $outputs.cosmosDatabaseName.v
 dotnet user-secrets set "Invoices:CosmosContainer" $outputs.cosmosContainerName.value  --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store invoice user-secrets." }
 
+Write-Host "==> Storing Image Studio (nonsecret) deployment name in API user-secrets" -ForegroundColor Cyan
+dotnet user-secrets set "Images:Deployment" $outputs.imageDeploymentName.value --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store Image Studio user-secrets." }
+
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
 # seed does not re-index the other (e.g. -Seed reviews leaves the BMW index alone).
 # A normal run is non-destructive; -Rebuild drops and recreates the indexes (schema changes).

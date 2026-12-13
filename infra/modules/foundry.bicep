@@ -21,6 +21,13 @@ param chatModelVersion string = '2025-08-07'
 param chatSku string = 'GlobalStandard'
 param chatCapacity int = 30
 
+// --- Image model (Image Studio: environment change and transparent background) ---
+param imageDeploymentName string = 'gpt-image-2'
+param imageModelName string = 'gpt-image-2'
+param imageModelVersion string = '2026-04-21'
+param imageSku string = 'GlobalStandard'
+param imageCapacity int = 2
+
 var foundryName = 'aif-${baseName}'
 
 resource foundry 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
@@ -79,8 +86,28 @@ resource chatDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-1
   }
 }
 
+resource imageDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-10-01' = {
+  parent: foundry
+  name: imageDeploymentName
+  dependsOn: [
+    chatDeployment
+  ]
+  sku: {
+    name: imageSku
+    capacity: imageCapacity
+  }
+  properties: {
+    model: {
+      format: 'OpenAI'
+      name: imageModelName
+      version: imageModelVersion
+    }
+  }
+}
+
 output foundryName string = foundry.name
 output foundryId string = foundry.id
 output foundryEndpoint string = foundry.properties.endpoint
 output embeddingDeploymentName string = embeddingDeployment.name
 output chatDeploymentName string = chatDeployment.name
+output imageDeploymentName string = imageDeployment.name

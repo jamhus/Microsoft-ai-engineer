@@ -34,7 +34,7 @@ In the same resource group, the RAG slice adds:
 | Resource | Name |
 |---|---|
 | Storage account + `rag-docs` container | `st…` (unique suffix) |
-| Azure AI Foundry (AIServices) + `text-embedding-3-small`, `gpt-5-mini` | `aif-ai-workbench` |
+| Azure AI Foundry (AIServices) + `text-embedding-3-small`, `gpt-5-mini`, `gpt-image-2` | `aif-ai-workbench` |
 | Azure AI Search (Basic, system-assigned identity) | `srch-…` (unique suffix) |
 | Role assignments (Search identity + your identity) | — |
 
@@ -56,6 +56,13 @@ No new resource or role: Azure Speech fast transcription runs on the existing Fo
 (custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint`, `Speech:ChatDeployment`
 and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
 The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
+
+## Image Studio slice (Slice 7)
+One new model deployment on the existing Foundry resource: `gpt-image-2` (GlobalStandard, capacity 2, the whole
+quota in swedencentral). No new resource or role. Re-run `bootstrap.ps1` (use `-Seed none`); it writes
+`Images:Deployment` to user-secrets (`Images:Endpoint` falls back to `Rag:FoundryEndpoint`). The prepared
+photo is `samples/image studio/deffy.jpg`. A call takes 30–50 s and the rate limit is tight; a 429 means
+wait the number of seconds it says.
 
 ## Content slice (Slice 5)
 One new resource, in the same resource group:

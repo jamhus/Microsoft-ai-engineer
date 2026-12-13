@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Workbench.Infrastructure.AiSearch;
 using Workbench.Infrastructure.ContentUnderstanding;
+using Workbench.Infrastructure.Images;
 using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Rag;
 using Workbench.Infrastructure.Speech;
@@ -139,6 +140,24 @@ public static class InfrastructureServiceCollectionExtensions
             sp.GetRequiredService<FastTranscriber>(),
             new AzureOpenAIClient(new Uri(options.Endpoint), sp.GetRequiredService<TokenCredential>()),
             options));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers Image Studio (gpt-image edits). The endpoint is "Images:Endpoint", falling back to
+    /// "Rag:FoundryEndpoint"; the deployment is "Images:Deployment" (written by bootstrap.ps1).
+    /// Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddImages(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new ImageOptions
+        {
+            Endpoint = config["Images:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
+            Deployment = config["Images:Deployment"] ?? "gpt-image-2",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton(sp => new ImageEditor(sp.GetRequiredService<TokenCredential>(), options));
         return services;
     }
 }

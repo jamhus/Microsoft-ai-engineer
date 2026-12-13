@@ -98,6 +98,9 @@ output embeddingDeploymentName string = foundry.outputs.embeddingDeploymentName
 @description('Chat model deployment name.')
 output chatDeploymentName string = foundry.outputs.chatDeploymentName
 
+@description('Image model deployment name (Image Studio).')
+output imageDeploymentName string = foundry.outputs.imageDeploymentName
+
 @description('Blob endpoint of the RAG storage account.')
 output blobEndpoint string = storage.outputs.blobEndpoint
 

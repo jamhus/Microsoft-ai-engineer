@@ -24,7 +24,9 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   by Jamal. See "Slice 5 — Content (complete)" below.
 - **Slice 6 — Speech: COMPLETE.** 6a (STT → extraction → CheckWarranty tool → JSON), 6b (SSML/TTS)
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
-- **Next:** Slice 7 (Image Studio) — only on Jamal's explicit instruction. The indexing/RAG teaching
+- **Slice 7 — Image Studio: COMPLETE.** Environment change and transparent-PNG background removal with
+  a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
+- **Next:** Slice 8 (AI Language) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
@@ -70,6 +72,8 @@ _Last updated: 2026-12-13 (Slice 5 complete; reviews reindexed and re-measured)_
   `rag-docs`), `srch-ai-workbench-rjeswx` (AI Search, Basic, system-assigned MI),
   `aif-ai-workbench` (AI Foundry; deployments `text-embedding-3-small` + `gpt-5-mini`, both
   Succeeded; auto-created child `aif-ai-workbench-project`). RBAC assigned via Bicep.
+- Slice 6 (Speech) needed no new resource: Speech runs on `aif-ai-workbench`. Slice 7 (Image Studio) added
+  the `gpt-image-2` deployment (GlobalStandard, capacity 2) on the same account.
 - Resources (Slice 5): `cosmos-ai-workbench-rjeswx` (Cosmos DB for NoSQL, **serverless**,
   `disableLocalAuth`; database `workbench`, container `invoices`, partition key `/id`). Document
   Intelligence and Content Understanding reuse `aif-ai-workbench`; your identity needs
@@ -88,7 +92,7 @@ ai-engineer-workbench/
 │  ├─ main.bicep                       # RG-scoped; calls modules, exposes outputs
 │  ├─ modules/monitoring.bicep         # Log Analytics + Application Insights
 │  ├─ modules/storage.bicep            # Blob + rag-docs container (RBAC-only, no keys)
-│  ├─ modules/foundry.bicep            # AI Foundry (AIServices) + embedding & chat deployments
+│  ├─ modules/foundry.bicep            # AI Foundry (AIServices) + embedding, chat & image deployments
 │  ├─ modules/search.bicep             # AI Search (Basic, system-assigned managed identity)
 │  ├─ modules/cosmos.bicep             # Cosmos DB (serverless, Entra-only) + workbench/invoices, pk /id
 │  ├─ modules/rbac.bicep               # data-plane roles (Search-MI + dev principal; Cognitive Services User; Cosmos SQL Data Contributor)
@@ -116,7 +120,8 @@ ai-engineer-workbench/
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
-│  │     └─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
+│  │     ├─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
+│  │     └─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
@@ -129,7 +134,8 @@ ai-engineer-workbench/
 │  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
 │  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
-│  │  └─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
+│  │  ├─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
+│  │  └─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
 │     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
 │     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
@@ -139,7 +145,8 @@ ai-engineer-workbench/
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, HandwritingPanel
 │     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
 │     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel, XmlCodeBlock
-│     └─ (Image Studio, AI Language are still placeholders)
+│     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + two buttons + result with checkerboard (real)
+│     └─ (AI Language is still a placeholder)
 ```
 
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
@@ -153,6 +160,9 @@ Not created yet: `tests/`.
 - `bootstrap.ps1` ran successfully → RG + both monitoring resources created in swedencentral.
 - Runtime against **real Azure**: `GET /health` → 200; `GET /ready` → 200
   `{"credentialReady":true,...}` (proves `DefaultAzureCredential` acquires an Entra token).
+- **Speech and Image Studio against real Azure:** `POST /api/speech/analyze-call` (transcript, tool call,
+  JSON), `POST /api/speech/synthesize` (MP3), `POST /api/images/change-environment` and
+  `POST /api/images/remove-background` (RGBA PNG) all verified, plus both UIs in the browser.
 - **RAG end-to-end against real Azure:** `POST /api/rag/chat` returns grounded answers with
   page-level citations and semantic reranker scores (e.g. BMW profit before tax, CO₂ targets).
   Citation snippets use **semantic captions** (the relevant passage, not the page header).
@@ -172,6 +182,10 @@ Ports: API https 7240 / http 5240; Vite dev server 52327 (proxies `/health`, `/a
 Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.ps1`.
 
 ## Gotchas
+
+- If the API returns 401 from Speech/Image calls although `az login` is fresh, `DefaultAzureCredential` is
+  probably picking another identity (for example Visual Studio's sign-in). Start the API with
+  `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` to force the Azure CLI identity.
 
 - Machine SDK is **.NET 11**, but projects target **net10.0**.
 - **No `@mui/*` / `@emotion/*`** — any such reference is stale.
@@ -206,6 +220,28 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - **Cosmos data plane is not covered by normal Azure roles** — it needs the SQL role assignment
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
+
+## Slice 7 — Image Studio (complete)
+
+Prepared photo `samples/image studio/deffy.jpg` (Land Rover Defender, 1920x1280), linked into the API as
+`Assets/images`. `GET /api/images/sample`, `POST /api/images/change-environment` and
+`POST /api/images/remove-background` (no body; **fixed prompts** in `ImageEditor`, by Jamal's choice,
+so nothing is improvised in the demo) return `image/png`. Both call
+`{endpoint}/openai/deployments/gpt-image-2/images/edits?api-version=2025-04-01-preview` with an Entra
+token (cognitiveservices scope), size 1536x1024. Background removal adds `background=transparent` and
+`output_format=png`: verified that the PNG is RGBA (color type 6), 38 % of the pixels fully transparent,
+clean edges (the windscreen is partly see-through, which is the model's call). The environment change
+kept model, colour, wheels, badges and number plate. Azure AI Vision background removal is retired
+(2025-03-31), so everything goes through the image model. Bicep: new `gpt-image-2` deployment
+(version 2026-04-21, GlobalStandard, capacity 2 = the swedencentral quota; first deployed with 1); `bootstrap.ps1` writes
+`Images:Deployment`. UI: `ImageStudioPage.tsx` (original, two buttons, result; the transparent result sits
+on a checkerboard; both buttons disabled while a call runs).
+
+**Limits.** Each call takes 30–50 s. With capacity 1 the model rate limit was tight: a second call within
+about half a minute got HTTP 429 (`RateLimitReached`); the API turns it into 429 + `Retry-After` and a
+message the UI shows. Capacity was then raised to 2 (the quota maximum; re-run `bootstrap.ps1` to apply it);
+not yet measured with 2. Image results are not deterministic. The generated PNG carries C2PA content credentials.
+Price per image not checked. No automated tests.
 
 ## Slice 6 — Speech (complete)
 

@@ -18,6 +18,7 @@ builder.Services.AddAiSearch(builder.Configuration);
 builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddContentUnderstanding(builder.Configuration);
 builder.Services.AddSpeech(builder.Configuration);
+builder.Services.AddImages(builder.Configuration);
 builder.Services.AddFastEndpoints();
 
 var app = builder.Build();

@@ -22,6 +22,8 @@
     <Content Include="..\..\samples\handwriting\*.png" Link="Assets\handwriting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The prepared call recording lives in samples/speech and ships with the API (ADR 017). -->
     <Content Include="..\..\samples\speech\*.wav" Link="Assets\speech\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The prepared car photo lives in samples/image studio and ships with the API (ADR 017). -->
+    <Content Include="..\..\samples\image studio\*.jpg" Link="Assets\images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\..\samples\speech\*.ssml.xml" Link="Assets\speech\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
