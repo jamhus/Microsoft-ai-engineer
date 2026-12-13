@@ -17,4 +17,9 @@
     <UserSecretsId>workbench-api-dev</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <!-- The prepared handwriting images live in samples/handwriting and ship with the API (ADR 017). -->
+    <Content Include="..\..\samples\handwriting\*.png" Link="Assets\handwriting\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

@@ -5,6 +5,7 @@ using Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Workbench.Infrastructure.AiSearch;
+using Workbench.Infrastructure.ContentUnderstanding;
 using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Rag;
 
@@ -94,6 +95,25 @@ public static class InfrastructureServiceCollectionExtensions
             new DocumentIntelligenceInvoiceAnalyzer(sp.GetRequiredService<TokenCredential>(), options));
         services.AddSingleton<IInvoiceStore>(sp =>
             new CosmosInvoiceStore(sp.GetRequiredService<TokenCredential>(), options));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the handwriting analyzer (Content Understanding prebuilt-read). The endpoint is
+    /// "ContentUnderstanding:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices
+    /// resource. Auth stays Entra-only (ADR 007).
+    /// </summary>
+    public static IServiceCollection AddContentUnderstanding(this IServiceCollection services, IConfiguration config)
+    {
+        var options = new ContentOptions
+        {
+            Endpoint = config["ContentUnderstanding:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
+            HandwritingAnalyzerId = config["ContentUnderstanding:HandwritingAnalyzerId"] ?? "prebuilt-read",
+        };
+
+        services.AddSingleton(options);
+        services.AddSingleton<IHandwritingAnalyzer>(sp =>
+            new ContentUnderstandingHandwritingAnalyzer(sp.GetRequiredService<TokenCredential>(), options));
         return services;
     }
 }

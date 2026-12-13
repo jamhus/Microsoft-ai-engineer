@@ -16,6 +16,7 @@ builder.Services.AddWorkbenchInfrastructure();
 builder.Services.AddRagServices(builder.Configuration);
 builder.Services.AddAiSearch(builder.Configuration);
 builder.Services.AddInvoices(builder.Configuration);
+builder.Services.AddContentUnderstanding(builder.Configuration);
 builder.Services.AddFastEndpoints();
 
 var app = builder.Build();

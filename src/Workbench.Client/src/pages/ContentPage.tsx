@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import HandwritingPanel from './contentPageItems/HandwritingPanel';
 import InvoicesPanel from './contentPageItems/InvoicesPanel';
 
 type Mode = 'invoices' | 'handwriting';
@@ -33,15 +34,7 @@ const ContentPage = () => {
         ))}
       </div>
 
-      {mode === 'invoices' ? (
-        <InvoicesPanel />
-      ) : (
-        <div className="card">
-          <div className="card-body text-secondary">
-            Handskriftsläget byggs i nästa delsteg (5e).
-          </div>
-        </div>
-      )}
+      {mode === 'invoices' ? <InvoicesPanel /> : <HandwritingPanel />}
     </div>
   );
 };
