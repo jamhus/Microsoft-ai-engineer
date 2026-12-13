@@ -1,0 +1,456 @@
+{
+  "info": {
+    "_postman_id": "5ac8d4cc-3189-497c-9b1d-b5a888d65aa7",
+    "name": "Ai Workbench",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "4498235"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ready",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/ready",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ready"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "RAG",
+      "item": [
+        {
+          "name": "ask a question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"question\": \"What was the BMW Group profit before tax in 2022?\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/rag/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "rag",
+                "chat"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "ai search",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"query\": \"trouble sleeping because of noise\", \"mode\": \"hybrid\", \"semantic\": true, \"city\": \"Barcelona\" }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/search/reviews",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "search",
+                "reviews"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Document intelligence",
+      "item": [
+        {
+          "name": "analyize  invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invoices/analyze",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices",
+                "analyze"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Save invoice",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"id\": \"BG-50501055_2025041779\",\n        \"supplierName\": \"Nordlund Kontorsservice AB\",\n        \"supplierOrgNumber\": \"556712-3489\",\n        \"supplierVatNumber\": \"SE556712348901\",\n        \"supplierAddress\": \"Storgatan 14, 411 38 Göteborg\",\n        \"customerName\": \"Fjällbacka Bygg & Design AB\",\n        \"invoiceNumber\": \"2025-0417\",\n        \"invoiceDate\": \"2025-03-14\",\n        \"dueDate\": \"2025-04-13\",\n        \"paymentTerms\": \"30 dagar netto\",\n        \"paymentAccountType\": \"Bankgiro\",\n        \"paymentAccount\": \"50501055\",\n        \"ocr\": \"2025041779\",\n        \"currency\": \"SEK\",\n        \"subTotal\": 3598,\n        \"totalTax\": 734.77,\n        \"total\": 4332.77,\n        \"vatSummary\": [\n            {\n                \"rate\": 25,\n                \"base\": 2731,\n                \"vatAmount\": 682.75\n            },\n            {\n                \"rate\": 6,\n                \"base\": 867,\n                \"vatAmount\": 52.02\n            }\n        ],\n        \"lines\": [\n            {\n                \"description\": \"Kopieringspapper A4, 80 g\",\n                \"quantity\": 20,\n                \"unit\": null,\n                \"unitPrice\": 62,\n                \"taxRate\": 25,\n                \"amount\": 1240\n            },\n            {\n                \"description\": \"Skrivbordslampa LED\",\n                \"quantity\": 4,\n                \"unit\": null,\n                \"unitPrice\": 349,\n                \"taxRate\": 25,\n                \"amount\": 1396\n            },\n            {\n                \"description\": \"Fackböcker, byggregler\",\n                \"quantity\": 3,\n                \"unit\": null,\n                \"unitPrice\": 289,\n                \"taxRate\": 6,\n                \"amount\": 867\n            },\n            {\n                \"description\": \"Frakt\",\n                \"quantity\": 1,\n                \"unit\": null,\n                \"unitPrice\": 95,\n                \"taxRate\": 25,\n                \"amount\": 95\n            }\n        ]\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get invoices",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"id\": \"BG-50501055_2025041779\",\n        \"supplierName\": \"Nordlund Kontorsservice AB\",\n        \"supplierOrgNumber\": \"556712-3489\",\n        \"supplierVatNumber\": \"SE556712348901\",\n        \"supplierAddress\": \"Storgatan 14, 411 38 Göteborg\",\n        \"customerName\": \"Fjällbacka Bygg & Design AB\",\n        \"invoiceNumber\": \"2025-0417\",\n        \"invoiceDate\": \"2025-03-14\",\n        \"dueDate\": \"2025-04-13\",\n        \"paymentTerms\": \"30 dagar netto\",\n        \"paymentAccountType\": \"Bankgiro\",\n        \"paymentAccount\": \"50501055\",\n        \"ocr\": \"2025041779\",\n        \"currency\": \"SEK\",\n        \"subTotal\": 3598,\n        \"totalTax\": 734.77,\n        \"total\": 4332.77,\n        \"vatSummary\": [\n            {\n                \"rate\": 25,\n                \"base\": 2731,\n                \"vatAmount\": 682.75\n            },\n            {\n                \"rate\": 6,\n                \"base\": 867,\n                \"vatAmount\": 52.02\n            }\n        ],\n        \"lines\": [\n            {\n                \"description\": \"Kopieringspapper A4, 80 g\",\n                \"quantity\": 20,\n                \"unit\": null,\n                \"unitPrice\": 62,\n                \"taxRate\": 25,\n                \"amount\": 1240\n            },\n            {\n                \"description\": \"Skrivbordslampa LED\",\n                \"quantity\": 4,\n                \"unit\": null,\n                \"unitPrice\": 349,\n                \"taxRate\": 25,\n                \"amount\": 1396\n            },\n            {\n                \"description\": \"Fackböcker, byggregler\",\n                \"quantity\": 3,\n                \"unit\": null,\n                \"unitPrice\": 289,\n                \"taxRate\": 6,\n                \"amount\": 867\n            },\n            {\n                \"description\": \"Frakt\",\n                \"quantity\": 1,\n                \"unit\": null,\n                \"unitPrice\": 95,\n                \"taxRate\": 25,\n                \"amount\": 95\n            }\n        ]\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invoices",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get invoice by id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n        \"id\": \"BG-50501055_2025041779\",\n        \"supplierName\": \"Nordlund Kontorsservice AB\",\n        \"supplierOrgNumber\": \"556712-3489\",\n        \"supplierVatNumber\": \"SE556712348901\",\n        \"supplierAddress\": \"Storgatan 14, 411 38 Göteborg\",\n        \"customerName\": \"Fjällbacka Bygg & Design AB\",\n        \"invoiceNumber\": \"2025-0417\",\n        \"invoiceDate\": \"2025-03-14\",\n        \"dueDate\": \"2025-04-13\",\n        \"paymentTerms\": \"30 dagar netto\",\n        \"paymentAccountType\": \"Bankgiro\",\n        \"paymentAccount\": \"50501055\",\n        \"ocr\": \"2025041779\",\n        \"currency\": \"SEK\",\n        \"subTotal\": 3598,\n        \"totalTax\": 734.77,\n        \"total\": 4332.77,\n        \"vatSummary\": [\n            {\n                \"rate\": 25,\n                \"base\": 2731,\n                \"vatAmount\": 682.75\n            },\n            {\n                \"rate\": 6,\n                \"base\": 867,\n                \"vatAmount\": 52.02\n            }\n        ],\n        \"lines\": [\n            {\n                \"description\": \"Kopieringspapper A4, 80 g\",\n                \"quantity\": 20,\n                \"unit\": null,\n                \"unitPrice\": 62,\n                \"taxRate\": 25,\n                \"amount\": 1240\n            },\n            {\n                \"description\": \"Skrivbordslampa LED\",\n                \"quantity\": 4,\n                \"unit\": null,\n                \"unitPrice\": 349,\n                \"taxRate\": 25,\n                \"amount\": 1396\n            },\n            {\n                \"description\": \"Fackböcker, byggregler\",\n                \"quantity\": 3,\n                \"unit\": null,\n                \"unitPrice\": 289,\n                \"taxRate\": 6,\n                \"amount\": 867\n            },\n            {\n                \"description\": \"Frakt\",\n                \"quantity\": 1,\n                \"unit\": null,\n                \"unitPrice\": 95,\n                \"taxRate\": 25,\n                \"amount\": 95\n            }\n        ]\n    }",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/invoices/BG-50501055_2025041779",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "invoices",
+                "BG-50501055_2025041779"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Content understanding",
+      "item": [
+        {
+          "name": "analyize  handwriting",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/content/handwriting/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "content",
+                "handwriting",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get sample",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/content/handwriting/samples/longhand",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "content",
+                "handwriting",
+                "samples",
+                "longhand"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Speech",
+      "item": [
+        {
+          "name": "Get STT sample",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/speech/call-sample",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "speech",
+                "call-sample"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Speak text",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/speech/synthesize",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "speech",
+                "synthesize"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Analyze call",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/speech/analyze-call",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "speech",
+                "analyze-call"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get TTS SSML",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/speech/ssml",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "speech",
+                "ssml"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5240",
+      "type": "string"
+    }
+  ]
+}

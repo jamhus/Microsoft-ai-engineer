@@ -130,7 +130,7 @@ plain OCR — no model deployments) and shown as one text block with an overall 
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
 samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, handwriting, speech (call audio + SSML)
-docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md)
+docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the six pages and UI (src/models, src/helpers, src/pages)
@@ -163,6 +163,13 @@ src/
   MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
+
+## Postman
+
+`docs/Ai Workbench.postman_collection.json` has a request for every endpoint, grouped by page. Import it
+in Postman and set the collection variable `baseUrl` (default `http://localhost:5240`, the API's HTTP
+launch profile). The invoice upload request has no file attached: pick
+`samples/invoices/inv-01-bankgiro.pdf` from this repo in the `file` field before sending.
 
 ## Getting started
 
