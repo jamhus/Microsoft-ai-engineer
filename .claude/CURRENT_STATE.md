@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-13 (Slice 5 complete)_
 
 ## Where we are
 
@@ -18,6 +18,12 @@ _Last updated: 2026-12-13_
 - **Slice 4 — AI Search: COMPLETE.** Seeded to real Azure and accepted by Jamal. 2,000 fictional
   European tourist reviews; Text / Vector / Hybrid retrieval, semantic reranking, filters,
   pipeline viz.
+- **Slice 5 — Content: COMPLETE.** Advanced Swedish invoices (Document Intelligence
+  `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
+  (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
+  by Jamal. See "Slice 5 — Content (complete)" below.
+- **Next:** Slice 6 (Speech) — only on Jamal's explicit instruction. Also open: Jamal asked for a
+  teaching walkthrough of AI Search indexing/RAG before more building (`docs/indexing-anatomy.md`).
 
 ## Working agreement (how Jamal wants to work)
 
@@ -41,6 +47,10 @@ _Last updated: 2026-12-13_
   (OpenAI/Foundry, AI Search, Cosmos, Document Intelligence, Speech, Vision, Language)
   is added in its own slice with its own RBAC. No managed identity yet — local dev uses
   the developer's `az login` identity; managed identity arrives when we host.
+- **Slice 5 (see ADR 031–035):** Document Intelligence and Content Understanding run on the
+  **same Foundry (AIServices) resource** — no new resource; Cosmos DB is serverless with Entra-only
+  data-plane access (SQL RBAC); the invoice id is `BG|PG-<digits>_<ocr>`; handwriting uses two
+  prepared images shipped with the API.
 - **Slice 3 RAG (locked):** model host **Azure AI Foundry** (`text-embedding-3-small`
   - `gpt-5-mini`); indexing via **AI Search integrated vectorization** (indexer +
     skillset: Document Layout (text, self-chunking) + AzureOpenAIEmbedding + index projections + query vectorizer);
@@ -58,6 +68,10 @@ _Last updated: 2026-12-13_
   `rag-docs`), `srch-ai-workbench-rjeswx` (AI Search, Basic, system-assigned MI),
   `aif-ai-workbench` (AI Foundry; deployments `text-embedding-3-small` + `gpt-5-mini`, both
   Succeeded; auto-created child `aif-ai-workbench-project`). RBAC assigned via Bicep.
+- Resources (Slice 5): `cosmos-ai-workbench-rjeswx` (Cosmos DB for NoSQL, **serverless**,
+  `disableLocalAuth`; database `workbench`, container `invoices`, partition key `/id`). Document
+  Intelligence and Content Understanding reuse `aif-ai-workbench`; your identity needs
+  *Cognitive Services User* there plus the Cosmos *Built-in Data Contributor* SQL role (both via Bicep).
 - App Insights connection string is stored in the API's **user-secrets**
   (`ApplicationInsights:ConnectionString`), never in the repo. RAG endpoints are under
   `Rag:*` (nonsecret).
@@ -74,41 +88,56 @@ ai-engineer-workbench/
 │  ├─ modules/storage.bicep            # Blob + rag-docs container (RBAC-only, no keys)
 │  ├─ modules/foundry.bicep            # AI Foundry (AIServices) + embedding & chat deployments
 │  ├─ modules/search.bicep             # AI Search (Basic, system-assigned managed identity)
-│  ├─ modules/rbac.bicep               # data-plane role assignments (Search-MI + dev principal)
+│  ├─ modules/cosmos.bicep             # Cosmos DB (serverless, Entra-only) + workbench/invoices, pk /id
+│  ├─ modules/rbac.bicep               # data-plane roles (Search-MI + dev principal; Cognitive Services User; Cosmos SQL Data Contributor)
 │  └─ parameters/dev.bicepparam        # location=swedencentral, baseName=ai-workbench
 ├─ setup/
-│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:* secrets, run seeders (-Seed rag|reviews|all)
-│  └─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
-│     ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
-│     └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
+│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:* secrets, run seeders (-Seed rag|reviews|all|none)
+│  ├─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
+│  │  ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
+│  │  └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
+│  └─ Workbench.InvoiceEval/           # Slice 5a: measures prebuilt-invoice field coverage vs samples/invoices/expected.json
 ├─ docs/
 │  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify
 │  └─ indexing-anatomy.md              # study notes: indexer, skillset, index, vectorizer, PDF layout modes
 ├─ samples/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
-│  └─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
+│  ├─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
+│  ├─ invoices/                        # 6 fictional Swedish invoice PDFs + expected.json (ground truth)
+│  └─ handwriting/                     # 2 handwriting images (simply-noted, longhand); shipped with the API
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
 │  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + AddRagServices + AddAiSearch
 │  │  └─ Features/
 │  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
-│  │     └─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
+│  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
+│  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
+│  │     └─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
-│  │  └─ AiSearch/AiSearchContracts.cs # request + result records
+│  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
+│  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
+│  │  └─ ContentUnderstanding/HandwritingContracts.cs
 │  ├─ Workbench.Infrastructure/        # net10 classlib
 │  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
-│  │  └─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
+│  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
+│  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
+│  │  └─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
+│     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
+│     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
 │     ├─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real)
-│     └─ src/pages/AiSearchPage.tsx    # AI Search Lab (real); other 4 pages placeholder
+│     ├─ src/pages/AiSearchPage.tsx    # AI Search Lab (real)
+│     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Handskrift (real)
+│     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, HandwritingPanel
+│     └─ (Speech, Image Studio, AI Language are still placeholders)
 ```
 
 Project references: `Api → Contracts, Infrastructure`; `Infrastructure → Contracts`;
 `Workbench.Setup → (standalone console)`.
-Not created yet (future slices): `tests/`.
+Not created yet: `tests/`.
 
 ## Verified
 
@@ -159,6 +188,59 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   2.1.0 serializes `MaxOutputTokenCount` as the legacy `max_tokens`, which the model rejects
   (HTTP 400); omit it and the model uses its default.
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
+- **Visual Studio picks its own identity.** `DefaultAzureCredential` tries the VS sign-in before
+  `az`; with the wrong account Document Intelligence answers **401 "audience is incorrect"**.
+  `launchSettings.json` sets `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` so the API uses the
+  `az login` identity (still `DefaultAzureCredential`). Keep `az login` fresh (≈4 h).
+- A **new role assignment takes a few minutes** to work (first 401 right after a deploy is normal).
+- **Cosmos SDK needs `Newtonsoft.Json`** at runtime even with the System.Text.Json serializer
+  (`AzureCosmosDisableNewtonsoftJsonCheck` is not enough: `CosmosClient` throws FileNotFound).
+  It is an explicit package reference in `Workbench.Infrastructure`.
+- **Cosmos data plane is not covered by normal Azure roles** — it needs the SQL role assignment
+  (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
+- Stop the API in VS before building the solution from the CLI (it locks the DLLs).
+
+## Slice 5 — Content (complete)
+
+Built in sub-slices with review between; all verified against real Azure.
+
+**5a — Evaluation.** `setup/Workbench.InvoiceEval` runs `prebuilt-invoice` over six fictional Swedish
+invoices (`samples/invoices`, generated once; ground truth in `expected.json`: Bankgiro, Plusgiro,
+no-OCR, credit note, 18 lines / three VAT rates, both accounts). Result: supplier, VAT number,
+invoice number, dates, customer, subtotal, total and every line 6/6. **Not prebuilt fields:**
+Bankgiro/Plusgiro/OCR (they come back as key-value pairs, 100%, but the plain text is column-layout
+so label-regex on text is unreliable) and `TaxDetails` (never filled; `TotalTax` often missing).
+Caveat: the samples are clean synthetic PDFs, so real invoices will be worse. No custom model needed
+for a demo.
+
+**5b — Mapping + identity.** `POST /api/invoices/analyze` (multipart `file`, PDF/PNG/JPG ≤10 MB,
+read in memory, never stored). `InvoiceMapper` maps the result, derives the VAT summary from the
+lines and validates; `InvoiceIdentity` extracts Bankgiro/Plusgiro/OCR from the key-value pairs
+(inline-text regex as fallback). Outcome is `Ok` only when there are no issues; `NeedsReview` for:
+missing/ambiguous account (both BG and PG), missing or multiple OCR, OCR failing the Luhn check,
+missing invoice number/supplier/total/lines, a line without VAT rate, or arithmetic off by >0.05.
+Id = `BG-<digits>_<ocr>` / `PG-<digits>_<ocr>`; null when identity is unresolved.
+
+**5c — Cosmos.** `POST /api/invoices` (re-derives the id server-side; 400 on mismatch, bad OCR or
+missing identity; 409 on duplicate), `GET /api/invoices` (newest first, max 100) and
+`GET /api/invoices/{id}`. Documents are `{ id, savedAt, invoice }`; `Create`, not upsert, so
+Cosmos enforces uniqueness. A `NeedsReview` invoice can be saved if its identity is resolved.
+Only structured data is stored (ADR 013). No delete endpoint (delete in Data Explorer if needed).
+
+**5d — UI.** Content page switcher; `InvoicesPanel` (owns the fetches, the table and the modal) +
+`InvoiceAnalyzer` (upload → analyze → review → save; calls panel functions via props) +
+`InvoiceModal` (all fields, lines, VAT summary, totals). Swedish copy, dark-mode safe.
+
+**5e — Handwriting.** Content Understanding `prebuilt-read` (API `2025-11-01`, SDK
+`Azure.AI.ContentUnderstanding` 1.1.0) needs **no model deployments and no defaults**. Two prepared
+images (`samples/handwriting`, linked into the API as `Assets/handwriting`): `GET
+/api/content/handwriting/samples/{id}` serves the image, `POST /api/content/handwriting
+{sampleId}` returns text, lines and confidence. The UI shows one text block with a single
+average-confidence badge (the per-line data is still returned by the API). Measured: simply-noted
+0.89, longhand 0.92. No persistence.
+
+**Known limits.** Invoice results are optimistic (synthetic inputs); the key-value-pairs feature is a
+billed add-on (price not checked); no automated tests exist; the invoice layer has no delete.
 
 ## Slice 3 — RAG (complete)
 

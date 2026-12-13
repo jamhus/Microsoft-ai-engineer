@@ -14,7 +14,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 |---|------|----------------------|--------|
 | 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
 | 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
-| 3 | **Content** | Handwriting extraction + advanced Swedish invoice analysis (Document Intelligence → Cosmos) | ⬜ Planned |
+| 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML role-based text-to-speech | ⬜ Planned |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG | ⬜ Planned |
 | 6 | **AI Language** | Translate and transliterate prepared Arabic text | ⬜ Planned |
@@ -91,24 +91,38 @@ memory in this slice.
   query time).
 - **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
+### Content slice
+
+**Invoices.** You upload a Swedish invoice (PDF/PNG/JPG). The API sends it, in memory only, to
+**Document Intelligence** (`prebuilt-invoice`, key-value pairs on), maps the result to a typed
+invoice, derives the VAT summary from the lines and validates it. Bankgiro/Plusgiro + OCR give the
+invoice a deterministic id (`BG-50501055_2025041779`); if the account or OCR is missing, ambiguous
+or fails its checksum, or the arithmetic does not add up, the outcome is **Needs review**. Saving
+writes **only the structured invoice** to **Cosmos DB** (serverless, Entra-only); the same account +
+OCR cannot be saved twice (HTTP 409). The UI has the analyze/review/save card, a table of saved
+invoices and a detail modal.
+
+**Handwriting.** Two prepared images are read with **Azure Content Understanding** (`prebuilt-read`,
+plain OCR — no model deployments) and shown as one text block with an overall confidence score.
+
 ## Tech stack
 
 - **Client:** React + TypeScript + Vite + Bootstrap 5 (utility classes)
 - **API:** ASP.NET Core (net10.0) with FastEndpoints
-- **Azure:** AI Foundry, AI Search, Blob Storage, Cosmos DB, Application Insights
+- **Azure:** AI Foundry (also hosts Document Intelligence and Content Understanding), AI Search, Blob Storage, Cosmos DB, Application Insights
 - **Infrastructure:** Bicep (resources, model deployments, identities, RBAC)
 
 ## Repository layout
 
 ```text
 .claude/        # locked baseline: project plan, architecture decisions, current state
-infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, rbac)
-setup/          # idempotent bootstrap + data-plane seed tooling
-samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews)
+infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
+setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
+samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, handwriting
 docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md)
 src/
   Workbench.Api/            # endpoints, feature orchestration
-  Workbench.Client/         # the six pages and UI
+  Workbench.Client/         # the six pages and UI (src/models, src/helpers, src/pages)
   Workbench.Contracts/      # shared API contracts
   Workbench.Infrastructure/ # Azure SDK integration (shared credential, clients)
 ```
@@ -130,6 +144,10 @@ src/
   filters and a filter-only browse. The UI has example questions in Swedish against English
   reviews and a Search Pipeline visualization. The whole app is in **dark mode**.
 
+- ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
+  Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
+  modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
+
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 
 ## Getting started
@@ -150,6 +168,9 @@ See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-
 This resolves your principal, deploys the Bicep, and stores nonsecret endpoints in the API's
 user-secrets. Re-running converges without duplicate data or destructive changes.
 
+> The deploy also creates the Cosmos DB account and the Cosmos SQL role assignment. Use
+> `-Seed none` to deploy infrastructure and secrets without seeding any index.
+
 > Deploying the role assignments requires **Owner** or **User Access Administrator** on the
 > resource group.
 
@@ -163,7 +184,9 @@ dotnet run --project "src/Workbench.Api/Workbench.Api.csproj" --launch-profile h
 npm --prefix "src/Workbench.Client" run dev
 ```
 
-The Vite dev server proxies `/health` and `/api` to the API. See [`docs/setup.md`](docs/setup.md)
+If you start the API from Visual Studio, `launchSettings.json` makes it use your `az login`
+identity (`AZURE_TOKEN_CREDENTIALS=AzureCliCredential`) so VS's own sign-in is not picked up by
+mistake. The Vite dev server proxies `/health` and `/api` to the API. See [`docs/setup.md`](docs/setup.md)
 for full details.
 
 ## License

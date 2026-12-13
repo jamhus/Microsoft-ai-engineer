@@ -24,9 +24,9 @@ Region **swedencentral**, resource group **`ai-workbench`**:
 | Log Analytics workspace | `log-ai-workbench` |
 | Application Insights | `appi-ai-workbench` |
 
-The RAG slice (below) adds Storage, Azure AI Foundry and Azure AI Search. The remaining
-AI services (Cosmos, Speech, Vision, Language) are **not** provisioned yet — each is added
-in the slice that uses it, with its own RBAC.
+The RAG slice (below) adds Storage, Azure AI Foundry and Azure AI Search, and the Content slice
+adds Cosmos DB. The remaining AI services (Speech, Vision, Language) are **not** provisioned yet —
+each is added in the slice that uses it, with its own RBAC.
 
 ## RAG slice (Slice 3)
 In the same resource group, the RAG slice adds:
@@ -51,6 +51,33 @@ embeddings) and indexer, then runs the indexer. The index and indexer are **drop
 recreated only with `-Rebuild`**. A normal seed does not upload an unchanged file again, and the
 indexer skips what it has already processed.
 
+## Content slice (Slice 5)
+One new resource, in the same resource group:
+
+| Resource | Name |
+|---|---|
+| Cosmos DB for NoSQL (serverless, keys disabled) + database `workbench`, container `invoices` (partition key `/id`) | `cosmos-ai-workbench-…` |
+
+Document Intelligence (`prebuilt-invoice`) and Content Understanding (`prebuilt-read`) run on the
+existing Foundry resource, so no further resource is needed. The deploy adds two roles for your
+identity: **Cognitive Services User** on the Foundry resource and the Cosmos **Built-in Data
+Contributor** SQL role (ordinary Azure roles do not grant Cosmos data access). Roles take a few
+minutes to propagate; a 401 right after a deploy usually means that.
+
+`bootstrap.ps1` writes `Invoices:CosmosEndpoint/CosmosDatabase/CosmosContainer` to user-secrets
+(the Document Intelligence and Content Understanding endpoint falls back to `Rag:FoundryEndpoint`).
+No seed is needed: run `-Seed none` to deploy without seeding.
+
+To measure how well `prebuilt-invoice` reads the sample invoices (`samples/invoices`):
+```powershell
+dotnet run --project setup/Workbench.InvoiceEval -- --endpoint <Rag:FoundryEndpoint> --samples samples/invoices
+```
+Use `--credential cli` to force your `az login` identity. Raw dumps go to `samples/invoices/eval-output`
+(git-ignored).
+
+To delete a saved invoice, use Data Explorer in the portal (Cosmos → Data Explorer → `workbench` →
+`invoices` → Items → select → Delete); the app has no delete endpoint.
+
 ## Run the bootstrap
 ```powershell
 .\setup\bootstrap.ps1
@@ -63,9 +90,10 @@ Choose what to seed with `-Seed` (`all` is the default):
 .\setup\bootstrap.ps1 -Seed rag       # BMW PDFs only
 .\setup\bootstrap.ps1 -Seed reviews   # AI Search Lab reviews only
 .\setup\bootstrap.ps1 -Seed reviews -Rebuild   # drop and recreate first (after changing fields)
+.\setup\bootstrap.ps1 -Seed none      # deploy infrastructure, roles and secrets only
 ```
 
-The script ensures the resource group, deploys the Bicep (monitoring + the RAG slice), stores
+The script ensures the resource group, deploys the Bicep (monitoring, the RAG slice and Cosmos), stores
 the nonsecret endpoints in the API's user-secrets, and runs the selected seeds. Re-running
 converges without duplicate data or destructive changes; only `-Rebuild` drops anything.
 
@@ -79,6 +107,11 @@ dotnet run --project "src/Workbench.Api/Workbench.Api.csproj" --launch-profile h
 ```powershell
 npm --prefix "src/Workbench.Client" run dev
 ```
+
+Starting the API from **Visual Studio** uses the `launchSettings.json` profiles, which set
+`AZURE_TOKEN_CREDENTIALS=AzureCliCredential` so the API uses your `az login` identity instead of
+the account VS is signed in with (a wrong account gives 401 from Document Intelligence). Keep
+`az login` fresh.
 
 ## Verify
 - `GET /health` → `200` — liveness.
