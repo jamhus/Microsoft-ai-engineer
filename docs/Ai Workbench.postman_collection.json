@@ -596,6 +596,30 @@
             }
           },
           "response": []
+        },
+        {
+          "name": "PII",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/language/pii",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "language",
+                "pii"
+              ]
+            }
+          },
+          "response": []
         }
       ]
     }

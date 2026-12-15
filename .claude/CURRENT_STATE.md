@@ -26,8 +26,8 @@ _Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 p
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
 - **Slice 7 — Image Studio: COMPLETE.** Environment change and transparent-PNG background removal with
   a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
-- **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text;
-  verified against real Azure. See "Slice 8" below.
+- **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text, plus
+  PII detection on a prepared Swedish text; verified against real Azure. See "Slice 8" below.
 - **Next:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
@@ -130,7 +130,7 @@ ai-engineer-workbench/
 │  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
 │  │     ├─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
 │  │     ├─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
-│  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate}.cs       # prepared Arabic text, Translator
+│  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate,PostPii}.cs # prepared texts, Translator, PII
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
@@ -145,7 +145,7 @@ ai-engineer-workbench/
 │  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
 │  │  ├─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
 │  │  ├─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
-│  │  └─ Language/                                     # TranslatorClient (translate + transliterate), LanguageSamples
+│  │  └─ Language/                                     # TranslatorClient (translate + transliterate), PiiClient, LanguageSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
 │     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
 │     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
@@ -156,7 +156,8 @@ ai-engineer-workbench/
 │     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
 │     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel
 │     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + two buttons + result with checkerboard (real)
-│     ├─ src/pages/AiLanguagePage.tsx  # AI Language: Arabic text, translate / transliterate, raw JSON (real)
+│     ├─ src/pages/AiLanguagePage.tsx  # AI Language: Arabic text, translate / transliterate, raw JSON + PII card (real)
+│     ├─ src/pages/aiLanguagePageItems/# PiiPanel
 │     └─ src/components/CodeBlock.tsx  # shared read-only code block (prism-react-renderer, markup | json)
 ```
 
@@ -245,6 +246,17 @@ the raw JSON in the shared `CodeBlock`; buttons are disabled while a call runs).
 `components/CodeBlock.tsx` with a `language` prop (`markup` | `json`) and Speech uses it too. Verified:
 API 200 for all three, both cards in the browser, SSML block in Speech unchanged. Not tested: other
 languages or long text; no automated tests.
+
+**PII (added later, ADR 037).** `POST /api/language/pii` (no body) runs Azure AI Language `analyze-text`
+`PiiEntityRecognition` (api-version 2023-04-01, `language=sv`, `stringIndexType=Utf16CodeUnit` so offsets
+index a JS string) on one fixed Swedish text with only fictional data (`LanguageSamples.SwedishPiiText`;
+`GET /api/language/sample` now returns `{ text, piiText }`). Returns `{ original, redactedText, entities[], rawResponse }`.
+Verified: Person (100 %), Email (80 %), PhoneNumber (97 %), Address `Storgatan 12` (99 %), and the personnummer
+comes back as **both** `SENationalID` and `SETaxIdentificationNumber` (85 %); the phone entity includes the
+full stop after the number (service behaviour, shown as is). The same text in English gives
+`EUSocialSecurityNumber` instead and the address with the city. UI: `aiLanguagePageItems/PiiPanel.tsx` (the text, an entity table with category badge and confidence, the
+service's redacted text). A version with highlighted spans and the raw JSON was built and then removed at
+Jamal's request; the API still returns `rawResponse` and the offsets.
 
 ## Slice 7 — Image Studio (complete)
 

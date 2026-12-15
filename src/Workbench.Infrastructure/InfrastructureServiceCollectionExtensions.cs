@@ -163,7 +163,7 @@ public static class InfrastructureServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers AI Language (Azure Translator: translate + transliterate). The endpoint is
+    /// Registers AI Language (Azure Translator: translate + transliterate; PII detection). The endpoint is
     /// "Language:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices resource.
     /// Auth stays Entra-only (ADR 007).
     /// </summary>
@@ -176,6 +176,7 @@ public static class InfrastructureServiceCollectionExtensions
 
         services.AddSingleton(options);
         services.AddSingleton(sp => new TranslatorClient(sp.GetRequiredService<TokenCredential>(), options));
+        services.AddSingleton(sp => new PiiClient(sp.GetRequiredService<TokenCredential>(), options));
         return services;
     }
 }

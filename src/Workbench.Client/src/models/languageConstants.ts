@@ -1,6 +1,7 @@
 import type { LanguageAction } from './languageTypes';
 
 export const LANGUAGE_SAMPLE_URL = '/api/language/sample';
+export const LANGUAGE_PII_URL = '/api/language/pii';
 
 export const LANGUAGE_ACTIONS: Record<
   LanguageAction,

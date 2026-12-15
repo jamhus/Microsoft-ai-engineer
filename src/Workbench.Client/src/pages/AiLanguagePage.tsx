@@ -1,16 +1,23 @@
 import { useEffect, useState } from 'react';
 import CodeBlock from '../components/CodeBlock';
 import { readError } from '../helpers/invoiceFormat';
-import { LANGUAGE_ACTIONS, LANGUAGE_SAMPLE_URL } from '../models/languageConstants';
+import {
+  LANGUAGE_ACTIONS,
+  LANGUAGE_PII_URL,
+  LANGUAGE_SAMPLE_URL,
+} from '../models/languageConstants';
 import type {
   LanguageAction,
   LanguageResult,
   LanguageSampleResponse,
+  PiiResult,
 } from '../models/languageTypes';
+import PiiPanel from './aiLanguagePageItems/PiiPanel';
 
 /** Azure Translator on prepared Arabic text: translate (meaning) vs transliterate (script). */
 const AiLanguagePage = () => {
   const [text, setText] = useState<string | null>(null);
+  const [piiText, setPiiText] = useState<string | null>(null);
   const [busy, setBusy] = useState<LanguageAction | null>(null);
   const [results, setResults] = useState<Partial<Record<LanguageAction, LanguageResult>>>({});
   const [error, setError] = useState<string | null>(null);
@@ -23,6 +30,7 @@ const AiLanguagePage = () => {
         if (!response.ok) throw new Error(await readError(response));
         const body: LanguageSampleResponse = await response.json();
         setText(body.text);
+        setPiiText(body.piiText);
       } catch (e) {
         if (controller.signal.aborted) return;
         setError(e instanceof Error ? e.message : 'Det gick inte att hämta texten.');
@@ -47,12 +55,19 @@ const AiLanguagePage = () => {
     }
   };
 
+  const detectPii = async (): Promise<PiiResult> => {
+    const response = await fetch(LANGUAGE_PII_URL, { method: 'POST' });
+    if (!response.ok) throw new Error(await readError(response));
+    return response.json();
+  };
+
   return (
     <div>
       <h1 className="h4 mb-1">AI Language</h1>
       <p className="text-secondary">
-        Azure Translator på en färdig arabisk text. Översättning ändrar språket, translitterering
-        ändrar bara skriften. Svaren kommer från tjänsten, inget är förskrivet.
+        Azure Translator på en färdig arabisk text: översättning ändrar språket, translitterering ändrar
+        bara skriften. Därunder letar Azure AI Language efter personuppgifter. Svaren kommer från
+        tjänsterna, inget är förskrivet.
       </p>
 
       <div className="card mb-4">
@@ -115,6 +130,8 @@ const AiLanguagePage = () => {
           );
         })}
       </div>
+
+      <PiiPanel text={piiText} detect={detectPii} />
     </div>
   );
 };

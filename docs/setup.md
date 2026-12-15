@@ -95,7 +95,8 @@ wait the number of seconds it says.
 ## AI Language slice (Slice 8)
 No new resource, role or deployment: Azure Translator runs on the existing Foundry resource (custom
 subdomain, Entra token, **Cognitive Services User**). `Language:Endpoint` is optional and falls back to
-`Rag:FoundryEndpoint`. The Arabic input is fixed in the API (`LanguageSamples`).
+`Rag:FoundryEndpoint`. The Arabic input and the Swedish PII text (fictional data only) are fixed in the
+API (`LanguageSamples`). PII detection uses the Azure AI Language `analyze-text` API on the same resource.
 
 ## Run the bootstrap
 ```powershell

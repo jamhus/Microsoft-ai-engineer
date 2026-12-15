@@ -17,7 +17,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML text-to-speech with two voices and styles | ✅ Done |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
-| 6 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response | ✅ Done |
+| 6 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text | ✅ Done |
 
 ## Architecture
 
@@ -129,7 +129,10 @@ minute.
 A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: *translate* gives the meaning in
 Swedish (`Sverige är ett vackert land`), *transliterate* gives the same words in Latin letters (`al-swid balad jamil`).
 The UI shows each result next to the service's raw JSON, so the demo is real service output, not
-strings written in advance. Translator runs on the Foundry resource: no new resource or role.
+strings written in advance. A Swedish text with only fictional personal data is run through **PII detection**
+(Azure AI Language): a table lists what was found with its category (for example the Swedish
+`SENationalID` for a personnummer) and confidence, next to the redacted text from the service. Translator and Language run
+on the Foundry resource: no new resource or role.
 
 ## Tech stack
 
@@ -180,8 +183,8 @@ src/
   (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;
   needs the `gpt-image-2` deployment from `bootstrap.ps1`.
 - ✅ **AI Language** — `GET /api/language/sample`, `POST /api/language/translate` and
-  `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) with the raw service
-  JSON in the UI. Verified against real Azure; no extra Azure resource or role needed.
+  `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) and `POST /api/language/pii`
+  (PII detection on a Swedish text); the translate/transliterate cards show the raw service JSON. Verified against real Azure; no extra Azure resource or role needed.
 
 See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-to-date state.
 
