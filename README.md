@@ -12,8 +12,8 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 
 | # | Page | What it demonstrates | Status |
 |---|------|----------------------|--------|
-| 1 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
-| 2 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
+| 1 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
+| 2 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
 | 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
 | 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML text-to-speech with two voices and styles | ✅ Done |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |

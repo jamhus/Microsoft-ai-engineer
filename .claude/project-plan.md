@@ -14,9 +14,17 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Runtime: .NET API consumes prepared resources; React calls only the API.
 - Monitoring: ILogger/Application Insights, without a custom monitoring dashboard.
 
-## Six pages, in navigation order
+## Six pages, in navigation order (AI Search first; `/search` is the start page)
 
-### 1. RAG Chat
+### 1. AI Search Lab
+- 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
+- Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
+- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, on by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
+- A visual `Search Pipeline` illustrates the selected retrieval/reranking steps; it is explanatory UI, not an Azure feature.
+- Display returned review cards and relevant available scores. Semantic ranker reranks candidates; it is not an independent corpus retrieval mode. Validate supported combinations, candidate limits and score meanings before implementation.
+- Endpoint: `POST /api/search/reviews`.
+
+### 2. RAG Chat
 - Source: the two **BMW Group reports** (2022 + ESG 2024) under `samples/rag-docs`, uploaded to Azure Blob Storage and indexed **before** the demo through setup code, not React.
 - Model host: **Azure AI Foundry** — `text-embedding-3-small` (embeddings) + `gpt-5-mini` (chat).
 - Indexing: **Azure AI Search integrated vectorization** — the **Document Layout skill** (text mode) cracks the PDFs into layout-aware text and chunks them (fixed size, with page metadata), `AzureOpenAIEmbedding` embeds each chunk, and index projections write one document per chunk with source file + page; a query-time vectorizer embeds the question.
@@ -24,14 +32,6 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - React chat sends a question to .NET; backend queries Azure AI Search (hybrid + semantic), grounds a Foundry chat response and returns answer plus citations (file + page).
 - **No UI PDF upload or runtime indexing.**
 - Candidate endpoint: `POST /api/rag/chat`.
-
-### 2. AI Search Lab
-- 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
-- Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
-- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, on by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
-- A visual `Search Pipeline` illustrates the selected retrieval/reranking steps; it is explanatory UI, not an Azure feature.
-- Display returned review cards and relevant available scores. Semantic ranker reranks candidates; it is not an independent corpus retrieval mode. Validate supported combinations, candidate limits and score meanings before implementation.
-- Endpoint: `POST /api/search/reviews`.
 
 ### 3. Content (two modes via switcher)
 
@@ -58,8 +58,8 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoint: `POST /api/speech/analyze-call`.
 
 **Text-to-Speech**
-- Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father using supported `mstts:express-as` role/style capabilities.
-- Verify the selected Azure Speech voice actually supports chosen roles; do not assume support from XML syntax alone.
+- Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
+- No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
 - Generate playable audio. Candidate endpoint: `POST /api/speech/synthesize`.
 
 ### 5. Image Studio
@@ -70,9 +70,9 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Validate selected image model/endpoint supports requested editing and transparent output with Entra-based access.
 
 ### 6. AI Language
-- Prepared Arabic input: `وزارة الصحة`.
-- Translate meaning into Swedish (example: Hälsodepartementet).
-- Transliterate Arabic script into Latin characters (example: Wizarat Al-Saha).
+- Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
+- Translate meaning into Swedish (service result: Sverige är ett vackert land).
+- Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
 - Show actual service responses, not hardcoded expected strings.
 - Candidate endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`.
 

@@ -30,7 +30,7 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 - Use `DefaultAzureCredential` for Azure clients; no API keys, connection strings or hardcoded secrets.
 - Bicep handles resources/RBAC; setup code handles indexes/seeds; runtime only consumes existing infrastructure.
 - No unnecessary abstractions, generic repositories, CQRS/MediatR, additional frameworks or new databases.
-- Exactly six navigation pages, in order: RAG, AI Search, Content, Speech, Image Studio, AI Language.
+- Exactly six navigation pages, in order: AI Search, RAG, Content, Speech, Image Studio, AI Language (`/search` is the start page).
 - Invoice original files are **never persisted**. Only structured invoice objects go into Cosmos.
 - No AI-200 scope additions.
 
