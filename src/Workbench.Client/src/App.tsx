@@ -11,14 +11,14 @@ const App = () => {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<Navigate to="/rag" replace />} />
+        <Route index element={<Navigate to="/search" replace />} />
         <Route path="rag" element={<RagChatPage />} />
         <Route path="search" element={<AiSearchPage />} />
         <Route path="content" element={<ContentPage />} />
         <Route path="speech" element={<SpeechPage />} />
         <Route path="images" element={<ImageStudioPage />} />
         <Route path="language" element={<AiLanguagePage />} />
-        <Route path="*" element={<Navigate to="/rag" replace />} />
+        <Route path="*" element={<Navigate to="/search" replace />} />
       </Route>
     </Routes>
   );
