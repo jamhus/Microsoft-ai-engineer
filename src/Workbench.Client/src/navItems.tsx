@@ -13,7 +13,7 @@ export const navItems: NavItem[] = [
   { path: '/search', label: 'AI Search', icon: 'bi-search' },
   { path: '/rag', label: 'RAG', icon: 'bi-chat-dots' },
   { path: '/content', label: 'Content', icon: 'bi-file-earmark-text' },
+  { path: '/language', label: 'AI Language', icon: 'bi-translate' },
   { path: '/speech', label: 'Speech', icon: 'bi-mic' },
   { path: '/images', label: 'Image Studio', icon: 'bi-image' },
-  { path: '/language', label: 'AI Language', icon: 'bi-translate' },
 ];
