@@ -10,8 +10,8 @@ export interface NavItem {
  * (ADR 002). The router and the sidebar both consume this list.
  */
 export const navItems: NavItem[] = [
-  { path: '/rag', label: 'RAG', icon: 'bi-chat-dots' },
   { path: '/search', label: 'AI Search', icon: 'bi-search' },
+  { path: '/rag', label: 'RAG', icon: 'bi-chat-dots' },
   { path: '/content', label: 'Content', icon: 'bi-file-earmark-text' },
   { path: '/speech', label: 'Speech', icon: 'bi-mic' },
   { path: '/images', label: 'Image Studio', icon: 'bi-image' },
