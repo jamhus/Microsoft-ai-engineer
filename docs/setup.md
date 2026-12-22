@@ -59,7 +59,7 @@ One new resource, in the same resource group:
 |---|---|
 | Cosmos DB for NoSQL (serverless, keys disabled) + database `workbench`, container `invoices` (partition key `/id`) | `cosmos-ai-workbench-…` |
 
-Document Intelligence (`prebuilt-invoice`) and Content Understanding (`prebuilt-read`) run on the
+Document Intelligence (`prebuilt-invoice`) and Content Understanding run on the
 existing Foundry resource, so no further resource is needed. The deploy adds two roles for your
 identity: **Cognitive Services User** on the Foundry resource and the Cosmos **Built-in Data
 Contributor** SQL role (ordinary Azure roles do not grant Cosmos data access). Roles take a few
@@ -68,6 +68,12 @@ minutes to propagate; a 401 right after a deploy usually means that.
 `bootstrap.ps1` writes `Invoices:CosmosEndpoint/CosmosDatabase/CosmosContainer` to user-secrets
 (the Document Intelligence and Content Understanding endpoint falls back to `Rag:FoundryEndpoint`).
 No seed is needed: run `-Seed none` to deploy without seeding.
+
+**Image analysis** uses a custom Content Understanding analyzer, `workbench_image_safety` (based on
+`prebuilt-image`, API version 2025-11-01). `bootstrap.ps1 -Seed analyzer` creates or replaces it from
+`setup/Workbench.Setup/image-safety-analyzer.json` and maps the model name `gpt-5-mini` to the existing
+chat deployment in the resource's Content Understanding defaults. No new resource, model or role. Run it
+again after changing the JSON file. The prepared image is `samples/content understanding/electrician.png`.
 
 To measure how well `prebuilt-invoice` reads the sample invoices (`samples/invoices`):
 ```powershell
@@ -105,11 +111,12 @@ API (`LanguageSamples`). PII detection uses the Azure AI Language `analyze-text`
 Without `-SubscriptionId` the script uses the subscription `az` is currently set to
 (`az account show`). Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`, `-PrincipalId`.
 
-Choose what to seed with `-Seed` (`all` is the default):
+Choose what to seed with `-Seed` (`none` is the default; `all` runs all three):
 ```powershell
 .\setup\bootstrap.ps1 -Seed rag       # BMW PDFs only
 .\setup\bootstrap.ps1 -Seed reviews   # AI Search Lab reviews only
 .\setup\bootstrap.ps1 -Seed reviews -Rebuild   # drop and recreate first (after changing fields)
+.\setup\bootstrap.ps1 -Seed analyzer  # Content Understanding image analyzer only
 .\setup\bootstrap.ps1 -Seed none      # deploy infrastructure, roles and secrets only
 ```
 

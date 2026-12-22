@@ -8,16 +8,17 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 > This is a learning/demo project, not a product. Every slice is designed to be explainable
 > end-to-end and to run against **real Azure services** using Microsoft Entra identity only.
 
-## The six pages
+## The seven pages
 
 | # | Page | What it demonstrates | Status |
 |---|------|----------------------|--------|
 | 1 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
 | 2 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
-| 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
-| 4 | **Speech** | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles | ✅ Done |
-| 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
-| 6 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text | ✅ Done |
+| 3 | **Generative AI** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log | ✅ Done |
+| 4 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
+| 5 | **Speech** | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles | ✅ Done |
+| 6 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
+| 7 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text | ✅ Done |
 
 ## Architecture
 
@@ -91,6 +92,14 @@ memory in this slice.
   query time).
 - **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
+### Generative AI slice
+
+**Developer Assistant.** A question about the development status goes to `gpt-5-mini` together with three
+function definitions. The model requests the tools it needs; .NET runs them
+and sends each result back with its tool call id; the model then writes the answer or asks for more (at
+most 5 rounds). The page shows the chat and a log of what the model **requested** and what
+.NET **ran**. All builds, deployments and incidents are synthetic and every tool is read-only.
+
 ### Content slice
 
 **Invoices.** You upload a Swedish invoice (PDF/PNG/JPG). The API sends it, in memory only, to
@@ -102,8 +111,10 @@ writes **only the structured invoice** to **Cosmos DB** (serverless, Entra-only)
 OCR cannot be saved twice (HTTP 409). The UI has the analyze/review/save card, a table of saved
 invoices and a detail modal.
 
-**Handwriting.** Two prepared images are read with **Azure Content Understanding** (`prebuilt-read`,
-plain OCR — no model deployments) and shown as one text block with an overall confidence score.
+**Image analysis.** A prepared photo of a person working at an open meter cabinet is sent to a **custom
+Content Understanding analyzer** with our own field schema. The page shows the possible hazards as a
+warning, starting with the missing insulating gloves, and separately what is visible in the image. It is
+not a safety or compliance verdict.
 
 ### Speech slice
 
@@ -146,11 +157,11 @@ on the Foundry resource: no new resource or role.
 .claude/        # locked baseline: project plan, architecture decisions, current state
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
-samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, handwriting, speech (call audio + SSML), image studio (car photo)
+samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, content understanding (image analysis photo), speech (call audio + SSML), image studio (car photo)
 docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
-  Workbench.Client/         # the six pages and UI (src/models, src/helpers, src/pages)
+  Workbench.Client/         # the seven pages and UI (src/models, src/helpers, src/pages)
   Workbench.Contracts/      # shared API contracts
   Workbench.Infrastructure/ # Azure SDK integration (shared credential, clients)
 ```
@@ -165,6 +176,8 @@ src/
   AI Search integrated-vectorization objects via `bootstrap.ps1`; the runtime API
   (`POST /api/rag/chat`, hybrid + semantic retrieval) returns grounded answers with page-level
   citations, shown in a chat-style React UI.
+- ✅ **Generative AI** — `POST /api/generative-ai/developer-assistant` (tool calling over synthetic data) with a
+  chat and tool log UI. Verified against real Azure; no extra Azure resource or role needed.
 - ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
   vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**
@@ -174,7 +187,7 @@ src/
 
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
-  modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
+  modal, and `POST /api/content/image-safety` (custom Content Understanding image analyzer). Verified against real Azure.
 - ✅ **Speech** — `POST /api/speech/transcribe` (fast transcription → transcript) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
   MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
 - ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`

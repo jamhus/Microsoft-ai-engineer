@@ -14,7 +14,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Runtime: .NET API consumes prepared resources; React calls only the API.
 - Monitoring: ILogger/Application Insights, without a custom monitoring dashboard.
 
-## Six pages, in navigation order (AI Search first; `/search` is the start page)
+## Seven pages, in navigation order (AI Search first; `/search` is the start page)
 
 ### 1. AI Search Lab
 - 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
@@ -33,12 +33,18 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - **No UI PDF upload or runtime indexing.**
 - Candidate endpoint: `POST /api/rag/chat`.
 
-### 3. Content (two modes via switcher)
+### 3. Generative AI (Developer Assistant)
+- Chat for a simulated development team, with tool calling: the model requests tools, .NET runs them, the results go back to the model, and the model writes the answer.
+- Tools: `GetBuildStatus`, `GetRecentDeployments`, `GetOpenIncidents`. Fixed synthetic in-memory data, read-only, clearly labeled as demo data. No customer-support or warranty scenario.
+- UI: **Chat** and **Tool Execution Log** (what the model requested, what .NET ran, arguments, result, order).
+- Demo point: a successful build does not mean production is healthy. The assistant does not make the deployment decision.
+- Endpoint: `POST /api/generative-ai/developer-assistant`.
+
+### 4. Content (two modes via switcher)
 
 **Content Understanding**
-- Prepared image with handwritten text -> analyze -> display extracted text.
+- **Image analysis:** a prepared photo of work at an open meter cabinet -> custom image analyzer (own field schema) -> visible facts and possible hazards, with missing insulating gloves first. Endpoint: `POST /api/content/image-safety`.
 - No general document management or persistence.
-- Candidate endpoint: `POST /api/content/handwriting`.
 
 **Document Intelligence: advanced Swedish invoices**
 - User uploads a Swedish invoice PDF/image for analysis; begin with `prebuilt-invoice`, measure Swedish field coverage, especially OCR and Bankgiro/Plusgiro; consider custom extraction only if evidence shows a gap.
@@ -49,7 +55,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoints: `POST /api/invoices`, `GET /api/invoices`, `GET /api/invoices/{id}`.
 - Cosmos partition key and duplicate-write semantics must be designed before implementation so uniqueness is enforced within the chosen partition scope.
 
-### 4. Speech (STT/TTS switcher)
+### 5. Speech (STT/TTS switcher)
 
 **Speech-to-Text**
 - Prepared audio: "My customer id is 4341, my HP Astra 200 computer battery is not charging at all and I would like to change it. I still have warranty."
@@ -61,14 +67,14 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
 - Generate playable audio. Candidate endpoint: `POST /api/speech/synthesize`.
 
-### 5. Image Studio
+### 6. Image Studio
 - Prepared car image.
 - Button 1: change surrounding environment while preserving the car as well as possible.
 - Button 2: remove background -> transparent PNG; preview transparency in UI.
 - Candidate endpoints: `POST /api/images/change-environment`, `POST /api/images/remove-background`.
 - Validate selected image model/endpoint supports requested editing and transparent output with Entra-based access.
 
-### 6. AI Language
+### 7. AI Language
 - Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
 - Translate meaning into Swedish (service result: Sverige är ett vackert land).
 - Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
@@ -84,7 +90,7 @@ Microsoft-ai-engineer/
 ├── README.md
 ├── src/
 │   ├── Workbench.Api/              # endpoints, feature orchestration
-│   ├── Workbench.Client/           # six pages and UI components
+│   ├── Workbench.Client/           # seven pages and UI components
 │   ├── Workbench.Contracts/        # C# API contracts
 │   └── Workbench.Infrastructure/   # Azure SDK integrations
 ├── infra/
@@ -117,20 +123,20 @@ Microsoft-ai-engineer/
 Portability is **conditional** on adequate Azure permissions, regional service/model availability, quotas, and role-assignment propagation. Cosmos data-plane permissions may require a service-specific RBAC configuration. Any service lacking the required Entra auth path must be identified before implementation, not silently changed to keys.
 
 ## API architecture
-Feature-oriented vertical slices: `Rag`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
+Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
 
 ## Implementation sequence
 1. **Foundation:** solution, project references, React shell with six routes, local API connectivity and `GET /health`. No Azure code yet.
 2. **Infrastructure/bootstrap:** Bicep, RBAC, shared `DefaultAzureCredential`, setup skeleton; verify deployment and identity access.
 3. **RAG:** BMW report set seeded/indexed via AI Search integrated vectorization (Azure AI Foundry models), hybrid + semantic retrieval API, React chat + citations, end-to-end Azure test.
 4. **AI Search:** synthetic data, index/seed, text/vector/hybrid and semantic reranking UI, filters, comparison.
-5. **Content / Invoice:** first validate `prebuilt-invoice` against Swedish samples, then mapping, identity, Cosmos, table/modal. Handwriting mode is a small independent sub-slice.
+5. **Content / Invoice:** first validate `prebuilt-invoice` against Swedish samples, then mapping, identity, Cosmos, table/modal. Image analysis is a small independent sub-slice.
 6. **Speech:** STT, then SSML/TTS.
 7. **Image Studio:** environment edit and background removal.
 8. **AI Language:** translate/transliterate.
 9. **Polish:** consistent loading/errors, logging/diagnostics, documentation, demo rehearsal.
 
-The six-page scope is fixed; implementation may be split into smaller tasks without adding pages.
+The seven-page scope is fixed; implementation may be split into smaller tasks without adding pages.
 
 ## Done means
 A slice works against real Azure services with the intended identity/RBAC, relevant builds/tests pass, expected UI works, and Jamal can explain the request/data flow. No mocks/TODOs presented as completion.

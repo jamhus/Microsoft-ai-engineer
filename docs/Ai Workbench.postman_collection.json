@@ -117,6 +117,44 @@
       ]
     },
     {
+      "name": "Generative AI",
+      "item": [
+        {
+          "name": "Developer assistant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"question\" : \"Har senaste releasen gått bra, och finns det något jag bör känna till innan jag deployar?\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/generative-ai/developer-assistant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "generative-ai",
+                "developer-assistant"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
       "name": "Document intelligence",
       "item": [
         {
@@ -256,60 +294,39 @@
       "name": "Content understanding",
       "item": [
         {
-          "name": "analyize  handwriting",
+          "name": "Analyze image",
           "request": {
             "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/content/handwriting/",
+              "raw": "{{baseUrl}}/api/content/image-safety",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "content",
-                "handwriting",
-                ""
+                "image-safety"
               ]
             }
           },
           "response": []
         },
         {
-          "name": "Get sample",
+          "name": "Get image",
           "request": {
             "method": "GET",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
+            "header": [],
             "url": {
-              "raw": "{{baseUrl}}/api/content/handwriting/samples/longhand",
+              "raw": "{{baseUrl}}/api/content/image-safety/sample",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "content",
-                "handwriting",
-                "samples",
-                "longhand"
+                "image-safety",
+                "sample"
               ]
             }
           },
@@ -330,15 +347,6 @@
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/api/speech/call-sample",
               "host": [
@@ -387,15 +395,6 @@
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/api/speech/transcribe",
               "host": [
@@ -420,15 +419,6 @@
                 "value": "application/json"
               }
             ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"sampleId\" : \"longhand\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
             "url": {
               "raw": "{{baseUrl}}/api/speech/ssml",
               "host": [

@@ -1,0 +1,32 @@
+{
+  "description": "Analyzes workplace images to identify visible equipment, activities and possible hazards. Separates observation from inference. No electrical safety certification or compliance determination.",
+  "baseAnalyzerId": "prebuilt-image",
+  "models": { "completion": "gpt-5-mini" },
+  "fieldSchema": {
+    "fields": {
+      "SceneDescription": {
+        "type": "string",
+        "method": "generate",
+        "description": "Objectively describe the visible environment, equipment and physical actions in one or two sentences. Do not infer identity, occupation or intentions. Write in Swedish."
+      },
+      "Equipment": {
+        "type": "array",
+        "method": "generate",
+        "description": "List visually identifiable electrical equipment, tools, components and wiring, each in one to four words. Do not guess models or electrical specifications. Write in Swedish.",
+        "items": { "type": "string" }
+      },
+      "ObservedFacts": {
+        "type": "array",
+        "method": "generate",
+        "description": "List at most five directly visible facts, such as uncovered hands, meters and visible wiring, each as a short sentence. No assumptions about voltage or compliance. Write in Swedish.",
+        "items": { "type": "string" }
+      },
+      "PotentialHazards": {
+        "type": "array",
+        "method": "generate",
+        "description": "List at most four possible safety concerns supported by visible evidence, each as a short sentence. If bare hands are near meters, wires or connections, the first item must say that no insulating gloves are visible and that this may be a shock hazard if the equipment is energized, for example: 'Inga isolerande handskar syns, vilket kan innebära risk för elstöt om utrustningen är spänningssatt.' Use conditional language, not claims of confirmed danger or noncompliance. Do not give recommendations or work instructions. Write in Swedish.",
+        "items": { "type": "string" }
+      }
+    }
+  }
+}

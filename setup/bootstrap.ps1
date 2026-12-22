@@ -20,7 +20,7 @@ param(
     [string]$SubscriptionId = '',   # empty = the subscription 'az' is currently set to
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
-    [ValidateSet('all', 'rag', 'reviews', 'none')]   # 'none' = deploy infra/RBAC only, no seeding
+    [ValidateSet('all', 'rag', 'reviews', 'analyzer', 'none')]   # 'none' = deploy infra/RBAC only, no seeding
     [string]$Seed           = 'none',
     [string]$PrincipalId    = '',
     [switch]$Rebuild
@@ -157,6 +157,18 @@ if ($Seed -in @('all', 'reviews')) {
 }
 else {
     Write-Host "==> Skipping reviews seed (-Seed $Seed)" -ForegroundColor DarkGray
+}
+
+if ($Seed -in @('all', 'analyzer')) {
+    Write-Host "==> Creating the image analyzer (Content Understanding)" -ForegroundColor Cyan
+    dotnet run --project $setupProj -- `
+        --seed             analyzer `
+        --foundry-endpoint $outputs.foundryEndpoint.value `
+        --chat-deployment  $outputs.chatDeploymentName.value
+    if ($LASTEXITCODE -ne 0) { throw "Image analyzer creation failed." }
+}
+else {
+    Write-Host "==> Skipping image analyzer (-Seed $Seed)" -ForegroundColor DarkGray
 }
 
 Write-Host ""

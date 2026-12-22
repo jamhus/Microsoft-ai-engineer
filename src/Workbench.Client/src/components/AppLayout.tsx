@@ -26,7 +26,8 @@ const AppLayout = () => {
         </ul>
       </aside>
 
-      <main className="flex-grow-1 p-4 bg-body-tertiary">
+      {/* minWidth 0 lets wide content (code blocks) scroll inside its box instead of widening the page. */}
+      <main className="flex-grow-1 p-4 bg-body-tertiary" style={{ minWidth: 0 }}>
         <div className="mx-auto" style={{ maxWidth: 1200 }}>
           <Outlet />
         </div>

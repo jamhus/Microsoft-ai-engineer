@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import HandwritingPanel from './contentPageItems/HandwritingPanel';
+import ImageSafetyPanel from './contentPageItems/ImageSafetyPanel';
 import InvoicesPanel from './contentPageItems/InvoicesPanel';
 
-type Mode = 'invoices' | 'handwriting';
+type Mode = 'invoices' | 'image';
 
 const MODES: { value: Mode; label: string; icon: string }[] = [
   { value: 'invoices', label: 'Svenska fakturor', icon: 'bi-receipt' },
-  { value: 'handwriting', label: 'Handskrift', icon: 'bi-pen' },
+  { value: 'image', label: 'Bildanalys', icon: 'bi-eye' },
 ];
 
 const ContentPage = () => {
@@ -16,8 +16,8 @@ const ContentPage = () => {
     <div>
       <h1 className="h4 mb-1">Content</h1>
       <p className="text-secondary">
-        Läs ut innehåll ur dokument: avancerade svenska fakturor (Document Intelligence) och
-        handskrift (Content Understanding).
+        Läs ut innehåll ur dokument och bilder: svenska fakturor (Document Intelligence) och
+        bildanalys (Content Understanding).
       </p>
 
       <div className="btn-group mb-4" role="group" aria-label="Läge">
@@ -34,7 +34,8 @@ const ContentPage = () => {
         ))}
       </div>
 
-      {mode === 'invoices' ? <InvoicesPanel /> : <HandwritingPanel />}
+      {mode === 'invoices' && <InvoicesPanel />}
+      {mode === 'image' && <ImageSafetyPanel />}
     </div>
   );
 };

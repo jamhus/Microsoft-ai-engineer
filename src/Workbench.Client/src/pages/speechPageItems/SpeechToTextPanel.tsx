@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { confidenceClass, formatConfidence } from '../../helpers/handwritingFormat';
+import { confidenceClass, formatConfidence } from '../../helpers/confidenceFormat';
 import { readError } from '../../helpers/invoiceFormat';
 import type { TranscriptionResult } from '../../models/speechTypes';
 

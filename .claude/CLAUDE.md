@@ -30,7 +30,7 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 - Use `DefaultAzureCredential` for Azure clients; no API keys, connection strings or hardcoded secrets.
 - Bicep handles resources/RBAC; setup code handles indexes/seeds; runtime only consumes existing infrastructure.
 - No unnecessary abstractions, generic repositories, CQRS/MediatR, additional frameworks or new databases.
-- Exactly six navigation pages, in order: AI Search, RAG, Content, Speech, Image Studio, AI Language (`/search` is the start page).
+- Exactly seven navigation pages, in order: AI Search, RAG, Generative AI, Content, Speech, Image Studio, AI Language (`/search` is the start page).
 - Invoice original files are **never persisted**. Only structured invoice objects go into Cosmos.
 - No AI-200 scope additions.
 
@@ -48,7 +48,7 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 2. Infrastructure/bootstrap: Bicep, role assignments, credential registration, setup tooling and readiness checks.
 3. RAG: pre-indexed BMW report set in Blob; Azure AI Foundry models; AI Search integrated vectorization; hybrid + semantic retrieval; grounded answer/citations; React chat UI.
 4. AI Search: synthetic reviews, Text/Vector/Hybrid retrieval and optional semantic reranking, filters and visual pipeline.
-5. Content: advanced Swedish invoices (prebuilt-invoice evaluation, mapping, Cosmos, duplicate prevention, table/modal) plus small handwriting mode.
+5. Content: advanced Swedish invoices (prebuilt-invoice evaluation, mapping, Cosmos, duplicate prevention, table/modal) plus image analysis (Content Understanding).
 6. Speech: prepared STT (audio in, transcript out); then supported SSML role TTS.
 7. Image Studio: car environment change and transparent PNG background removal.
 8. AI Language: translate and transliterate prepared Arabic text.

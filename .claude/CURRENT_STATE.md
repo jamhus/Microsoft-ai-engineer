@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 polish is next)_
+_Last updated: 2026-12-22 (all seven pages built; working through the CODE demo brief)_
 
 ## Where we are
 
@@ -19,8 +19,7 @@ _Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 p
   European tourist reviews; Text / Vector / Hybrid retrieval, semantic reranking, filters,
   pipeline viz.
 - **Slice 5 — Content: COMPLETE.** Advanced Swedish invoices (Document Intelligence
-  `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
-  (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
+  `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal). 5a–5d verified against real Azure; the UI has been used
   by Jamal. See "Slice 5 — Content (complete)" below.
 - **Slice 6 — Speech: COMPLETE.** 6a (STT → transcript; the warranty tool call was removed 2026-12-22), 6b (SSML/TTS)
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
@@ -28,7 +27,10 @@ _Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 p
   a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
 - **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text, plus
   PII detection on a prepared Swedish text; verified against real Azure. See "Slice 8" below.
-- **Next:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
+- **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
+  "Generative AI" below). Image analysis (done, see 5e). Next: the demo
+  script. One part at a time, on Jamal's instruction.
+- **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
 ## Working agreement (how Jamal wants to work)
@@ -55,8 +57,7 @@ _Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 p
   the developer's `az login` identity; managed identity arrives when we host.
 - **Slice 5 (see ADR 031–034):** Document Intelligence and Content Understanding run on the
   **same Foundry (AIServices) resource** — no new resource; Cosmos DB is serverless with Entra-only
-  data-plane access (SQL RBAC); the invoice id is `BG|PG-<digits>_<ocr>`; handwriting uses two
-  prepared images shipped with the API.
+  data-plane access (SQL RBAC); the invoice id is `BG|PG-<digits>_<ocr>`.
 - **Slices 6–8 (see ADR 018, 035, 036):** Speech (fast transcription + TTS) and Translator run on the same
   Foundry resource with Entra tokens, no new resource or role; the only addition is the `gpt-image-2`
   deployment (Bicep). No English voice supports `role`, so the SSML uses two voices plus `style` (ADR 018
@@ -116,43 +117,48 @@ ai-engineer-workbench/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
 │  ├─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
 │  ├─ invoices/                        # 6 fictional Swedish invoice PDFs + expected.json (ground truth)
-│  ├─ handwriting/                     # 2 handwriting images (simply-noted, longhand); shipped with the API
+│  ├─ content understanding/           # electrician.png, the prepared image for the image analysis; shipped with the API
 │  ├─ speech/                          # prepared call WAV (STT input) + story.ssml.xml (TTS input); shipped with the API
 │  └─ image studio/                    # deffy.jpg, the prepared car photo; shipped with the API
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
-│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + one Add* per slice (Rag, AiSearch, Invoices, ContentUnderstanding, Speech, Images, Language)
+│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + one Add* per slice (Rag, DeveloperAssistant, AiSearch, Invoices, ContentUnderstanding, Speech, Images, Language)
 │  │  └─ Features/
 │  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
+│  │     ├─ GenerativeAi/PostDeveloperAssistant.cs     # POST /api/generative-ai/developer-assistant (tool calling)
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
-│  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
+│  │     ├─ ContentUnderstanding/{PostImageSafety,GetImageSafetySample}.cs        # custom image analyzer + prepared image
 │  │     ├─ Speech/{PostTranscribe,GetCallSample,GetSsml,PostSynthesize}.cs      # STT, call audio, SSML, TTS
 │  │     ├─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
 │  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate,PostPii}.cs # prepared texts, Translator, PII
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
+│  │  ├─ GenerativeAi/DeveloperAssistantContracts.cs
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
 │  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
-│  │  ├─ ContentUnderstanding/HandwritingContracts.cs
+│  │  ├─ ContentUnderstanding/ImageSafetyContracts.cs
 │  │  └─ Speech/{TranscriptionContracts,SsmlContracts}.cs
 │  ├─ Workbench.Infrastructure/        # net10 classlib
 │  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
+│  │  ├─ GenerativeAi/                                 # DeveloperAssistant (loop), DeveloperTools (three tools + demo data)
 │  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
-│  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
+│  │  ├─ ContentUnderstanding/                         # ImageSafetyAnalyzer (custom analyzer)
 │  │  ├─ Speech/                                       # FastTranscriber, SsmlSynthesizer, SpeechSamples
 │  │  ├─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
 │  │  └─ Language/                                     # TranslatorClient (translate + transliterate), PiiClient, LanguageSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
-│     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, handwriting*)
-│     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, handwritingFormat)
+│     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, imageSafetyTypes, generativeAi*)
+│     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, confidenceFormat)
 │     ├─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real)
+│     ├─ src/pages/GenerativeAiPage.tsx # Developer Assistant: chat + tool log (real)
+│     ├─ src/pages/generativeAiPageItems/ # AssistantChat, ToolExecutionLog
 │     ├─ src/pages/AiSearchPage.tsx    # AI Search Lab (real)
-│     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Handskrift (real)
-│     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, HandwritingPanel
+│     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Bildanalys
+│     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, ImageSafetyPanel, ImageSafetyResult
 │     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
 │     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel
 │     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + two buttons + result with checkerboard (real)
@@ -223,7 +229,7 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - **Visual Studio picks its own identity.** `DefaultAzureCredential` tries the VS sign-in before
   `az`; with the wrong account Document Intelligence answers **401 "audience is incorrect"**.
   `launchSettings.json` sets `AZURE_TOKEN_CREDENTIALS=AzureCliCredential` so the API uses the
-  `az login` identity (still `DefaultAzureCredential`). Keep `az login` fresh (≈4 h).
+  `az login` identity (still `DefaultAzureCredential`); `Workbench.Setup` sets the same variable itself. Keep `az login` fresh (≈4 h).
 - A **new role assignment takes a few minutes** to work (first 401 right after a deploy is normal).
 - **Cosmos SDK needs `Newtonsoft.Json`** at runtime even with the System.Text.Json serializer
   (`AzureCosmosDisableNewtonsoftJsonCheck` is not enough: `CosmosClient` throws FileNotFound).
@@ -231,6 +237,15 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
 - **Cosmos data plane is not covered by normal Azure roles** — it needs the SQL role assignment
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
+
+## Generative AI — Developer Assistant (complete)
+
+`POST /api/generative-ai/developer-assistant` (`{ question }`) returns `{ answer, toolExecutions[] }`.
+`DeveloperAssistant` runs the loop (at most 5 model rounds); `DeveloperTools` holds the three tools, which
+take no arguments and return synthetic data (build 1245, v2.4.1, critical incident INC-307 in production).
+Same chat client and `gpt-5-mini` deployment as RAG. Stateless, nothing stored (ADR 038). A first version
+with an environment argument, argument validation and more limits was simplified at Jamal's request.
+Verified against real Azure; no automated tests.
 
 ## Slice 8 — AI Language (complete)
 
@@ -342,13 +357,11 @@ Only structured data is stored (ADR 013). No delete endpoint (delete in Data Exp
 `InvoiceAnalyzer` (upload → analyze → review → save; calls panel functions via props) +
 `InvoiceModal` (all fields, lines, VAT summary, totals). Swedish copy, dark-mode safe.
 
-**5e — Handwriting.** Content Understanding `prebuilt-read` (API `2025-11-01`, SDK
-`Azure.AI.ContentUnderstanding` 1.1.0) needs **no model deployments and no defaults**. Two prepared
-images (`samples/handwriting`, linked into the API as `Assets/handwriting`): `GET
-/api/content/handwriting/samples/{id}` serves the image, `POST /api/content/handwriting
-{sampleId}` returns text, lines and confidence. The UI shows one text block with a single
-average-confidence badge (the per-line data is still returned by the API). Measured: simply-noted
-0.89, longhand 0.92. No persistence.
+**5e — Image analysis (replaced handwriting 2026-12-22, ADR 039).** Custom Content Understanding analyzer
+`workbench_image_safety` (four fields, `setup/Workbench.Setup/image-safety-analyzer.json`), created with
+`bootstrap.ps1 -Seed analyzer`. `POST /api/content/image-safety` (no body) analyses the prepared image. Verified
+against real Azure and in the browser: about 7 s, and all three runs listed the missing insulating gloves as the first
+hazard. `gpt-5-mini` version 2025-08-07 works. The wording varies between runs. No automated tests.
 
 **Known limits.** Invoice results are optimistic (synthetic inputs); the key-value-pairs feature is a
 billed add-on (price not checked); no automated tests exist; the invoice layer has no delete.

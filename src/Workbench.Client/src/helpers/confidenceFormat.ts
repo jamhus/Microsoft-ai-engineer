@@ -8,6 +8,3 @@ export const confidenceClass = (confidence: number | null): string => {
 
 export const formatConfidence = (confidence: number | null): string =>
   confidence === null ? '–' : `${Math.round(confidence * 100)} %`;
-
-export const sampleImageUrl = (sampleId: string): string =>
-  `/api/content/handwriting/samples/${encodeURIComponent(sampleId)}`;

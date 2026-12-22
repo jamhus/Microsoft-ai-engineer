@@ -6,6 +6,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Workbench.Infrastructure.AiSearch;
 using Workbench.Infrastructure.ContentUnderstanding;
+using Workbench.Infrastructure.GenerativeAi;
 using Workbench.Infrastructure.Images;
 using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Language;
@@ -51,6 +52,17 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton(sp => new AzureOpenAIClient(
             new Uri(options.FoundryEndpoint), sp.GetRequiredService<TokenCredential>()));
         services.AddSingleton<RagService>();
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the Developer Assistant (tool calling). It uses the same Foundry client and chat
+    /// deployment as RAG (<see cref="AddRagServices"/>).
+    /// </summary>
+    public static IServiceCollection AddDeveloperAssistant(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddSingleton(sp => new DeveloperAssistant(
+            sp.GetRequiredService<AzureOpenAIClient>().GetChatClient(config["Rag:ChatDeployment"] ?? "")));
         return services;
     }
 
@@ -102,21 +114,14 @@ public static class InfrastructureServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers the handwriting analyzer (Content Understanding prebuilt-read). The endpoint is
+    /// Registers the custom image analyzer (Content Understanding). The endpoint is
     /// "ContentUnderstanding:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices
     /// resource. Auth stays Entra-only (ADR 007).
     /// </summary>
     public static IServiceCollection AddContentUnderstanding(this IServiceCollection services, IConfiguration config)
     {
-        var options = new ContentOptions
-        {
-            Endpoint = config["ContentUnderstanding:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
-            HandwritingAnalyzerId = config["ContentUnderstanding:HandwritingAnalyzerId"] ?? "prebuilt-read",
-        };
-
-        services.AddSingleton(options);
-        services.AddSingleton<IHandwritingAnalyzer>(sp =>
-            new ContentUnderstandingHandwritingAnalyzer(sp.GetRequiredService<TokenCredential>(), options));
+        var endpoint = config["ContentUnderstanding:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "";
+        services.AddSingleton(sp => new ImageSafetyAnalyzer(sp.GetRequiredService<TokenCredential>(), endpoint));
         return services;
     }
 

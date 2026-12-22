@@ -9,7 +9,8 @@ using Workbench.Setup;
 // Data-plane seed for the AI-103 Workbench. Dispatches on --seed:
 //   rag      -> upload the BMW PDFs + build the RAG integrated-vectorization pipeline
 //   reviews  -> upload the tourist reviews + build the AI Search Lab pipeline
-//   all      -> both
+//   analyzer -> create the custom Content Understanding image analyzer
+//   all      -> all three
 // A normal run is non-destructive: unchanged files are not uploaded again and the indexer
 // skips what it has already processed. --rebuild true drops each index and indexer first
 // (needed after a schema change). The run fails if the indexer reports failed items or the
@@ -25,12 +26,16 @@ string GetOpt(string key, string fallback) =>
     parsed.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : fallback;
 
 var seed = GetOpt("seed", "rag").ToLowerInvariant();
-if (seed is not ("rag" or "reviews" or "all"))
-    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, reviews or all.");
+if (seed is not ("rag" or "reviews" or "analyzer" or "all"))
+    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, reviews, analyzer or all.");
 
 var rebuild = GetOpt("rebuild", "false").Equals("true", StringComparison.OrdinalIgnoreCase);
 if (rebuild) Console.WriteLine("==> Rebuild requested: indexes and indexers are dropped and recreated.");
 
+// Use the 'az login' identity, the same one bootstrap.ps1 deploys with. Otherwise DefaultAzureCredential
+// may pick the Visual Studio account, which can belong to another tenant (401).
+if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AZURE_TOKEN_CREDENTIALS")))
+    Environment.SetEnvironmentVariable("AZURE_TOKEN_CREDENTIALS", "AzureCliCredential");
 var credential = new DefaultAzureCredential();
 
 if (seed is "rag" or "all")
@@ -38,6 +43,9 @@ if (seed is "rag" or "all")
 
 if (seed is "reviews" or "all")
     await SeedReviewsAsync();
+
+if (seed is "analyzer" or "all")
+    await ImageAnalyzerSeeder.CreateAsync(Get("foundry-endpoint"), Get("chat-deployment"), credential);
 
 Console.WriteLine("Seed complete.");
 
