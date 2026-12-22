@@ -22,7 +22,7 @@ _Last updated: 2026-12-13 (Slices 1–8 complete: all six pages built; Slice 9 p
   `prebuilt-invoice` → mapping/validation → Cosmos DB, table + detail modal) and handwriting
   (Content Understanding `prebuilt-read`). 5a–5e verified against real Azure; the UI has been used
   by Jamal. See "Slice 5 — Content (complete)" below.
-- **Slice 6 — Speech: COMPLETE.** 6a (STT → extraction → CheckWarranty tool → JSON), 6b (SSML/TTS)
+- **Slice 6 — Speech: COMPLETE.** 6a (STT → transcript; the warranty tool call was removed 2026-12-22), 6b (SSML/TTS)
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
 - **Slice 7 — Image Studio: COMPLETE.** Environment change and transparent-PNG background removal with
   a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
@@ -117,7 +117,7 @@ ai-engineer-workbench/
 │  ├─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
 │  ├─ invoices/                        # 6 fictional Swedish invoice PDFs + expected.json (ground truth)
 │  ├─ handwriting/                     # 2 handwriting images (simply-noted, longhand); shipped with the API
-│  ├─ speech/                          # warranty call WAV (STT input) + story.ssml.xml (TTS input); shipped with the API
+│  ├─ speech/                          # prepared call WAV (STT input) + story.ssml.xml (TTS input); shipped with the API
 │  └─ image studio/                    # deffy.jpg, the prepared car photo; shipped with the API
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
@@ -128,7 +128,7 @@ ai-engineer-workbench/
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostHandwriting,GetHandwritingSample}.cs        # handwriting OCR + sample image
-│  │     ├─ Speech/{PostAnalyzeCall,GetCallSample,GetSsml,PostSynthesize}.cs      # STT + tool call, call audio, SSML, TTS
+│  │     ├─ Speech/{PostTranscribe,GetCallSample,GetSsml,PostSynthesize}.cs      # STT, call audio, SSML, TTS
 │  │     ├─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
 │  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate,PostPii}.cs # prepared texts, Translator, PII
 │  ├─ Workbench.Contracts/             # net10 classlib
@@ -136,14 +136,14 @@ ai-engineer-workbench/
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
 │  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
 │  │  ├─ ContentUnderstanding/HandwritingContracts.cs
-│  │  └─ Speech/{CallAnalysisContracts,SsmlContracts}.cs
+│  │  └─ Speech/{TranscriptionContracts,SsmlContracts}.cs
 │  ├─ Workbench.Infrastructure/        # net10 classlib
 │  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
 │  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
 │  │  ├─ ContentUnderstanding/                         # IHandwritingAnalyzer (prebuilt-read), HandwritingSamples
-│  │  ├─ Speech/                                       # FastTranscriber, CallAnalyzer (tool call), SsmlSynthesizer, SpeechSamples
+│  │  ├─ Speech/                                       # FastTranscriber, SsmlSynthesizer, SpeechSamples
 │  │  ├─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
 │  │  └─ Language/                                     # TranslatorClient (translate + transliterate), PiiClient, LanguageSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
@@ -172,8 +172,7 @@ Not created yet: `tests/`.
 - `bootstrap.ps1` ran successfully → RG + both monitoring resources created in swedencentral.
 - Runtime against **real Azure**: `GET /health` → 200; `GET /ready` → 200
   `{"credentialReady":true,...}` (proves `DefaultAzureCredential` acquires an Entra token).
-- **Speech and Image Studio against real Azure:** `POST /api/speech/analyze-call` (transcript, tool call,
-  JSON), `POST /api/speech/synthesize` (MP3), `POST /api/images/change-environment` and
+- **Speech and Image Studio against real Azure:** `POST /api/speech/transcribe` (transcript), `POST /api/speech/synthesize` (MP3), `POST /api/images/change-environment` and
   `POST /api/images/remove-background` (RGBA PNG) all verified, plus both UIs in the browser.
 - **RAG end-to-end against real Azure:** `POST /api/rag/chat` returns grounded answers with
   page-level citations and semantic reranker scores (e.g. BMW profit before tax, CO₂ targets).
@@ -282,19 +281,15 @@ Price per image not checked. No automated tests.
 
 ## Slice 6 — Speech (complete)
 
-### 6a — Speech-to-text + tool call
+### 6a — Speech-to-text
 
-`POST /api/speech/analyze-call` (no body; the audio is the prepared `samples/speech/stt-sample -
-warranty.wav`, linked into the API as `Assets/speech`). Flow: Azure Speech **fast transcription**
-(REST `2025-10-15`, Entra token on the Foundry custom subdomain, no new resource or role) → chat
-call 1 with structured output (JSON schema) → chat call 2 where `gpt-5-mini` requests the
-`CheckWarranty(customerId)` tool, which .NET runs locally (`customerId == 4341`) → final JSON
-`{ transcript, transcriptConfidence, toolCall, summary{customerId, service, device,
-warrantyCoverageClaim, warrantyCoverageVerified} }`. The tool result is not sent back to the model;
-.NET assembles the final JSON. Verified: transcript matches the sentence word for word
-(confidence 0.917), customerId 4341, service "battery replacement", device "HP Astra 200 computer",
-claim true, verified true. Files: `Features/Speech/PostAnalyzeCall.cs`, `Infrastructure/Speech/*`
-(`FastTranscriber`, `CallAnalyzer`, `SpeechSamples`), `Contracts/Speech`. UI: see "STT UI" below. Not tested: a customer id other than 4341 (the verified=false path), no automated tests.
+`POST /api/speech/transcribe` (no body; the audio is the prepared `samples/speech/stt-sample -
+warranty.wav`, linked into the API as `Assets/speech`) sends the audio to Azure Speech **fast
+transcription** (REST `2025-10-15`, Entra token on the Foundry custom subdomain, no new resource or
+role) and returns `{ text, confidence }`. No language model is involved. The earlier structured
+extraction and `CheckWarranty` tool call were removed on 2026-12-22 (ADR 004 revised). Files:
+`Features/Speech/PostTranscribe.cs`, `Infrastructure/Speech/*` (`FastTranscriber`, `SpeechSamples`),
+`Contracts/Speech`. UI: see "STT UI" below. No automated tests.
 
 ### 6b — SSML text-to-speech
 `GET /api/speech/ssml` returns the prepared `samples/speech/story.ssml.xml`; `POST /api/speech/synthesize`
@@ -312,7 +307,7 @@ audio is a blob, not stored). Verified: API 200 with
 
 ### STT UI
 
-`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), an *Analysera samtal* button and a result card with transcript + confidence badge, the CheckWarranty call with a Garanti gäller / Ingen garanti badge, and the final JSON in a code block. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
+`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), a *Transkribera* button and a result card with transcript + confidence badge. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
 
 ## Slice 5 — Content (complete)
 

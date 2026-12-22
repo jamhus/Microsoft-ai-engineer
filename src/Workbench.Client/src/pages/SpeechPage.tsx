@@ -16,8 +16,7 @@ const SpeechPage = () => {
     <div>
       <h1 className="h4 mb-1">Speech</h1>
       <p className="text-secondary">
-        Tal till text med strukturerad extraktion och ett lokalt verktygsanrop, samt text till tal med
-        SSML.
+        Tal till text (ljud in, transkript ut) och text till tal med SSML.
       </p>
 
       <div className="btn-group mb-4" role="group" aria-label="Läge">

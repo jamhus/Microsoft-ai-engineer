@@ -378,7 +378,7 @@
           "response": []
         },
         {
-          "name": "Analyze call",
+          "name": "Transcribe audio",
           "request": {
             "method": "POST",
             "header": [
@@ -397,14 +397,14 @@
               }
             },
             "url": {
-              "raw": "{{baseUrl}}/api/speech/analyze-call",
+              "raw": "{{baseUrl}}/api/speech/transcribe",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "api",
                 "speech",
-                "analyze-call"
+                "transcribe"
               ]
             }
           },

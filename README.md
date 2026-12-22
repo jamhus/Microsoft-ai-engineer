@@ -15,7 +15,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 1 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
 | 2 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
 | 3 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + handwriting extraction (Content Understanding) | ✅ Done |
-| 4 | **Speech** | Speech-to-text + structured extraction + local tool call; SSML text-to-speech with two voices and styles | ✅ Done |
+| 4 | **Speech** | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles | ✅ Done |
 | 5 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
 | 6 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text | ✅ Done |
 
@@ -107,10 +107,9 @@ plain OCR — no model deployments) and shown as one text block with an overall 
 
 ### Speech slice
 
-**Speech to text.** A prepared warranty call (`samples/speech`) is transcribed with **Azure Speech fast
-transcription**; a chat model then extracts the fields with structured output and asks for a
-`CheckWarranty(customerId)` tool, which the API runs locally (a synthetic check: only customer 4341 is
-covered). The UI plays the call and shows the transcript, the tool call and the final JSON.
+**Speech to text.** A prepared recording (`samples/speech`) is transcribed with **Azure Speech fast
+transcription**. The UI plays the recording and shows the transcript with its confidence; no language
+model is involved.
 
 **Text to speech.** A prepared SSML file is shown with syntax colouring and spoken with Azure Speech on
 click. Two voices play the story (Jane narrates and plays the girl, Davis is the father) with
@@ -176,8 +175,7 @@ src/
 - ✅ **Content** — `POST /api/invoices/analyze` (Document Intelligence → typed invoice, VAT summary,
   Ok / Needs review), `POST/GET /api/invoices` (Cosmos DB, duplicate → 409) with a table and detail
   modal, and `POST /api/content/handwriting` (Content Understanding). Verified against real Azure.
-- ✅ **Speech** — `POST /api/speech/analyze-call` (fast transcription → structured extraction → local
-  `CheckWarranty` tool call → JSON) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
+- ✅ **Speech** — `POST /api/speech/transcribe` (fast transcription → transcript) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
   MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
 - ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`
   (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;

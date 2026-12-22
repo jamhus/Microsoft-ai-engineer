@@ -33,7 +33,7 @@ public class AiSearchSeeder
 
   private readonly string _endpoint;
   private readonly TokenCredential _credential;
-  private readonly HttpClient _http = new();
+  private readonly HttpClient _http = new(new NetworkRetryHandler());
 
   public AiSearchSeeder(string endpoint, TokenCredential credential)
   {

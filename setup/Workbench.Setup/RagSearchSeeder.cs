@@ -29,7 +29,7 @@ public class RagSearchSeeder
 
   private readonly string _endpoint;
   private readonly TokenCredential _credential;
-  private readonly HttpClient _http = new();
+  private readonly HttpClient _http = new(new NetworkRetryHandler());
 
   public RagSearchSeeder(string endpoint, TokenCredential credential)
   {

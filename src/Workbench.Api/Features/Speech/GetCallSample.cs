@@ -4,7 +4,7 @@ using Workbench.Infrastructure.Speech;
 
 namespace Workbench.Api.Features.Speech;
 
-/// <summary>Returns the prepared call recording so the UI can play what is being analysed.</summary>
+/// <summary>Returns the prepared call recording so the UI can play what is being transcribed.</summary>
 [AllowAnonymous]
 [HttpGet("/api/speech/call-sample")]
 public class GetCallSample : EndpointWithoutRequest

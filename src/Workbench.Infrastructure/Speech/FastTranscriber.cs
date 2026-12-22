@@ -1,10 +1,9 @@
 using System.Net.Http.Headers;
 using System.Text.Json;
 using Azure.Core;
+using Workbench.Contracts.Speech;
 
 namespace Workbench.Infrastructure.Speech;
-
-public record Transcript(string Text, double? Confidence);
 
 /// <summary>
 /// Speech-to-text with Azure Speech fast transcription (synchronous REST, no SDK package).
@@ -24,7 +23,7 @@ public class FastTranscriber
         _options = options;
     }
 
-    public async Task<Transcript> TranscribeAsync(byte[] wav, string fileName, CancellationToken ct)
+    public async Task<TranscriptionResult> TranscribeAsync(byte[] wav, string fileName, CancellationToken ct)
     {
         var token = await _credential.GetTokenAsync(
             new TokenRequestContext(["https://cognitiveservices.azure.com/.default"]), ct);
@@ -56,6 +55,6 @@ public class FastTranscriber
                 .Select(p => p.GetProperty("confidence").GetDouble()).ToList()
             : [];
 
-        return new Transcript(text, confidences.Count > 0 ? Math.Round(confidences.Average(), 3) : null);
+        return new TranscriptionResult(text, confidences.Count > 0 ? Math.Round(confidences.Average(), 3) : null);
     }
 }

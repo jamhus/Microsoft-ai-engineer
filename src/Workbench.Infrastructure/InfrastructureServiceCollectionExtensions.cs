@@ -121,26 +121,21 @@ public static class InfrastructureServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Registers the Speech services: the call analyzer (fast transcription + Foundry chat) and the SSML synthesizer. The endpoint is
-    /// "Speech:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices resource; the chat
-    /// deployment falls back to "Rag:ChatDeployment". Auth stays Entra-only (ADR 007).
+    /// Registers the Speech services: fast transcription and the SSML synthesizer. The endpoint is
+    /// "Speech:Endpoint", falling back to "Rag:FoundryEndpoint" — same AIServices resource.
+    /// Auth stays Entra-only (ADR 007).
     /// </summary>
     public static IServiceCollection AddSpeech(this IServiceCollection services, IConfiguration config)
     {
         var options = new SpeechOptions
         {
             Endpoint = config["Speech:Endpoint"] ?? config["Rag:FoundryEndpoint"] ?? "",
-            ChatDeployment = config["Speech:ChatDeployment"] ?? config["Rag:ChatDeployment"] ?? "",
             Locale = config["Speech:Locale"] ?? "en-US",
         };
 
         services.AddSingleton(options);
         services.AddSingleton(sp => new SsmlSynthesizer(sp.GetRequiredService<TokenCredential>(), options));
         services.AddSingleton(sp => new FastTranscriber(sp.GetRequiredService<TokenCredential>(), options));
-        services.AddSingleton(sp => new CallAnalyzer(
-            sp.GetRequiredService<FastTranscriber>(),
-            new AzureOpenAIClient(new Uri(options.Endpoint), sp.GetRequiredService<TokenCredential>()),
-            options));
         return services;
     }
 

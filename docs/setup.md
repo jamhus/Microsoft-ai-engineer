@@ -81,8 +81,8 @@ To delete a saved invoice, use Data Explorer in the portal (Cosmos → Data Expl
 
 ## Speech slice (Slice 6)
 No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
-(custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint`, `Speech:ChatDeployment`
-and `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint`, `Rag:ChatDeployment` and `en-US`.
+(custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint` and
+`Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint` and `en-US`.
 The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
 
 ## Image Studio slice (Slice 7)

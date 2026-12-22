@@ -53,9 +53,8 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 **Speech-to-Text**
 - Prepared audio: "My customer id is 4341, my HP Astra 200 computer battery is not charging at all and I would like to change it. I still have warranty."
-- STT -> transcript -> structured extraction -> model tool request -> .NET executes local `CheckWarranty(int customerId)` returning `customerId == 4341` -> final JSON displayed directly.
-- JSON includes customerId, service, device, warrantyCoverageClaim and warrantyCoverageVerified. This is a deliberately synthetic verification demo, not real warranty validation.
-- Candidate endpoint: `POST /api/speech/analyze-call`.
+- STT -> transcript (with confidence). Audio in, text out: no language model, no extraction and no tool call.
+- Endpoint: `POST /api/speech/transcribe`.
 
 **Text-to-Speech**
 - Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
@@ -126,7 +125,7 @@ Feature-oriented vertical slices: `Rag`, `AiSearch`, `ContentUnderstanding`, `In
 3. **RAG:** BMW report set seeded/indexed via AI Search integrated vectorization (Azure AI Foundry models), hybrid + semantic retrieval API, React chat + citations, end-to-end Azure test.
 4. **AI Search:** synthetic data, index/seed, text/vector/hybrid and semantic reranking UI, filters, comparison.
 5. **Content / Invoice:** first validate `prebuilt-invoice` against Swedish samples, then mapping, identity, Cosmos, table/modal. Handwriting mode is a small independent sub-slice.
-6. **Speech:** STT/tool call, then SSML/TTS.
+6. **Speech:** STT, then SSML/TTS.
 7. **Image Studio:** environment edit and background removal.
 8. **AI Language:** translate/transliterate.
 9. **Polish:** consistent loading/errors, logging/diagnostics, documentation, demo rehearsal.
