@@ -10,6 +10,11 @@ export interface ToolExecution {
   result: string;
 }
 
+export interface AgentInfo {
+  name: string;
+  version: string;
+}
+
 export interface DeveloperAssistantResponse {
   answer: string;
   toolExecutions: ToolExecution[];

@@ -68,7 +68,7 @@ public static class InfrastructureServiceCollectionExtensions
     {
         services.AddSingleton(sp => new DeveloperAssistant(new AIProjectClient(
             new Uri(config["GenerativeAi:ProjectEndpoint"] ?? ""),
-            sp.GetRequiredService<TokenCredential>()).ProjectOpenAIClient));
+            sp.GetRequiredService<TokenCredential>())));
         return services;
     }
 

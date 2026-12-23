@@ -1,5 +1,6 @@
 using System.ClientModel;
 using Azure.AI.Extensions.OpenAI;
+using Azure.AI.Projects;
 using OpenAI.Responses;
 using Workbench.Contracts.GenerativeAi;
 
@@ -15,9 +16,20 @@ public class DeveloperAssistant
     private const string AgentName = "developer-assistant";
     private const int MaxRounds = 5;
 
+    private readonly AIProjectClient _project;
     private readonly ProjectOpenAIClient _foundry;
 
-    public DeveloperAssistant(ProjectOpenAIClient foundry) => _foundry = foundry;
+    public DeveloperAssistant(AIProjectClient project)
+    {
+        _project = project;
+        _foundry = project.ProjectOpenAIClient;
+    }
+
+    public async Task<AgentInfo> GetInfoAsync(CancellationToken ct)
+    {
+        var agent = await _project.AgentAdministrationClient.GetAgentAsync(AgentName, ct);
+        return new AgentInfo(agent.Value.Name, agent.Value.GetLatestVersion().Version);
+    }
 
     public async Task<DeveloperAssistantResponse> AskAsync(string question, string? conversationId, CancellationToken ct)
     {

@@ -1,5 +1,8 @@
 namespace Workbench.Contracts.GenerativeAi;
 
+/// <summary>The agent in Foundry and its latest version.</summary>
+public record AgentInfo(string Name, string Version);
+
 /// <summary>Leave out the conversation id to start a new conversation.</summary>
 public record DeveloperAssistantRequest(string Question, string? ConversationId = null);
 

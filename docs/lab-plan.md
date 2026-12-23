@@ -1,6 +1,6 @@
 # Labbplan efter demon
 
-**Status:** 2026-12-23. Labb 1 är klar och testad mot Azure på branchen `lab/agent-service`. Jamal väljer vad som görs och när.
+**Status:** 2026-12-23. Labb 1 är klar och testad mot Azure, och mergad till `main`. Jamal väljer vad som görs och när.
 
 **Mål:** förstå agenter på djupet. AI-103 är starkt inriktad på agenter, men repot har hittills bara en liten
 tool calling-loop.

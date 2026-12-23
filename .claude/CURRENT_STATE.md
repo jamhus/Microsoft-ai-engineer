@@ -30,7 +30,7 @@ _Last updated: 2026-12-23 (all seven pages built; working through the CODE demo 
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
   "Generative AI" below). Image analysis (done, see 5e).
 
-- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done on `lab/agent-service`, not merged): Developer Assistant on Foundry
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done and merged): Developer Assistant on Foundry
   Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
   explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
   2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
@@ -240,15 +240,16 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
 
-## Generative AI — Developer Assistant (lab 1, branch `lab/agent-service`)
+## Generative AI — Developer Assistant (lab 1, complete)
 
 **Built and verified against real Azure (2026-12-23).** `POST /api/generative-ai/developer-assistant`
 (`{ question, conversationId? }`) returns `{ answer, toolExecutions[], conversationId, agentVersion }`.
+`GET` on the same path returns the agent's name and latest version; the page calls it when it opens.
 The agent `developer-assistant` lives in Foundry Agent Service (ADR 040): instructions and tool descriptions come from
 `setup/Workbench.Setup/developer-assistant-agent.json`, created by `bootstrap.ps1 -Seed agent`. `DeveloperAssistant`
 runs the loop (at most 5 rounds) and `DeveloperTools` runs the three tools (synthetic data, no arguments). Foundry
 keeps the conversation for 60 days; a conversation that cannot continue gives 409.
-`main` has the earlier version without memory (Chat Completions, ADR 038), verified against real Azure.
+The earlier version without memory (Chat Completions, ADR 038) is in commit `694209b`.
 Package note: `Azure.AI.OpenAI` 2.1.0 builds with `Azure.AI.Projects` 3.1.0 but fails at runtime
 (`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. That package and the agent package fetch a new Entra token on every call
 (about 1 s with Azure CLI), so `CachedTokenCredential` keeps it until 5 minutes before it expires. No automated tests.
