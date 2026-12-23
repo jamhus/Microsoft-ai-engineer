@@ -17,7 +17,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 3   | **Generative AI** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log                       | ✅ Done |
 | 4   | **Content**       | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
 | 5   | **Speech**        | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles                                                          | ✅ Done |
-| 6   | **Image Studio**  | Change a car's environment; remove background to a transparent PNG (gpt-image-2)                                                                   | ✅ Done |
+| 6   | **Image Studio**  | Change a car's environment, with streamed previews (gpt-image-2)                                                                   | ✅ Done |
 | 7   | **AI Language**   | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text                | ✅ Done |
 
 ## Architecture
@@ -129,10 +129,8 @@ click. Two voices play the story (Jane narrates and plays the girl, Davis is the
 ### Image Studio slice
 
 A prepared car photo is edited by a **gpt-image-2** deployment on Azure AI Foundry
-(`images/edits`, Entra token). One button swaps the surroundings (a fixed prompt, so the demo is
-predictable), the other removes the background to a **transparent PNG**, previewed on a checkerboard.
-Azure AI Vision's background removal is retired, so the image model does both. A call takes about half a
-minute.
+(`images/edits`, Entra token). One button swaps the surroundings (a fixed prompt, so the demo is predictable). A call takes about half a
+minute. While the surroundings are being changed, the page shows previews as they arrive (server-sent events).
 
 ### AI Language slice
 
@@ -190,8 +188,8 @@ src/
   modal, and `POST /api/content/image-safety` (custom Content Understanding image analyzer). Verified against real Azure.
 - ✅ **Speech** — `POST /api/speech/transcribe` (fast transcription → transcript) and `GET /api/speech/ssml` + `POST /api/speech/synthesize` (SSML →
   MP3), with a switcher UI. Verified against real Azure; no extra Azure resource or role needed.
-- ✅ **Image Studio** — `POST /api/images/change-environment` and `POST /api/images/remove-background`
-  (gpt-image-2 edits, fixed prompts, transparent PNG) with a before/after UI. Verified against real Azure;
+- ✅ **Image Studio** — `POST /api/images/change-environment`
+  (gpt-image-2 edit, fixed prompt, streamed previews) with a before/after UI. Verified against real Azure;
   needs the `gpt-image-2` deployment from `bootstrap.ps1`.
 - ✅ **AI Language** — `GET /api/language/sample`, `POST /api/language/translate` and
   `POST /api/language/transliterate` (Azure Translator, Arabic → Swedish / Latin) and `POST /api/language/pii`

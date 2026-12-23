@@ -485,30 +485,6 @@
             }
           },
           "response": []
-        },
-        {
-          "name": "Remove background",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/api/images/remove-background",
-              "host": [
-                "{{baseUrl}}"
-              ],
-              "path": [
-                "api",
-                "images",
-                "remove-background"
-              ]
-            }
-          },
-          "response": []
         }
       ]
     },

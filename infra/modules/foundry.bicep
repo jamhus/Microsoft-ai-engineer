@@ -21,7 +21,7 @@ param chatModelVersion string = '2025-08-07'
 param chatSku string = 'GlobalStandard'
 param chatCapacity int = 30
 
-// --- Image model (Image Studio: environment change and transparent background) ---
+// --- Image model (Image Studio: environment change) ---
 param imageDeploymentName string = 'gpt-image-2'
 param imageModelName string = 'gpt-image-2'
 param imageModelVersion string = '2026-04-21'

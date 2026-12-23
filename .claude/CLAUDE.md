@@ -50,7 +50,7 @@ A compiling placeholder is not an end-to-end completed slice. Never claim a real
 4. AI Search: synthetic reviews, Text/Vector/Hybrid retrieval and optional semantic reranking, filters and visual pipeline.
 5. Content: advanced Swedish invoices (prebuilt-invoice evaluation, mapping, Cosmos, duplicate prevention, table/modal) plus image analysis (Content Understanding).
 6. Speech: prepared STT (audio in, transcript out); then supported SSML role TTS.
-7. Image Studio: car environment change and transparent PNG background removal.
+7. Image Studio: car environment change.
 8. AI Language: translate and transliterate prepared Arabic text.
 9. Polish: loading/errors, logging, docs and demo readiness.
 

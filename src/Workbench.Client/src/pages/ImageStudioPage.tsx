@@ -1,36 +1,39 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { readImageStream } from '../helpers/imageStream';
 import { readError } from '../helpers/invoiceFormat';
-import {
-  CHECKERBOARD_STYLE,
-  IMAGE_ACTIONS,
-  IMAGE_SAMPLE_URL,
-} from '../models/imageStudioConstants';
-import type { ImageAction, ImageResult } from '../models/imageStudioTypes';
+import { CHANGE_ENVIRONMENT_URL, IMAGE_SAMPLE_URL } from '../models/imageStudioConstants';
+import type { ImageFrame } from '../models/imageStudioTypes';
 
-/** Edits the prepared car photo with a gpt-image model: new surroundings, or no background. */
+/** Moves the prepared car to new surroundings with a gpt-image model, showing previews as they arrive. */
 const ImageStudioPage = () => {
-  const [busy, setBusy] = useState<ImageAction | null>(null);
-  const [result, setResult] = useState<ImageResult | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [frame, setFrame] = useState<ImageFrame | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Release the previous image blob when it is replaced and when the page closes.
+  // Leaving the page stops a running request.
+  const controller = useRef<AbortController | null>(null);
   useEffect(() => {
-    return () => {
-      if (result) URL.revokeObjectURL(result.url);
-    };
-  }, [result]);
+    const running = controller;
+    return () => running.current?.abort();
+  }, []);
 
-  const run = async (action: ImageAction) => {
-    setBusy(action);
+  const changeEnvironment = async () => {
+    setBusy(true);
     setError(null);
+    controller.current = new AbortController();
     try {
-      const response = await fetch(IMAGE_ACTIONS[action].url, { method: 'POST' });
+      const response = await fetch(CHANGE_ENVIRONMENT_URL, {
+        method: 'POST',
+        signal: controller.current.signal,
+      });
       if (!response.ok) throw new Error(await readError(response));
-      setResult({ action, url: URL.createObjectURL(await response.blob()) });
+      await readImageStream(response, setFrame);
     } catch (e) {
+      // A preview is not a result, so it is removed if the finished image never came.
+      setFrame((current) => (current?.preview ? null : current));
       setError(e instanceof Error ? e.message : 'Det gick inte att skapa bilden.');
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   };
 
@@ -38,8 +41,8 @@ const ImageStudioPage = () => {
     <div>
       <h1 className="h4 mb-1">Image Studio</h1>
       <p className="text-secondary">
-        Redigera en färdig bil med en bildmodell (gpt-image-2): byt omgivning, eller ta bort
-        bakgrunden till en transparent PNG. Varje bild tar ungefär en halv minut.
+        Byt omgivning runt en färdig bil med en bildmodell (gpt-image-2). Det tar ungefär en halv
+        minut, och under tiden visas förhandsbilder.
       </p>
 
       <div className="row g-4">
@@ -52,33 +55,24 @@ const ImageStudioPage = () => {
                 alt="Bilen före redigering"
                 className="img-fluid rounded border"
               />
-              <div className="d-flex flex-wrap gap-2">
-                {(Object.keys(IMAGE_ACTIONS) as ImageAction[]).map((action) => (
-                  <button
-                    key={action}
-                    className="btn btn-primary"
-                    disabled={busy !== null}
-                    onClick={() => void run(action)}
-                  >
-                    {busy === action ? (
-                      <>
-                        <span
-                          className="spinner-border spinner-border-sm me-2"
-                          aria-hidden="true"
-                        />
-                        {IMAGE_ACTIONS[action].busy}
-                      </>
-                    ) : (
-                      <>
-                        <i
-                          className={`bi ${action === 'environment' ? 'bi-image' : 'bi-scissors'} me-2`}
-                          aria-hidden="true"
-                        />
-                        {action === 'environment' ? 'Byt miljö' : 'Ta bort bakgrund'}
-                      </>
-                    )}
-                  </button>
-                ))}
+              <div>
+                <button
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={() => void changeEnvironment()}
+                >
+                  {busy ? (
+                    <>
+                      <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+                      Byter miljö…
+                    </>
+                  ) : (
+                    <>
+                      <i className="bi bi-image me-2" aria-hidden="true" />
+                      Byt miljö
+                    </>
+                  )}
+                </button>
               </div>
               {error && <div className="alert alert-danger mb-0">{error}</div>}
             </div>
@@ -88,26 +82,25 @@ const ImageStudioPage = () => {
         <div className="col-12 col-xl-6">
           <div className="card h-100">
             <div className="card-body d-flex flex-column gap-3">
-              <h2 className="h5 mb-0">
-                {result ? IMAGE_ACTIONS[result.action].title : 'Resultat'}
-              </h2>
-              {busy && <p className="text-secondary mb-0">Bildmodellen arbetar…</p>}
-              {!result && !busy && (
+              <h2 className="h5 mb-0">Ny miljö</h2>
+              {busy && (
                 <p className="text-secondary mb-0">
-                  Välj en åtgärd till vänster. Bilen ska se likadan ut, bara omgivningen ändras.
+                  {frame?.preview
+                    ? `Förhandsbild ${frame.preview}. Modellen fortsätter förbättra bilden…`
+                    : 'Bildmodellen arbetar…'}
                 </p>
               )}
-              {result && (
-                <div
-                  className="rounded border"
-                  style={result.action === 'background' ? CHECKERBOARD_STYLE : undefined}
-                >
-                  <img
-                    src={result.url}
-                    alt={IMAGE_ACTIONS[result.action].title}
-                    className="img-fluid d-block"
-                  />
-                </div>
+              {!frame && !busy && (
+                <p className="text-secondary mb-0">
+                  Tryck på Byt miljö. Bilen ska se likadan ut, bara omgivningen ändras.
+                </p>
+              )}
+              {frame && (
+                <img
+                  src={`data:image/png;base64,${frame.image}`}
+                  alt="Bilen i ny miljö"
+                  className="img-fluid rounded border"
+                />
               )}
             </div>
           </div>

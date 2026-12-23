@@ -69,10 +69,9 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 ### 6. Image Studio
 - Prepared car image.
-- Button 1: change surrounding environment while preserving the car as well as possible.
-- Button 2: remove background -> transparent PNG; preview transparency in UI.
-- Candidate endpoints: `POST /api/images/change-environment`, `POST /api/images/remove-background`.
-- Validate selected image model/endpoint supports requested editing and transparent output with Entra-based access.
+- One button: change surrounding environment while preserving the car as well as possible.
+- Endpoint: `POST /api/images/change-environment` (streams previews).
+- Validate selected image model/endpoint supports requested editing with Entra-based access.
 
 ### 7. AI Language
 - Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
@@ -132,7 +131,7 @@ Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnd
 4. **AI Search:** synthetic data, index/seed, text/vector/hybrid and semantic reranking UI, filters, comparison.
 5. **Content / Invoice:** first validate `prebuilt-invoice` against Swedish samples, then mapping, identity, Cosmos, table/modal. Image analysis is a small independent sub-slice.
 6. **Speech:** STT, then SSML/TTS.
-7. **Image Studio:** environment edit and background removal.
+7. **Image Studio:** environment edit.
 8. **AI Language:** translate/transliterate.
 9. **Polish:** consistent loading/errors, logging/diagnostics, documentation, demo rehearsal.
 

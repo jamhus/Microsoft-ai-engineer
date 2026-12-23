@@ -4,7 +4,7 @@ using Workbench.Infrastructure.Images;
 
 namespace Workbench.Api.Features.Images;
 
-/// <summary>Changes the surroundings of the prepared car photo (fixed prompt) and returns the edited PNG. Nothing is stored.</summary>
+/// <summary>Changes the surroundings of the prepared car photo (fixed prompt). Streams previews and then the finished image as server-sent events. Nothing is stored.</summary>
 [AllowAnonymous]
 [HttpPost("/api/images/change-environment")]
 public class PostChangeEnvironment : EndpointWithoutRequest
@@ -24,8 +24,8 @@ public class PostChangeEnvironment : EndpointWithoutRequest
 
         try
         {
-            var png = await _editor.EditAsync(photo, ImageEditor.ChangeEnvironmentPrompt, transparent: false, ct);
-            await Send.BytesAsync(png, "image.png", "image/png", cancellation: ct);
+            var frames = await _editor.StreamEditAsync(photo, ImageEditor.ChangeEnvironmentPrompt, ct);
+            await Send.EventStreamAsync("image", frames, ct);
         }
         catch (ImageRateLimitedException e)
         {

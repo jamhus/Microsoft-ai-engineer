@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-22 (all seven pages built; working through the CODE demo brief)_
+_Last updated: 2026-12-23 (all seven pages built; working through the CODE demo brief)_
 
 ## Where we are
 
@@ -23,13 +23,16 @@ _Last updated: 2026-12-22 (all seven pages built; working through the CODE demo 
   by Jamal. See "Slice 5 — Content (complete)" below.
 - **Slice 6 — Speech: COMPLETE.** 6a (STT → transcript; the warranty tool call was removed 2026-12-22), 6b (SSML/TTS)
   and the UI for both are done and verified against real Azure. See "Slice 6" below.
-- **Slice 7 — Image Studio: COMPLETE.** Environment change and transparent-PNG background removal with
+- **Slice 7 — Image Studio: COMPLETE.** Environment change with streamed previews (background removal was removed 2026-12-23) with
   a `gpt-image-2` deployment; verified against real Azure. See "Slice 7" below.
 - **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text, plus
   PII detection on a prepared Swedish text; verified against real Azure. See "Slice 8" below.
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
   "Generative AI" below). Image analysis (done, see 5e).
 
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (draft, nothing started): Developer Assistant on Foundry
+  Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
+  explicit instruction. The scope changes listed in the plan need his approval first.
 - **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
@@ -131,7 +134,7 @@ ai-engineer-workbench/
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostImageSafety,GetImageSafetySample}.cs        # custom image analyzer + prepared image
 │  │     ├─ Speech/{PostTranscribe,GetCallSample,GetSsml,PostSynthesize}.cs      # STT, call audio, SSML, TTS
-│  │     ├─ Images/{GetImageSample,PostChangeEnvironment,PostRemoveBackground}.cs # prepared photo, edit, transparent PNG
+│  │     ├─ Images/{GetImageSample,PostChangeEnvironment}.cs # prepared photo, streamed edit
 │  │     └─ Language/{GetLanguageSample,PostTranslate,PostTransliterate,PostPii}.cs # prepared texts, Translator, PII
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
@@ -161,7 +164,7 @@ ai-engineer-workbench/
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, ImageSafetyPanel, ImageSafetyResult
 │     ├─ src/pages/SpeechPage.tsx      # switcher: Speech to text | Text to speech (real)
 │     ├─ src/pages/speechPageItems/    # SpeechToTextPanel, TextToSpeechPanel
-│     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + two buttons + result with checkerboard (real)
+│     ├─ src/pages/ImageStudioPage.tsx # Image Studio: original + one button + streamed result (real)
 │     ├─ src/pages/AiLanguagePage.tsx  # AI Language: Arabic text, translate / transliterate, raw JSON + PII card (real)
 │     ├─ src/pages/aiLanguagePageItems/# PiiPanel
 │     └─ src/components/CodeBlock.tsx  # shared read-only code block (prism-react-renderer, markup | json)
@@ -178,8 +181,7 @@ Not created yet: `tests/`.
 - `bootstrap.ps1` ran successfully → RG + both monitoring resources created in swedencentral.
 - Runtime against **real Azure**: `GET /health` → 200; `GET /ready` → 200
   `{"credentialReady":true,...}` (proves `DefaultAzureCredential` acquires an Entra token).
-- **Speech and Image Studio against real Azure:** `POST /api/speech/transcribe` (transcript), `POST /api/speech/synthesize` (MP3), `POST /api/images/change-environment` and
-  `POST /api/images/remove-background` (RGBA PNG) all verified, plus both UIs in the browser.
+- **Speech and Image Studio against real Azure:** `POST /api/speech/transcribe` (transcript), `POST /api/speech/synthesize` (MP3), `POST /api/images/change-environment` all verified, plus both UIs in the browser.
 - **RAG end-to-end against real Azure:** `POST /api/rag/chat` returns grounded answers with
   page-level citations and semantic reranker scores (e.g. BMW profit before tax, CO₂ targets).
   Citation snippets use **semantic captions** (the relevant passage, not the page header).
@@ -275,18 +277,20 @@ Jamal's request; the API still returns `rawResponse` and the offsets.
 ## Slice 7 — Image Studio (complete)
 
 Prepared photo `samples/image studio/deffy.jpg` (Land Rover Defender, 1920x1280), linked into the API as
-`Assets/images`. `GET /api/images/sample`, `POST /api/images/change-environment` and
-`POST /api/images/remove-background` (no body; **fixed prompts** in `ImageEditor`, by Jamal's choice,
-so nothing is improvised in the demo) return `image/png`. Both call
+`Assets/images`. `GET /api/images/sample` and `POST /api/images/change-environment` (no body; **fixed prompt** in
+`ImageEditor`, by Jamal's choice, so nothing is improvised in the demo). The edit calls
 `{endpoint}/openai/deployments/gpt-image-2/images/edits?api-version=2025-04-01-preview` with an Entra
-token (cognitiveservices scope), size 1536x1024. Background removal adds `background=transparent` and
-`output_format=png`: verified that the PNG is RGBA (color type 6), 38 % of the pixels fully transparent,
-clean edges (the windscreen is partly see-through, which is the model's call). The environment change
-kept model, colour, wheels, badges and number plate. Azure AI Vision background removal is retired
-(2025-03-31), so everything goes through the image model. Bicep: new `gpt-image-2` deployment
-(version 2026-04-21, GlobalStandard, capacity 2 = the swedencentral quota; first deployed with 1); `bootstrap.ps1` writes
-`Images:Deployment`. UI: `ImageStudioPage.tsx` (original, two buttons, result; the transparent result sits
-on a checkerboard; both buttons disabled while a call runs).
+token (cognitiveservices scope), size 1536x1024. It kept model, colour, wheels, badges and number plate. Bicep:
+`gpt-image-2` deployment (version 2026-04-21, GlobalStandard, capacity 2 = the swedencentral quota; first deployed with
+1); `bootstrap.ps1` writes `Images:Deployment`. UI: `ImageStudioPage.tsx` (original, one button, result; the button is
+disabled while a call runs). A second button for background removal was built and then removed on 2026-12-23 at Jamal's
+request.
+
+**Streaming (2026-12-23).** `change-environment` sends `stream=true` and `partial_images=3` to the model and forwards each
+image as a server-sent event `{ image, preview }` (`preview` 1–3, null = finished). `readImageStream` reads it in the
+browser. Rate-limit errors come before the stream starts, so they are still a normal 429. Leaving the page aborts the
+request. Verified in the browser through the Vite proxy: previews after 17, 23 and 32 s, finished after 35 s. The model
+may send fewer previews.
 
 **Limits.** Each call takes 30–50 s. With capacity 1 the model rate limit was tight: a second call within
 about half a minute got HTTP 429 (`RateLimitReached`); the API turns it into 429 + `Retry-After` and a
