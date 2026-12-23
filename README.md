@@ -10,15 +10,15 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 
 ## The seven pages
 
-| # | Page | What it demonstrates | Status |
-|---|------|----------------------|--------|
-| 1 | **AI Search** | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters | ✅ Done |
-| 2 | **RAG** | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations | ✅ Done |
-| 3 | **Generative AI** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log | ✅ Done |
-| 4 | **Content** | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
-| 5 | **Speech** | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles | ✅ Done |
-| 6 | **Image Studio** | Change a car's environment; remove background to a transparent PNG (gpt-image-2) | ✅ Done |
-| 7 | **AI Language** | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text | ✅ Done |
+| #   | Page              | What it demonstrates                                                                                                                               | Status  |
+| --- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| 1   | **AI Search**     | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters                            | ✅ Done |
+| 2   | **RAG**           | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations                                                                    | ✅ Done |
+| 3   | **Generative AI** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log                       | ✅ Done |
+| 4   | **Content**       | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
+| 5   | **Speech**        | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles                                                          | ✅ Done |
+| 6   | **Image Studio**  | Change a car's environment; remove background to a transparent PNG (gpt-image-2)                                                                   | ✅ Done |
+| 7   | **AI Language**   | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text                | ✅ Done |
 
 ## Architecture
 
@@ -39,7 +39,7 @@ integrated vectorization**: an indexer reads each PDF, **Azure AI Document Intel
 cracks it into layout-aware text and chunks it into fixed-size, page-tagged pieces, each piece
 is embedded, and one index document is written per chunk (with its source file and page). At runtime the API runs a
 **hybrid (BM25 + vector) + semantic** query — the query text is embedded by the search
-service's own *vectorizer* — then grounds an **Azure AI Foundry** chat response and returns
+service's own _vectorizer_ — then grounds an **Azure AI Foundry** chat response and returns
 the answer with source/page citations. No upload or indexing happens in the UI.
 
 ## How the RAG slice works
@@ -55,10 +55,10 @@ vectorized chunks:
 1. **Upload** the BMW PDFs to Blob Storage.
 2. **Data source** — tells Azure AI Search where the PDFs live (connected with the search
    service's managed identity — no keys).
-3. **Index** (`rag-index`) — the *shape* of the searchable data. Each row is one **chunk** and
+3. **Index** (`rag-index`) — the _shape_ of the searchable data. Each row is one **chunk** and
    holds `chunk` (the text, for keyword search), `text_vector` (its embedding, for vector
    search), plus `title` and `page` for citations.
-4. **Skillset** — the *processing pipeline* applied to each PDF:
+4. **Skillset** — the _processing pipeline_ applied to each PDF:
    - **Document Intelligence Layout skill** (text mode) cracks the PDF into layout-aware text and
      chunks it into fixed-size pieces (`chunkingProperties`: 8000 characters, 1000 overlap), each
      tagged with its page via `locationMetadata`.
@@ -66,8 +66,8 @@ vectorized chunks:
    - **Index projections** write one index row per chunk (the "fan-out").
 5. **Indexer** ties data source → skillset → index together and runs the whole pipeline.
 
-> **Chunk vs. page:** a chunk is a *fixed-size slice of text* (~8000 chars, with overlap), not a
-> page. A chunk can cross a page boundary, so the stored `page` is *where the chunk is located*
+> **Chunk vs. page:** a chunk is a _fixed-size slice of text_ (~8000 chars, with overlap), not a
+> page. A chunk can cross a page boundary, so the stored `page` is _where the chunk is located_
 > (its start page) — used as a best-effort citation.
 
 ### Query time (per question) — the API
@@ -77,7 +77,7 @@ vectorized chunks:
 2. A **hybrid** search runs — BM25 keyword matching on `chunk` **plus** vector similarity on
    `text_vector` — fused, then re-ordered by the **semantic** ranker.
 3. The top chunks (with `title` and `page`) go into a grounded prompt for the **Azure AI
-   Foundry** chat model, which answers *only* from that context and cites its sources.
+   Foundry** chat model, which answers _only_ from that context and cites its sources.
 4. Each citation shown in the UI uses the semantic ranker's **extractive caption** — the most
    relevant passage of the chunk — so you see the sentence that supports the answer rather than
    the chunk's opening page-header text.
@@ -136,8 +136,8 @@ minute.
 
 ### AI Language slice
 
-A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: *translate* gives the meaning in
-Swedish (`Sverige är ett vackert land`), *transliterate* gives the same words in Latin letters (`al-swid balad jamil`).
+A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: _translate_ gives the meaning in
+Swedish (`Sverige är ett vackert land`), _transliterate_ gives the same words in Latin letters (`al-swid balad jamil`).
 The UI shows each result next to the service's raw JSON, so the demo is real service output, not
 strings written in advance. A Swedish text with only fictional personal data is run through **PII detection**
 (Azure AI Language): a table lists what was found with its category (for example the Swedish
@@ -158,7 +158,7 @@ on the Foundry resource: no new resource or role.
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
 samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, content understanding (image analysis photo), speech (call audio + SSML), image studio (car photo)
-docs/           # setup guide (setup.md), indexing study notes (indexing-anatomy.md), Postman collection
+docs/           # setup guide (setup.md) and lab plan in Swedish (lab-plan.md), indexing study notes (indexing-anatomy.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the seven pages and UI (src/models, src/helpers, src/pages)

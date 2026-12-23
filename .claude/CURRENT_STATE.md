@@ -28,8 +28,8 @@ _Last updated: 2026-12-22 (all seven pages built; working through the CODE demo 
 - **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text, plus
   PII detection on a prepared Swedish text; verified against real Azure. See "Slice 8" below.
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
-  "Generative AI" below). Image analysis (done, see 5e). Next: the demo
-  script. One part at a time, on Jamal's instruction.
+  "Generative AI" below). Image analysis (done, see 5e).
+
 - **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 
@@ -307,6 +307,7 @@ extraction and `CheckWarranty` tool call were removed on 2026-12-22 (ADR 004 rev
 `Contracts/Speech`. UI: see "STT UI" below. No automated tests.
 
 ### 6b — SSML text-to-speech
+
 `GET /api/speech/ssml` returns the prepared `samples/speech/story.ssml.xml`; `POST /api/speech/synthesize`
 (no body, SSML always from the file) sends it to Speech (`{endpoint}/tts/cognitiveservices/v1`, Entra
 token, MP3 24 kHz) and returns `audio/mpeg`. **No English voice supports `role`** (voices/list for
@@ -322,7 +323,7 @@ audio is a blob, not stored). Verified: API 200 with
 
 ### STT UI
 
-`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), a *Transkribera* button and a result card with transcript + confidence badge. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
+`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), a _Transkribera_ button and a result card with transcript + confidence badge. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
 
 ## Slice 5 — Content (complete)
 
