@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-23 (all seven pages built; working through the CODE demo brief)_
+_Last updated: 2026-12-23 (all eight pages built; working through the CODE demo brief)_
 
 ## Where we are
 
@@ -28,9 +28,9 @@ _Last updated: 2026-12-23 (all seven pages built; working through the CODE demo 
 - **Slice 8 — AI Language: COMPLETE.** Azure Translator translate + transliterate on prepared Arabic text, plus
   PII detection on a prepared Swedish text; verified against real Azure. See "Slice 8" below.
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
-  "Generative AI" below). Image analysis (done, see 5e).
+  "Agent Service" below). Image analysis (done, see 5e).
 
-- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done and merged): Developer Assistant on Foundry
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done and merged; lab 2, the travel planner on the new Agentic Workflow page, is on `lab/maf-travel`): Developer Assistant on Foundry
   Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
   explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
   2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
@@ -126,11 +126,12 @@ ai-engineer-workbench/
 │  └─ image studio/                    # deffy.jpg, the prepared car photo; shipped with the API
 ├─ src/
 │  ├─ Workbench.Api/                   # net10, FastEndpoints 9.0.0 + App Insights (conditional)
-│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + one Add* per slice (Rag, DeveloperAssistant, AiSearch, Invoices, ContentUnderstanding, Speech, Images, Language)
+│  │  ├─ Program.cs                    # FastEndpoints + credential + App Insights + one Add* per slice (Rag, DeveloperAssistant, TravelPlanner, AiSearch, Invoices, ContentUnderstanding, Speech, Images, Language)
 │  │  └─ Features/
 │  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
 │  │     ├─ GenerativeAi/PostDeveloperAssistant.cs     # POST /api/generative-ai/developer-assistant (tool calling)
+│  │  ├─ Travel/PostTravelPlan.cs     # POST /api/agent-workflow/travel-plan (streams each agent step)
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostImageSafety,GetImageSafetySample}.cs        # custom image analyzer + prepared image
@@ -140,6 +141,7 @@ ai-engineer-workbench/
 │  ├─ Workbench.Contracts/             # net10 classlib
 │  │  ├─ Rag/RagChatContracts.cs       # RagChatRequest / RagChatResponse / RagCitation
 │  │  ├─ GenerativeAi/DeveloperAssistantContracts.cs
+│  │  ├─ Travel/TravelContracts.cs
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
 │  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
 │  │  ├─ ContentUnderstanding/ImageSafetyContracts.cs
@@ -148,6 +150,7 @@ ai-engineer-workbench/
 │  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
 │  │  ├─ GenerativeAi/                                 # DeveloperAssistant (loop), DeveloperTools (three tools + demo data)
+│  │  ├─ Travel/                      # TravelAgents, TravelWorkflows (MAF graphs), OpenWeather (tool), TravelPlanner (runs and reports)
 │  │  ├─ AiSearch/{AiSearchOptions,AiSearchService}.cs # text/vector/hybrid + semantic + filters + browse
 │  │  ├─ Invoices/                                     # IInvoiceAnalyzer (Document Intelligence), InvoiceMapper, InvoiceIdentity, IInvoiceStore/CosmosInvoiceStore
 │  │  ├─ ContentUnderstanding/                         # ImageSafetyAnalyzer (custom analyzer)
@@ -160,6 +163,7 @@ ai-engineer-workbench/
 │     ├─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real)
 │     ├─ src/pages/GenerativeAiPage.tsx # Developer Assistant: chat + tool log (real)
 │     ├─ src/pages/generativeAiPageItems/ # AssistantChat, ToolExecutionLog
+│  ├─ src/pages/AgentWorkflowPage.tsx # travel planner: the graph, live, sequential or parallel
 │     ├─ src/pages/AiSearchPage.tsx    # AI Search Lab (real)
 │     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Bildanalys
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, ImageSafetyPanel, ImageSafetyResult
@@ -240,7 +244,7 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
 
-## Generative AI — Developer Assistant (lab 1, complete)
+## Agent Service — Developer Assistant (lab 1, complete)
 
 **Built and verified against real Azure (2026-12-23).** `POST /api/generative-ai/developer-assistant`
 (`{ question, conversationId? }`) returns `{ answer, toolExecutions[], conversationId, agentVersion }`.
@@ -253,6 +257,19 @@ The earlier version without memory (Chat Completions, ADR 038) is in commit `694
 Package note: `Azure.AI.OpenAI` 2.1.0 builds with `Azure.AI.Projects` 3.1.0 but fails at runtime
 (`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. That package and the agent package fetch a new Entra token on every call
 (about 1 s with Azure CLI), so `CachedTokenCredential` keeps it until 5 minutes before it expires. No automated tests.
+
+## Agentic Workflow — travel planner (lab 2, complete)
+
+**Built and verified against real Azure and OpenWeather (2026-12-23), on `lab/maf-travel`.**
+`POST /api/agent-workflow/travel-plan` runs a Microsoft Agent Framework workflow in the API and streams each agent's
+start, answer and time as server-sent events.
+
+- Sequential: Place → Weather → Planner. Parallel: Place → (Sights, Weather, Food) → Planner. Same steps, different edges.
+- In .NET the fan-in target gets one message at a time, so `PlannerStep` collects the notes (`expectedNotes`).
+- The weekday comes from C#, because the model got it wrong. Each agent is told to do only its own part.
+- The graph on the page is written in `agentWorkflowConstants.ts`; a new agent must be added there too.
+- `OpenWeather:ApiKey` is in user-secrets (ADR 042). Without it, the plan says that there is no forecast.
+- The page addresses are `/agent-service` and `/agentic-workflow`; the API addresses and code folders keep their first names.
 
 ## Slice 8 — AI Language (complete)
 

@@ -1,6 +1,6 @@
 # Labbplan efter demon
 
-**Status:** 2026-12-23. Labb 1 är klar och testad mot Azure, och mergad till `main`. Jamal väljer vad som görs och när.
+**Status:** 2026-12-23. Labb 1 är klar, testad mot Azure och mergad till `main`. Labb 2 är byggd och testad på `lab/maf-travel`. Jamal väljer vad som görs och när.
 
 **Mål:** förstå agenter på djupet. AI-103 är starkt inriktad på agenter, men repot har hittills bara en liten
 tool calling-loop.
@@ -20,26 +20,28 @@ börjar med en fråga och slutar med ett svar på några rader längst ner i fil
 De konkurrerar inte, och får därför varsitt scenario:
 
 - **Agent Service → Developer Assistant.** Ett samtal där användaren frågar fritt och modellen väljer verktyg.
-- **MAF → incidentutredning.** Flera agenter i en process med fasta vägar och godkännande.
+- **MAF → Agentic Workflow-sidan.** Flera agenter i en process där grafen bestämmer: först reseplaneraren, sedan
+  incidentutredningen med fasta vägar och godkännande.
 
-Generative AI-sidan får två flikar, på samma sätt som Content och Speech:
+Varje teknik har sin egen sida:
 
-| Flik | Teknik | Visar | Byggs i |
+| Sida | Teknik | Visar | Byggs i |
 | --- | --- | --- | --- |
-| **Developer Assistant** | Agent Service | Chatt, conversation id och Tool Execution Log | Labb 1 |
-| **Incidentutredning** | MAF Workflows | Välj testfall, se vägen genom grafen, godkänn eller neka | Labb 3–4 |
+| **Agent Service**: Developer Assistant | Agent Service | Chatt, conversation id och Tool Execution Log | Labb 1 |
+| **Agentic Workflow**: reseplanerare | MAF Workflows | Agenterna arbetar i grafen, sekventiellt eller parallellt | Labb 2 |
+| **Agentic Workflow**: incidentutredning | MAF Workflows | Välj testfall, se vägen genom grafen, godkänn eller neka | Labb 3–4 |
 
 ## Översikt
 
 | # | Labb | Frågan den besvarar | Storlek |
 | --- | --- | --- | --- |
-| 1 | **Agent Service på Generative AI-sidan** | Vad blir enklare när agenten finns i Azure? | Mellan |
-| 2 | **Första agenten med MAF: loggagenten** | Vad gör ramverket åt mig? | Liten |
+| 1 | **Developer Assistant med Agent Service** | Vad blir enklare när agenten finns i Azure? | Mellan |
+| 2 | **Reseplaneraren: agenter i ett workflow** | Vad skiljer sekventiellt från parallellt? | Mellan |
 | 3 | **Incidentutredningen som workflow med edges** | När ska jag styra flödet i stället för modellen? | Större |
 | 4 | **Mänskligt godkännande** | Hur stoppar jag en åtgärd innan den körs? | Mellan |
 | 5 | **Evaluations** | Blir agenterna bättre eller sämre när jag ändrar något? | Mellan |
 
-## 1. Agent Service på Generative AI-sidan
+## 1. Developer Assistant med Agent Service
 
 Developer Assistant gör samma sak som i dag, med samma tre verktyg och samma demodata. Två saker ändras:
 
@@ -75,22 +77,36 @@ Verktygen fungerar som vanligt: modellen ber, .NET utför.
 
 **Klart när:** du kan jämföra med den gamla loopen: mängd kod, svarstid och felsökning.
 
-## 2. Första agenten med MAF: loggagenten
+## 2. Reseplaneraren: agenter i ett workflow
 
-MAF får ett eget scenario: **incidentutredning**. I Developer Assistant *frågar* du om INC-307. Här *utreder* agenterna den.
+Samma idé som i notebookarna från AI-103-kursen, men i C#. Sidan **Agentic Workflow** visar två grafer av samma
+steg medan agenterna arbetar. Bara edges och antalet agenter skiljer dem åt. Koden ligger i
+`src/Workbench.Infrastructure/Travel`.
 
-- Börja med en enda agent som läser loggarna för en incident och svarar: vad händer, när började det, och vilka rader visar det?
-- Ge den ett verktyg med `AIFunctionFactory.Create`, till exempel `GetLogs(service, from, to)`. MAF sköter loopen.
-- Börja i ett konsolprogram, `setup/Workbench.IncidentLab`. All data är påhittad och ligger i `samples/incidents`,
-  en fil per testfall.
+```text
+Sekventiellt:  Place → Weather → Planner
 
-Paket: `Microsoft.Agents.AI` finns i stabil version (1.29.0). Kopplingen `Microsoft.Agents.AI.Foundry` är fortfarande
-**preview**, så räkna med ändringar.
+Parallellt:            ┌→ Sights ──┐
+               Place ──┼→ Weather ─┼→ Planner
+                       └→ Food ────┘
+```
 
-**Klart när:** agenten hittar rätt loggrader i testfall 1, och du vet vilken kod du slapp skriva jämfört med den gamla
-loopen i Developer Assistant.
+- **Weather** har ett verktyg, `GetForecast`, som hämtar riktig prognos från OpenWeather. De andra använder modellens
+  egen kunskap. MAF sköter tool calling-loopen.
+- **Användarens fråga följer med i varje meddelande**, så att ingen agent tappar den.
+- **Fan-in i .NET** ger planeraren ett meddelande i taget. Den samlar dem själv. I Python kommer de som en lista.
+- Prognosen räcker fem dagar. Längre fram ska agenten säga att prognos saknas.
+
+Paket: `Microsoft.Agents.AI.OpenAI` och `Microsoft.Agents.AI.Workflows` (stabila). Inget nytt i Azure. OpenWeather-nyckeln
+ligger i `user-secrets` (ADR 042).
+
+**Klart när:** båda graferna fungerar med riktigt väder, och du kan peka på vad som skiljer dem i koden.
 
 ## 3. Incidentutredningen som workflow med edges
+
+MAF får ett eget scenario i appen: **incidentutredning**. I Developer Assistant *frågar* du om INC-307. Här *utreder*
+agenterna den. Börja i ett konsolprogram, `setup/Workbench.IncidentLab`. All data är påhittad och ligger i
+`samples/incidents`, en fil per testfall. Varje agent har ett eget verktyg, till exempel `GetLogs(service, from, to)`.
 
 Flera agenter, men grafen bestämmer ordningen:
 
@@ -149,7 +165,7 @@ Paket: `Microsoft.Agents.AI.Workflows`.
 Godkännandet ligger i koden, inte i prompten. En instruktion till modellen går att lura, men en edge som saknas går inte
 att ta.
 
-När det fungerar i konsolprogrammet byggs fliken **Incidentutredning**: välj ett testfall, se vilka steg som körs och vilken
+När det fungerar i konsolprogrammet får **Agentic Workflow** en incidentutredning: välj ett testfall, se vilka steg som körs och vilken
 väg switchen tar, och svara ja eller nej på åtgärden.
 
 **Klart när:** ingen åtgärd kan köras utan ett ja, oavsett vad modellen eller loggen säger.
@@ -187,7 +203,7 @@ Börja i ett litet konsolprogram, `setup/Workbench.AgentEval`.
 | Developer Assistant får minne | **Godkänt 2026-12-23** (ADR 040, ersätter delar av ADR 038 när labb 1 är byggd) |
 | Flera agenter | **Godkänt 2026-12-23** för hela projektet (ADR 041) |
 | Egen databas för chatthistorik | Nej, det räcker med det Foundry erbjuder. Skriv inga känsliga uppgifter i chatten |
-| Exakt sju sidor | Behålls. Generative AI-sidan får två flikar |
+| Åtta sidor | **Ändrat 2026-12-23**: Agentic Workflow är en egen sida (ADR 002) |
 | Små mätprogram i `setup/` för evaluations | **Tillåtet 2026-12-23.** Jamal tog bort begränsningen ur projektplanen |
 
 ## Risker att känna till
@@ -217,3 +233,4 @@ Kontrollerade 2026-12-23.
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | 1 | Developer Assistant flyttad till Agent Service, med conversation id | "När startade den?" gäller INC-307 i samma samtal. Utan samtal gissar agenten och räknar upp allt. Svar på 10–19 s | Agenten hämtar fakta på nytt även när svaret finns i samtalet, eftersom instruktionen säger att allt ska komma från verktygen |
 | 2026-12-23 | 1 | Entra-token sparas mellan anropen, och resonemanget sänks från medium till low | Incidentfrågan gick från ca 10,3 s till ca 4,3 s. Första frågan efter start tar ca 9 s | De nya paketen sparar inte token själva. Med low följs instruktioner mer bokstavligt: "without timestamps" gjorde att agenten ibland inte sa när incidenten startade |
+| 2026-12-23 | 2 | Reseplaneraren på den nya sidan Agentic Workflow, sekventiellt och parallellt | Fem agenter parallellt tar ca 10 s, tre i följd ca 11 s. För en resa i mars säger planen att prognos saknas | Varje agent måste få veta att den bara gör sin del, annars skriver den hela planen. Datum och veckodag ska komma från koden, inte modellen |

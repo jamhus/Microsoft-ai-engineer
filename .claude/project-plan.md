@@ -16,7 +16,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Runtime: .NET API consumes prepared resources; React calls only the API.
 - Monitoring: ILogger/Application Insights, without a custom monitoring dashboard.
 
-## Seven pages, in navigation order (AI Search first; `/search` is the start page)
+## Eight pages, in navigation order (AI Search first; `/search` is the start page)
 
 ### 1. AI Search Lab
 
@@ -37,7 +37,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - **No UI PDF upload or runtime indexing.**
 - Candidate endpoint: `POST /api/rag/chat`.
 
-### 3. Generative AI (Developer Assistant)
+### 3. Agent Service (Developer Assistant)
 
 - An agent in Foundry Agent Service (ADR 040) for a simulated development team, with conversation memory and tool calling: the model requests tools, .NET runs them, the results go back to the model, and the model writes the answer.
 - Tools: `GetBuildStatus`, `GetRecentDeployments`, `GetOpenIncidents`. Fixed synthetic in-memory data, read-only, clearly labeled as demo data. No customer-support or warranty scenario.
@@ -45,7 +45,15 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Demo point: a successful build does not mean production is healthy. The assistant does not make the deployment decision.
 - Endpoint: `POST /api/generative-ai/developer-assistant`.
 
-### 4. Content (two modes via switcher)
+### 4. Agentic Workflow (travel planner)
+
+- Several agents plan a trip in a Microsoft Agent Framework workflow (ADR 041). The graph decides the order, not the model.
+- **Sequential:** Place → Weather → Planner. **Parallel:** Place → (Sights, Weather, Food) → Planner.
+- The Weather agent has one .NET tool, `GetForecast` (OpenWeather, five days ahead, API key in user-secrets, ADR 042). Sights and food come from the model's own knowledge. If there is no forecast, the plan says so.
+- UI: the graph, with each agent's status, time and answer as it works, and the finished plan. Nothing is stored.
+- Endpoint: `POST /api/agent-workflow/travel-plan` (server-sent events).
+
+### 5. Content (two modes via switcher)
 
 **Content Understanding**
 
@@ -62,7 +70,15 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoints: `POST /api/invoices`, `GET /api/invoices`, `GET /api/invoices/{id}`.
 - Cosmos partition key and duplicate-write semantics must be designed before implementation so uniqueness is enforced within the chosen partition scope.
 
-### 5. Speech (STT/TTS switcher)
+### 6. AI Language
+
+- Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
+- Translate meaning into Swedish (service result: Sverige är ett vackert land).
+- Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
+- Show actual service responses, not hardcoded expected strings.
+- Candidate endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`.
+
+### 7. Speech (STT/TTS switcher)
 
 **Speech-to-Text**
 
@@ -76,20 +92,12 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
 - Generate playable audio. Candidate endpoint: `POST /api/speech/synthesize`.
 
-### 6. Image Studio
+### 8. Image Studio
 
 - Prepared car image.
 - One button: change surrounding environment while preserving the car as well as possible.
 - Endpoint: `POST /api/images/change-environment` (streams previews).
 - Validate selected image model/endpoint supports requested editing with Entra-based access.
-
-### 7. AI Language
-
-- Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
-- Translate meaning into Swedish (service result: Sverige är ett vackert land).
-- Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
-- Show actual service responses, not hardcoded expected strings.
-- Candidate endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`.
 
 ## Repository layout
 
@@ -101,7 +109,7 @@ Microsoft-ai-engineer/
 ├── README.md
 ├── src/
 │   ├── Workbench.Api/              # endpoints, feature orchestration
-│   ├── Workbench.Client/           # seven pages and UI components
+│   ├── Workbench.Client/           # eight pages and UI components
 │   ├── Workbench.Contracts/        # C# API contracts
 │   └── Workbench.Infrastructure/   # Azure SDK integrations
 ├── infra/
@@ -136,7 +144,7 @@ Portability is **conditional** on adequate Azure permissions, regional service/m
 
 ## API architecture
 
-Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
+Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `Travel`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
 
 ## Implementation sequence
 
@@ -150,7 +158,7 @@ Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnd
 8. **AI Language:** translate/transliterate.
 9. **Polish:** consistent loading/errors, logging/diagnostics, documentation, demo rehearsal.
 
-The seven-page scope is fixed; implementation may be split into smaller tasks without adding pages.
+The eight-page scope is fixed; implementation may be split into smaller tasks without adding pages.
 
 ## Done means
 

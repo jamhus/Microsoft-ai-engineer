@@ -15,6 +15,7 @@ if (!string.IsNullOrWhiteSpace(appInsightsConnectionString))
 builder.Services.AddWorkbenchInfrastructure();
 builder.Services.AddRagServices(builder.Configuration);
 builder.Services.AddDeveloperAssistant(builder.Configuration);
+builder.Services.AddTravelPlanner(builder.Configuration);
 builder.Services.AddAiSearch(builder.Configuration);
 builder.Services.AddInvoices(builder.Configuration);
 builder.Services.AddContentUnderstanding(builder.Configuration);

@@ -85,7 +85,7 @@ Use `--credential cli` to force your `az login` identity. Raw dumps go to `sampl
 To delete a saved invoice, use Data Explorer in the portal (Cosmos → Data Explorer → `workbench` →
 `invoices` → Items → select → Delete); the app has no delete endpoint.
 
-## Generative AI (Developer Assistant, Agent Service)
+## Agent Service (Developer Assistant)
 The deploy adds a Foundry **project** (`workbench`) on the existing Foundry resource and the role **Foundry User**
 (previously named Azure AI User) for you and for the project's managed identity. `bootstrap.ps1` writes
 `GenerativeAi:ProjectEndpoint` to user-secrets.
@@ -93,6 +93,17 @@ The deploy adds a Foundry **project** (`workbench`) on the existing Foundry reso
 `bootstrap.ps1 -Seed agent` creates the agent `developer-assistant` from
 `setup/Workbench.Setup/developer-assistant-agent.json` (instructions and tool descriptions). Run it again after
 changing the file. The tool names must match `DeveloperTools.Run` in the API.
+
+## Agentic Workflow (travel planner)
+No new Azure resource or role: the agents use the existing `gpt-5-mini` deployment. The weather comes from
+OpenWeather, which needs an API key of your own. It is the only key in the app (ADR 042) and is kept in
+user-secrets, never in the repo. The command asks for the key without showing it (PowerShell 7):
+
+```powershell
+dotnet user-secrets set "OpenWeather:ApiKey" (Read-Host -MaskInput "OpenWeather key") --project src/Workbench.Api | Out-Null
+```
+
+Without the key the plan says that there is no forecast. A new key can take a while to become active (401 in the log).
 
 ## Speech slice (Slice 6)
 No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource

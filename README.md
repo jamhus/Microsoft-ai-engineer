@@ -8,17 +8,18 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 > This is a learning/demo project, not a product. Every slice is designed to be explainable
 > end-to-end and to run against **real Azure services** using Microsoft Entra identity only.
 
-## The seven pages
+## The eight pages
 
 | #   | Page              | What it demonstrates                                                                                                                               | Status  |
 | --- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
 | 1   | **AI Search**     | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters                            | ✅ Done |
 | 2   | **RAG**           | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations                                                                    | ✅ Done |
-| 3   | **Generative AI** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log                       | ✅ Done |
-| 4   | **Content**       | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
-| 5   | **Speech**        | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles                                                          | ✅ Done |
-| 6   | **Image Studio**  | Change a car's environment, with streamed previews (gpt-image-2)                                                                   | ✅ Done |
-| 7   | **AI Language**   | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text                | ✅ Done |
+| 3   | **Agent Service** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log                       | ✅ Done |
+| 4  | **Agentic Workflow** | Five agents plan a trip in a Microsoft Agent Framework workflow, sequentially or in parallel, with a real weather forecast (OpenWeather) | ✅ Done |
+| 5   | **Content**       | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
+| 6   | **AI Language**   | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text                | ✅ Done |
+| 7   | **Speech**        | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles                                                          | ✅ Done |
+| 8   | **Image Studio**  | Change a car's environment, with streamed previews (gpt-image-2)                                                                   | ✅ Done |
 
 ## Architecture
 
@@ -30,6 +31,7 @@ React (Vite)  ──HTTP──►  ASP.NET Core API (FastEndpoints)  ──SDK�
 - **Provisioning model:** `Bicep provisions → setup configures/seeds → runtime consumes.`
 - **Auth:** every Azure client uses `DefaultAzureCredential` (Entra ID). **No API keys,
   connection strings or secrets** — data-plane access is granted via RBAC.
+  The one exception outside Azure is OpenWeather, which has no Entra sign-in: its key is kept in user-secrets.
 - **Locally:** your `az login` identity. **When hosted:** a managed identity with scoped roles.
 
 ### RAG slice
@@ -92,13 +94,21 @@ memory in this slice.
   query time).
 - **`gpt-5-mini`** — writes the final grounded answer from the retrieved chunks.
 
-### Generative AI slice
+### Agent Service slice
 
 **Developer Assistant.** An agent in **Foundry Agent Service**. Foundry stores its instructions, its three function
 definitions and the conversation, so the API sends only the new question and a conversation id. The agent requests
 the tools it needs; .NET runs them and sends each result back with its call id; the agent then answers or asks for
 more (at most 5 rounds). The page shows the chat and a log of what the model **requested** and what .NET **ran**.
 Foundry deletes conversations after 60 days. All data is synthetic and every tool is read-only.
+
+### Agentic Workflow slice
+
+**Travel planner.** Several agents plan a trip in a **Microsoft Agent Framework** workflow, which runs in the API. The
+graph decides the order, not the model: **sequentially** (Place → Weather → Planner) or **in parallel** (Place → Sights,
+Weather and Food at the same time → Planner). The weather agent has one .NET tool that gets a real five-day forecast
+from OpenWeather; if there is no forecast, the plan says so. Each step is streamed to the page as server-sent events,
+so the graph shows every agent as it works.
 
 ### Content slice
 
@@ -116,6 +126,16 @@ Content Understanding analyzer** with our own field schema. The page shows the p
 warning, starting with the missing insulating gloves, and separately what is visible in the image. It is
 not a safety or compliance verdict.
 
+### AI Language slice
+
+A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: _translate_ gives the meaning in
+Swedish (`Sverige är ett vackert land`), _transliterate_ gives the same words in Latin letters (`al-swid balad jamil`).
+The UI shows each result next to the service's raw JSON, so the demo is real service output, not
+strings written in advance. A Swedish text with only fictional personal data is run through **PII detection**
+(Azure AI Language): a table lists what was found with its category (for example the Swedish
+`SENationalID` for a personnummer) and confidence, next to the redacted text from the service. Translator and Language run
+on the Foundry resource: no new resource or role.
+
 ### Speech slice
 
 **Speech to text.** A prepared recording (`samples/speech`) is transcribed with **Azure Speech fast
@@ -131,16 +151,6 @@ click. Two voices play the story (Jane narrates and plays the girl, Davis is the
 A prepared car photo is edited by a **gpt-image-2** deployment on Azure AI Foundry
 (`images/edits`, Entra token). One button swaps the surroundings (a fixed prompt, so the demo is predictable). A call takes about half a
 minute. While the surroundings are being changed, the page shows previews as they arrive (server-sent events).
-
-### AI Language slice
-
-A fixed Arabic text (`السويد بلد جميل`) goes to **Azure Translator** twice: _translate_ gives the meaning in
-Swedish (`Sverige är ett vackert land`), _transliterate_ gives the same words in Latin letters (`al-swid balad jamil`).
-The UI shows each result next to the service's raw JSON, so the demo is real service output, not
-strings written in advance. A Swedish text with only fictional personal data is run through **PII detection**
-(Azure AI Language): a table lists what was found with its category (for example the Swedish
-`SENationalID` for a personnummer) and confidence, next to the redacted text from the service. Translator and Language run
-on the Foundry resource: no new resource or role.
 
 ## Tech stack
 
@@ -159,7 +169,7 @@ samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews
 docs/           # setup guide (setup.md) and lab plan in Swedish (lab-plan.md), study notes on indexing (indexing-anatomy.md) and agents (agents-anatomy.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
-  Workbench.Client/         # the seven pages and UI (src/models, src/helpers, src/pages)
+  Workbench.Client/         # the eight pages and UI (src/models, src/helpers, src/pages)
   Workbench.Contracts/      # shared API contracts
   Workbench.Infrastructure/ # Azure SDK integration (shared credential, clients)
 ```
@@ -174,8 +184,11 @@ src/
   AI Search integrated-vectorization objects via `bootstrap.ps1`; the runtime API
   (`POST /api/rag/chat`, hybrid + semantic retrieval) returns grounded answers with page-level
   citations, shown in a chat-style React UI.
-- ✅ **Generative AI** — `POST /api/generative-ai/developer-assistant`: an agent in Foundry Agent Service with
+- ✅ **Agent Service** — `POST /api/generative-ai/developer-assistant`: an agent in Foundry Agent Service with
   conversation memory and three .NET tools over synthetic data. Verified against real Azure.
+- ✅ **Agentic Workflow** — `POST /api/agent-workflow/travel-plan`: five agents in a Microsoft Agent Framework workflow,
+  sequential or parallel, streamed step by step. Verified against real Azure and OpenWeather. Needs an OpenWeather key
+  in user-secrets (see [`docs/setup.md`](docs/setup.md)).
 - ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
   vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**

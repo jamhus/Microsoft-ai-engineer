@@ -5,6 +5,7 @@ using Azure.Identity;
 using Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using OpenAI;
 using OpenAI.Chat;
 using Workbench.Infrastructure.AiSearch;
@@ -15,6 +16,7 @@ using Workbench.Infrastructure.Invoices;
 using Workbench.Infrastructure.Language;
 using Workbench.Infrastructure.Rag;
 using Workbench.Infrastructure.Speech;
+using Workbench.Infrastructure.Travel;
 
 namespace Workbench.Infrastructure;
 
@@ -69,6 +71,19 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton(sp => new DeveloperAssistant(new AIProjectClient(
             new Uri(config["GenerativeAi:ProjectEndpoint"] ?? ""),
             sp.GetRequiredService<TokenCredential>())));
+        return services;
+    }
+
+    /// <summary>
+    /// Registers the travel planner (Microsoft Agent Framework workflow). It uses the same chat client as RAG
+    /// (<see cref="AddRagServices"/>). "OpenWeather:ApiKey" is the only API key in the app, kept in user-secrets
+    /// (ADR 042). Without it, the plan says that there is no forecast.
+    /// </summary>
+    public static IServiceCollection AddTravelPlanner(this IServiceCollection services, IConfiguration config)
+    {
+        services.AddSingleton(sp => new OpenWeather(
+            new HttpClient(), config["OpenWeather:ApiKey"], sp.GetRequiredService<ILogger<OpenWeather>>()));
+        services.AddSingleton<TravelPlanner>();
         return services;
     }
 

@@ -2,6 +2,7 @@
 import AppLayout from './components/AppLayout';
 import RagChatPage from './pages/RagChatPage';
 import GenerativeAiPage from './pages/GenerativeAiPage';
+import AgentWorkflowPage from './pages/AgentWorkflowPage';
 import AiSearchPage from './pages/AiSearchPage';
 import ContentPage from './pages/ContentPage';
 import SpeechPage from './pages/SpeechPage';
@@ -14,7 +15,8 @@ const App = () => {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/search" replace />} />
         <Route path="rag" element={<RagChatPage />} />
-        <Route path="generative-ai" element={<GenerativeAiPage />} />
+        <Route path="agent-service" element={<GenerativeAiPage />} />
+        <Route path="agentic-workflow" element={<AgentWorkflowPage />} />
         <Route path="search" element={<AiSearchPage />} />
         <Route path="content" element={<ContentPage />} />
         <Route path="speech" element={<SpeechPage />} />
