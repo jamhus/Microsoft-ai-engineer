@@ -250,7 +250,8 @@ runs the loop (at most 5 rounds) and `DeveloperTools` runs the three tools (synt
 keeps the conversation for 60 days; a conversation that cannot continue gives 409.
 `main` has the earlier version without memory (Chat Completions, ADR 038), verified against real Azure.
 Package note: `Azure.AI.OpenAI` 2.1.0 builds with `Azure.AI.Projects` 3.1.0 but fails at runtime
-(`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. No automated tests.
+(`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. That package and the agent package fetch a new Entra token on every call
+(about 1 s with Azure CLI), so `CachedTokenCredential` keeps it until 5 minutes before it expires. No automated tests.
 
 ## Slice 8 — AI Language (complete)
 

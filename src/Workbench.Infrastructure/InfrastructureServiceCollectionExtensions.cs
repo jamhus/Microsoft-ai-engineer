@@ -29,7 +29,7 @@ public static class InfrastructureServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddWorkbenchInfrastructure(this IServiceCollection services)
     {
-        services.AddSingleton<TokenCredential>(_ => new DefaultAzureCredential());
+        services.AddSingleton<TokenCredential>(_ => new CachedTokenCredential(new DefaultAzureCredential()));
         return services;
     }
 

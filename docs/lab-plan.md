@@ -216,3 +216,4 @@ Kontrollerade 2026-12-23.
 | Datum | Labb | Vad ändrades | Resultat | Lärdom |
 | --- | --- | --- | --- | --- |
 | 2026-12-23 | 1 | Developer Assistant flyttad till Agent Service, med conversation id | "När startade den?" gäller INC-307 i samma samtal. Utan samtal gissar agenten och räknar upp allt. Svar på 10–19 s | Agenten hämtar fakta på nytt även när svaret finns i samtalet, eftersom instruktionen säger att allt ska komma från verktygen |
+| 2026-12-23 | 1 | Entra-token sparas mellan anropen, och resonemanget sänks från medium till low | Incidentfrågan gick från ca 10,3 s till ca 4,3 s. Första frågan efter start tar ca 9 s | De nya paketen sparar inte token själva. Med low följs instruktioner mer bokstavligt: "without timestamps" gjorde att agenten ibland inte sa när incidenten startade |
