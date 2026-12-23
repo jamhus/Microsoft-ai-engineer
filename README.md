@@ -156,7 +156,7 @@ on the Foundry resource: no new resource or role.
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
 samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, content understanding (image analysis photo), speech (call audio + SSML), image studio (car photo)
-docs/           # setup guide (setup.md) and lab plan in Swedish (lab-plan.md), indexing study notes (indexing-anatomy.md), Postman collection
+docs/           # setup guide (setup.md) and lab plan in Swedish (lab-plan.md), study notes on indexing (indexing-anatomy.md) and agents (agents-anatomy.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the seven pages and UI (src/models, src/helpers, src/pages)

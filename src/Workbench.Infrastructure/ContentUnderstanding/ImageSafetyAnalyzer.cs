@@ -28,7 +28,12 @@ public class ImageSafetyAnalyzer
     public async Task<ImageSafetyResult> AnalyzeAsync(byte[] image, CancellationToken ct)
     {
         var operation = await _client.AnalyzeBinaryAsync(
-            WaitUntil.Completed, AnalyzerId, BinaryData.FromBytes(image), contentType: "image/png", cancellationToken: ct);
+            WaitUntil.Completed,
+            AnalyzerId,
+            BinaryData.FromBytes(image),
+            contentType: "image/png",
+            cancellationToken: ct);
+
         var fields = operation.Value.Contents[0].Fields;
 
         return new ImageSafetyResult(
