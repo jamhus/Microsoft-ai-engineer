@@ -32,7 +32,8 @@ _Last updated: 2026-12-23 (all seven pages built; working through the CODE demo 
 
 - **After the demo:** agent labs, planned in `docs/lab-plan.md` (draft, nothing started): Developer Assistant on Foundry
   Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
-  explicit instruction. The scope changes listed in the plan need his approval first.
+  explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
+  2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
 - **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
   walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
 

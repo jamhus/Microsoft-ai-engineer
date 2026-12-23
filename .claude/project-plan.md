@@ -3,9 +3,11 @@
 Status: **Baseline locked**. Change scope only after explicit approval from Jamal.
 
 ## Purpose
+
 A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and internal CODE demonstrations. Not a business product and not an AI-200 lab.
 
 ## Stack and boundaries
+
 - Client: React, TypeScript, Vite, Bootstrap 5 (utility classes).
 - API: ASP.NET Core 10 with FastEndpoints, C#, feature-oriented vertical slices.
 - Azure access: `DefaultAzureCredential` and Microsoft Entra/RBAC. No API keys, secrets or connection strings for Azure authentication.
@@ -17,6 +19,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ## Seven pages, in navigation order (AI Search first; `/search` is the start page)
 
 ### 1. AI Search Lab
+
 - 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
 - Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
 - UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, on by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
@@ -25,6 +28,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Endpoint: `POST /api/search/reviews`.
 
 ### 2. RAG Chat
+
 - Source: the two **BMW Group reports** (2022 + ESG 2024) under `samples/rag-docs`, uploaded to Azure Blob Storage and indexed **before** the demo through setup code, not React.
 - Model host: **Azure AI Foundry** — `text-embedding-3-small` (embeddings) + `gpt-5-mini` (chat).
 - Indexing: **Azure AI Search integrated vectorization** — the **Document Layout skill** (text mode) cracks the PDFs into layout-aware text and chunks them (fixed size, with page metadata), `AzureOpenAIEmbedding` embeds each chunk, and index projections write one document per chunk with source file + page; a query-time vectorizer embeds the question.
@@ -34,6 +38,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoint: `POST /api/rag/chat`.
 
 ### 3. Generative AI (Developer Assistant)
+
 - Chat for a simulated development team, with tool calling: the model requests tools, .NET runs them, the results go back to the model, and the model writes the answer.
 - Tools: `GetBuildStatus`, `GetRecentDeployments`, `GetOpenIncidents`. Fixed synthetic in-memory data, read-only, clearly labeled as demo data. No customer-support or warranty scenario.
 - UI: **Chat** and **Tool Execution Log** (what the model requested, what .NET ran, arguments, result, order).
@@ -43,10 +48,12 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ### 4. Content (two modes via switcher)
 
 **Content Understanding**
+
 - **Image analysis:** a prepared photo of work at an open meter cabinet -> custom image analyzer (own field schema) -> visible facts and possible hazards, with missing insulating gloves first. Endpoint: `POST /api/content/image-safety`.
 - No general document management or persistence.
 
 **Document Intelligence: advanced Swedish invoices**
+
 - User uploads a Swedish invoice PDF/image for analysis; begin with `prebuilt-invoice`, measure Swedish field coverage, especially OCR and Bankgiro/Plusgiro; consider custom extraction only if evidence shows a gap.
 - Map extraction to a typed C# invoice object: supplier, organization number, invoice number/dates, payment account type and number, OCR, amounts, currency, VAT summary, complete line items, quantities, unit prices, tax rates and totals, where available.
 - Validate/normalize extracted fields. Logical invoice identity derives deterministically from normalized **Bankgiro or Plusgiro + OCR**. Same identity must not create a duplicate. If either identity field is absent/ambiguous, do not invent an ID: return a validation/review outcome.
@@ -58,22 +65,26 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ### 5. Speech (STT/TTS switcher)
 
 **Speech-to-Text**
+
 - Prepared audio: "My customer id is 4341, my HP Astra 200 computer battery is not charging at all and I would like to change it. I still have warranty."
 - STT -> transcript (with confidence). Audio in, text out: no language model, no extraction and no tool call.
 - Endpoint: `POST /api/speech/transcribe`.
 
 **Text-to-Speech**
+
 - Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
 - No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
 - Generate playable audio. Candidate endpoint: `POST /api/speech/synthesize`.
 
 ### 6. Image Studio
+
 - Prepared car image.
 - One button: change surrounding environment while preserving the car as well as possible.
 - Endpoint: `POST /api/images/change-environment` (streams previews).
 - Validate selected image model/endpoint supports requested editing with Entra-based access.
 
 ### 7. AI Language
+
 - Prepared Arabic input: `السويد بلد جميل` ("Sweden is a beautiful country").
 - Translate meaning into Swedish (service result: Sverige är ett vackert land).
 - Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
@@ -81,6 +92,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Candidate endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`.
 
 ## Repository layout
+
 ```text
 Microsoft-ai-engineer/
 ├── CLAUDE.md
@@ -110,6 +122,7 @@ Microsoft-ai-engineer/
 ```
 
 ## Bootstrap contract
+
 **Bicep provisions -> setup configures/seeds -> runtime consumes.**
 
 1. Authenticate to chosen Azure tenant/subscription and select target subscription.
@@ -122,9 +135,11 @@ Microsoft-ai-engineer/
 Portability is **conditional** on adequate Azure permissions, regional service/model availability, quotas, and role-assignment propagation. Cosmos data-plane permissions may require a service-specific RBAC configuration. Any service lacking the required Entra auth path must be identified before implementation, not silently changed to keys.
 
 ## API architecture
+
 Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnderstanding`, `Invoices`, `Speech`, `Images`, `Language`. Endpoints and feature orchestration stay close to each use case. Azure integrations belong in Infrastructure. Only introduce interfaces where a real boundary needs them (e.g. invoice analyzer/store). Avoid generic repositories, MediatR/CQRS, speculative factories and unnecessary Application layers.
 
 ## Implementation sequence
+
 1. **Foundation:** solution, project references, React shell with six routes, local API connectivity and `GET /health`. No Azure code yet.
 2. **Infrastructure/bootstrap:** Bicep, RBAC, shared `DefaultAzureCredential`, setup skeleton; verify deployment and identity access.
 3. **RAG:** BMW report set seeded/indexed via AI Search integrated vectorization (Azure AI Foundry models), hybrid + semantic retrieval API, React chat + citations, end-to-end Azure test.
@@ -138,7 +153,9 @@ Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `AiSearch`, `ContentUnd
 The seven-page scope is fixed; implementation may be split into smaller tasks without adding pages.
 
 ## Done means
+
 A slice works against real Azure services with the intended identity/RBAC, relevant builds/tests pass, expected UI works, and Jamal can explain the request/data flow. No mocks/TODOs presented as completion.
 
 ## Out of scope
-No AI-200-specific expansion (AKS, KEDA, Service Bus, Redis, PostgreSQL, Functions solely for exam coverage); no user accounts, generic admin portal, chat-history database, multi-agent system, evaluation platform, CI/CD project, or original invoice file persistence.
+
+No AI-200-specific expansion (AKS, KEDA, Service Bus, Redis, PostgreSQL, Functions solely for exam coverage); no user accounts, generic admin portal, CI/CD project, or original invoice file persistence.

@@ -1,6 +1,6 @@
 # Labbplan efter demon
 
-**Status:** utkast 8, 2026-12-23. Inget är påbörjat. Jamal väljer vad som görs och när.
+**Status:** utkast 9, 2026-12-23. Inget är påbörjat. Jamal väljer vad som görs och när.
 
 **Mål:** förstå agenter på djupet. AI-103 är starkt inriktad på agenter, men repot har hittills bara en liten
 tool calling-loop.
@@ -200,17 +200,15 @@ Kan göras när som helst, oberoende av agenterna.
 - *Reset* i AI Search slår på semantic ranking, trots att sidan startar med den avstängd.
 - Automatiska tester saknas. Börja med fakturareglerna, som går att testa utan Azure.
 
-## Behöver beslut före labb 1
+## Beslut
 
-Projektplanen är skriven för demon och stoppar en del av det här:
-
-| Regel i dag | Förslag |
+| Fråga | Beslut |
 | --- | --- |
-| "Multi-agent system" är utanför projektet | Tillåt i labbarna. Behövs från och med labb 3 |
-| "Evaluation platform" är utanför projektet | Tillåt små mätprogram i `setup/` |
-| Ingen databas för chatthistorik | Behåll. Samtalet lagras i Foundry i stället, så skriv inga känsliga uppgifter |
-| Developer Assistant är utan minne (ADR 038) | Ny ADR som ersätter den i labb 1 |
-| Exakt sju sidor | Behåll. Generative AI-sidan får två flikar |
+| Developer Assistant får minne | **Godkänt 2026-12-23** (ADR 040, ersätter delar av ADR 038 när labb 1 är byggd) |
+| Flera agenter | **Godkänt 2026-12-23** för hela projektet (ADR 041) |
+| Egen databas för chatthistorik | Nej, det räcker med det Foundry erbjuder. Skriv inga känsliga uppgifter i chatten |
+| Exakt sju sidor | Behålls. Generative AI-sidan får två flikar |
+| Små mätprogram i `setup/` för evaluations | **Tillåtet 2026-12-23.** Jamal tog bort begränsningen ur projektplanen |
 
 ## Risker att känna till
 
