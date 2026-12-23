@@ -1,9 +1,12 @@
-﻿using Azure.AI.OpenAI;
+﻿using System.ClientModel.Primitives;
+using Azure.AI.Projects;
 using Azure.Core;
 using Azure.Identity;
 using Azure.Search.Documents;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using OpenAI;
+using OpenAI.Chat;
 using Workbench.Infrastructure.AiSearch;
 using Workbench.Infrastructure.ContentUnderstanding;
 using Workbench.Infrastructure.GenerativeAi;
@@ -49,20 +52,23 @@ public static class InfrastructureServiceCollectionExtensions
         services.AddSingleton(options);
         services.AddSingleton(sp => new SearchClient(
             new Uri(options.SearchEndpoint), options.SearchIndexName, sp.GetRequiredService<TokenCredential>()));
-        services.AddSingleton(sp => new AzureOpenAIClient(
-            new Uri(options.FoundryEndpoint), sp.GetRequiredService<TokenCredential>()));
+        services.AddSingleton(sp => new ChatClient(
+            options.ChatDeployment,
+            new BearerTokenPolicy(sp.GetRequiredService<TokenCredential>(), "https://cognitiveservices.azure.com/.default"),
+            new OpenAIClientOptions { Endpoint = new Uri(new Uri(options.FoundryEndpoint), "openai/v1/") }));
         services.AddSingleton<RagService>();
         return services;
     }
 
     /// <summary>
-    /// Registers the Developer Assistant (tool calling). It uses the same Foundry client and chat
-    /// deployment as RAG (<see cref="AddRagServices"/>).
+    /// Registers the Developer Assistant, an agent in Foundry Agent Service. The project endpoint is nonsecret
+    /// config ("GenerativeAi:ProjectEndpoint", written by bootstrap.ps1). Auth stays Entra-only (ADR 007).
     /// </summary>
     public static IServiceCollection AddDeveloperAssistant(this IServiceCollection services, IConfiguration config)
     {
-        services.AddSingleton(sp => new DeveloperAssistant(
-            sp.GetRequiredService<AzureOpenAIClient>().GetChatClient(config["Rag:ChatDeployment"] ?? "")));
+        services.AddSingleton(sp => new DeveloperAssistant(new AIProjectClient(
+            new Uri(config["GenerativeAi:ProjectEndpoint"] ?? ""),
+            sp.GetRequiredService<TokenCredential>()).ProjectOpenAIClient));
         return services;
     }
 

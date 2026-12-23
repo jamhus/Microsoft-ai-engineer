@@ -30,7 +30,7 @@ _Last updated: 2026-12-23 (all seven pages built; working through the CODE demo 
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
   "Generative AI" below). Image analysis (done, see 5e).
 
-- **After the demo:** agent labs, planned in `docs/lab-plan.md` (draft, nothing started): Developer Assistant on Foundry
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done on `lab/agent-service`, not merged): Developer Assistant on Foundry
   Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
   explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
   2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
@@ -109,7 +109,7 @@ ai-engineer-workbench/
 │  ├─ modules/rbac.bicep               # data-plane roles (Search-MI + dev principal; Cognitive Services User; Cosmos SQL Data Contributor)
 │  └─ parameters/dev.bicepparam        # location=swedencentral, baseName=ai-workbench
 ├─ setup/
-│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:*/Images:* secrets, run seeders (-Seed rag|reviews|all|none)
+│  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:*/Images:* secrets, run seeders (-Seed rag|reviews|analyzer|agent|all|none)
 │  ├─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
 │  │  ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
 │  │  └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
@@ -225,9 +225,8 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   run `az login --tenant <tenant-id>` again.
 - **swedencentral model quirks:** `text-embedding-3-small` only deploys with the
   **GlobalStandard** SKU; `gpt-4o-mini` is deprecating there, so RAG uses **gpt-5-mini**.
-- `gpt-5-mini` is a reasoning model: send **no** max-tokens/temperature params. `Azure.AI.OpenAI`
-  2.1.0 serializes `MaxOutputTokenCount` as the legacy `max_tokens`, which the model rejects
-  (HTTP 400); omit it and the model uses its default.
+- `gpt-5-mini` is a reasoning model: send **no** max-tokens/temperature params;
+  omit them and the model uses its defaults.
 - `DefaultAzureCredential` / Entra only for Azure — never keys/secrets (ADR 007).
 - **Visual Studio picks its own identity.** `DefaultAzureCredential` tries the VS sign-in before
   `az`; with the wrong account Document Intelligence answers **401 "audience is incorrect"**.
@@ -241,14 +240,17 @@ Re-provision / refresh the App Insights secret anytime with `.\setup\bootstrap.p
   (in `rbac.bicep`). Data Explorer works with Entra when keys are disabled.
 - Stop the API in VS before building the solution from the CLI (it locks the DLLs).
 
-## Generative AI — Developer Assistant (complete)
+## Generative AI — Developer Assistant (lab 1, branch `lab/agent-service`)
 
-`POST /api/generative-ai/developer-assistant` (`{ question }`) returns `{ answer, toolExecutions[] }`.
-`DeveloperAssistant` runs the loop (at most 5 model rounds); `DeveloperTools` holds the three tools, which
-take no arguments and return synthetic data (build 1245, v2.4.1, critical incident INC-307 in production).
-Same chat client and `gpt-5-mini` deployment as RAG. Stateless, nothing stored (ADR 038). A first version
-with an environment argument, argument validation and more limits was simplified at Jamal's request.
-Verified against real Azure; no automated tests.
+**Built and verified against real Azure (2026-12-23).** `POST /api/generative-ai/developer-assistant`
+(`{ question, conversationId? }`) returns `{ answer, toolExecutions[], conversationId, agentVersion }`.
+The agent `developer-assistant` lives in Foundry Agent Service (ADR 040): instructions and tool descriptions come from
+`setup/Workbench.Setup/developer-assistant-agent.json`, created by `bootstrap.ps1 -Seed agent`. `DeveloperAssistant`
+runs the loop (at most 5 rounds) and `DeveloperTools` runs the three tools (synthetic data, no arguments). Foundry
+keeps the conversation for 60 days; a conversation that cannot continue gives 409.
+`main` has the earlier version without memory (Chat Completions, ADR 038), verified against real Azure.
+Package note: `Azure.AI.OpenAI` 2.1.0 builds with `Azure.AI.Projects` 3.1.0 but fails at runtime
+(`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. No automated tests.
 
 ## Slice 8 — AI Language (complete)
 

@@ -1,54 +1,62 @@
-using OpenAI.Chat;
+using System.ClientModel;
+using Azure.AI.Extensions.OpenAI;
+using OpenAI.Responses;
 using Workbench.Contracts.GenerativeAi;
 
 namespace Workbench.Infrastructure.GenerativeAi;
 
 /// <summary>
-/// Tool calling: the model requests tools, .NET runs them and sends the results back, and the model
-/// writes the answer. Each question starts a new conversation.
+/// Talks to the agent in Foundry Agent Service. Foundry has the instructions, the tool descriptions and the
+/// conversation. The agent requests tools, .NET runs them and sends the results back.
 /// </summary>
 public class DeveloperAssistant
 {
+    /// <summary>The agent is created by setup code (bootstrap.ps1 -Seed agent).</summary>
+    private const string AgentName = "developer-assistant";
     private const int MaxRounds = 5;
 
-    private const string SystemPrompt =
-        "You help a development team understand their builds, deployments and incidents. " +
-        "Get every fact from the tools and use all tools that are relevant. If the tools do not say it, it is unknown. " +
-        "A successful build does not mean that production is healthy. " +
-        "Do not recommend whether to deploy, wait or roll back: the team decides. " +
-        "Answer in the language of the question, in at most four short sentences of plain text, without timestamps.";
+    private readonly ProjectOpenAIClient _foundry;
 
-    private readonly ChatClient _chat;
+    public DeveloperAssistant(ProjectOpenAIClient foundry) => _foundry = foundry;
 
-    public DeveloperAssistant(ChatClient chat) => _chat = chat;
-
-    public async Task<DeveloperAssistantResponse> AskAsync(string question, CancellationToken ct)
+    public async Task<DeveloperAssistantResponse> AskAsync(string question, string? conversationId, CancellationToken ct)
     {
-        var messages = new List<ChatMessage> { new SystemChatMessage(SystemPrompt), new UserChatMessage(question) };
-        var log = new List<ToolExecution>();
+        conversationId ??= await StartConversationAsync(ct);
+        var agent = _foundry.GetProjectResponsesClientForAgent(AgentName, conversationId);
 
-        var options = new ChatCompletionOptions();
-        foreach (var tool in DeveloperTools.Definitions) options.Tools.Add(tool);
+        var log = new List<ToolExecution>();
+        // Only the new question is sent: Foundry adds the earlier turns itself.
+        List<ResponseItem> input = [ResponseItem.CreateUserMessageItem(question)];
 
         for (var round = 1; round <= MaxRounds; round++)
         {
-            ChatCompletion completion = await _chat.CompleteChatAsync(messages, options, ct);
+            ResponseResult response = await agent.CreateResponseAsync(input, cancellationToken: ct);
+            var calls = response.OutputItems.OfType<FunctionCallResponseItem>().ToList();
 
             // No tool requests: this is the final answer.
-            if (completion.ToolCalls.Count == 0)
-                return new DeveloperAssistantResponse(completion.Content.FirstOrDefault()?.Text ?? "Modellen gav inget svar.", log);
+            if (calls.Count == 0)
+                return new DeveloperAssistantResponse(
+                    response.GetOutputText() ?? "Agenten gav inget svar.", log, conversationId, response.Agent?.Version);
 
-            // Run the requested tools and add the results, so the model sees them in the next round.
-            messages.Add(new AssistantChatMessage(completion));
-            foreach (var call in completion.ToolCalls)
+            // Run the requested tools. The results are the input of the next round.
+            input = [];
+            foreach (var call in calls)
             {
                 var result = DeveloperTools.Run(call.FunctionName);
                 log.Add(new ToolExecution(
                     call.FunctionName, call.FunctionArguments.ToString(), result is not null, result ?? "Unknown tool"));
-                messages.Add(new ToolChatMessage(call.Id, result ?? "Unknown tool"));
+                input.Add(ResponseItem.CreateFunctionCallOutputItem(call.CallId, result ?? "Unknown tool"));
             }
         }
 
-        return new DeveloperAssistantResponse("Modellen kom inte fram till något svar.", log);
+        // The conversation now ends with unanswered tool requests, so it cannot be continued.
+        return new DeveloperAssistantResponse("Agenten kom inte fram till något svar.", log, null, null);
+    }
+
+    private async Task<string> StartConversationAsync(CancellationToken ct)
+    {
+        var conversation = await _foundry.GetProjectConversationsClient()
+            .CreateProjectConversationAsync(cancellationToken: ct);
+        return conversation.Value.Id;
     }
 }

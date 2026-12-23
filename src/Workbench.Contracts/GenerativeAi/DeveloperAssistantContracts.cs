@@ -1,6 +1,7 @@
 namespace Workbench.Contracts.GenerativeAi;
 
-public record DeveloperAssistantRequest(string Question);
+/// <summary>Leave out the conversation id to start a new conversation.</summary>
+public record DeveloperAssistantRequest(string Question, string? ConversationId = null);
 
 /// <summary>
 /// What the model requested (name and arguments) and what .NET did: the result it sent back, or
@@ -8,5 +9,9 @@ public record DeveloperAssistantRequest(string Question);
 /// </summary>
 public record ToolExecution(string Name, string Arguments, bool Executed, string Result);
 
-/// <summary>The final answer and the tool calls in order.</summary>
-public record DeveloperAssistantResponse(string Answer, IReadOnlyList<ToolExecution> ToolExecutions);
+/// <summary>
+/// The final answer and the tool calls in order. Send the conversation id with the next question to continue. It is
+/// null if the conversation cannot be continued.
+/// </summary>
+public record DeveloperAssistantResponse(
+    string Answer, IReadOnlyList<ToolExecution> ToolExecutions, string? ConversationId, string? AgentVersion);

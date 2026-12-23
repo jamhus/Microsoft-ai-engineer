@@ -1,19 +1,13 @@
 using System.Text.Json;
-using OpenAI.Chat;
 
 namespace Workbench.Infrastructure.GenerativeAi;
 
-/// <summary>The three functions the model may ask for. They return fixed demo data and change nothing.</summary>
+/// <summary>
+/// The three functions the agent may ask for. They return fixed demo data and change nothing. The agent sees only
+/// their names and descriptions, in setup/Workbench.Setup/developer-assistant-agent.json.
+/// </summary>
 public static class DeveloperTools
 {
-    /// <summary>What the model sees: names and descriptions, never the C# code.</summary>
-    public static readonly ChatTool[] Definitions =
-    [
-        ChatTool.CreateFunctionTool("GetBuildStatus", "Gets the latest build."),
-        ChatTool.CreateFunctionTool("GetRecentDeployments", "Gets the latest deployment to production."),
-        ChatTool.CreateFunctionTool("GetOpenIncidents", "Gets the open incidents in production."),
-    ];
-
     /// <summary>Runs a requested tool and returns its result as JSON, or null if there is no such tool.</summary>
     public static string? Run(string name) => name switch
     {

@@ -1,5 +1,4 @@
 using System.Text;
-using Azure.AI.OpenAI;
 using Azure.Search.Documents;
 using Azure.Search.Documents.Models;
 using OpenAI.Chat;
@@ -20,13 +19,13 @@ public class RagService
         "Keep the answer concise and cite the sources you used by their [number].";
 
     private readonly SearchClient _search;
-    private readonly AzureOpenAIClient _openai;
+    private readonly ChatClient _chat;
     private readonly RagOptions _options;
 
-    public RagService(SearchClient search, AzureOpenAIClient openai, RagOptions options)
+    public RagService(SearchClient search, ChatClient chat, RagOptions options)
     {
         _search = search;
-        _openai = openai;
+        _chat = chat;
         _options = options;
     }
 
@@ -94,16 +93,13 @@ public class RagService
         }
 
         // 2. Grounded answer from the Foundry chat model. gpt-5-mini is a reasoning model:
-        //    send no max-tokens or temperature params. (This SDK serializes
-        //    MaxOutputTokenCount as the legacy `max_tokens`, which gpt-5-mini rejects;
-        //    omitting it lets the model use its default and leaves room for reasoning.)
-        var chat = _openai.GetChatClient(_options.ChatDeployment);
+        //    send no max-tokens or temperature params, which leaves room for reasoning.
         var messages = new ChatMessage[]
         {
             new SystemChatMessage(SystemPrompt),
             new UserChatMessage($"Context:\n{context}\nQuestion: {question}")
         };
-        var completion = await chat.CompleteChatAsync(
+        var completion = await _chat.CompleteChatAsync(
             messages, cancellationToken: ct);
 
         var answer = completion.Value.Content.Count > 0

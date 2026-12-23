@@ -39,7 +39,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 ### 3. Generative AI (Developer Assistant)
 
-- Chat for a simulated development team, with tool calling: the model requests tools, .NET runs them, the results go back to the model, and the model writes the answer.
+- An agent in Foundry Agent Service (ADR 040) for a simulated development team, with conversation memory and tool calling: the model requests tools, .NET runs them, the results go back to the model, and the model writes the answer.
 - Tools: `GetBuildStatus`, `GetRecentDeployments`, `GetOpenIncidents`. Fixed synthetic in-memory data, read-only, clearly labeled as demo data. No customer-support or warranty scenario.
 - UI: **Chat** and **Tool Execution Log** (what the model requested, what .NET ran, arguments, result, order).
 - Demo point: a successful build does not mean production is healthy. The assistant does not make the deployment decision.

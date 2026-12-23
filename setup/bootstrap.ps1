@@ -20,7 +20,7 @@ param(
     [string]$SubscriptionId = '',   # empty = the subscription 'az' is currently set to
     [string]$ResourceGroup  = 'ai-workbench',
     [string]$Location       = 'swedencentral',
-    [ValidateSet('all', 'rag', 'reviews', 'analyzer', 'none')]   # 'none' = deploy infra/RBAC only, no seeding
+    [ValidateSet('all', 'rag', 'reviews', 'analyzer', 'agent', 'none')]   # 'none' = deploy infra/RBAC only, no seeding
     [string]$Seed           = 'none',
     [string]$PrincipalId    = '',
     [switch]$Rebuild
@@ -117,6 +117,10 @@ Write-Host "==> Storing Image Studio (nonsecret) deployment name in API user-sec
 dotnet user-secrets set "Images:Deployment" $outputs.imageDeploymentName.value --project $apiProj | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Failed to store Image Studio user-secrets." }
 
+Write-Host "==> Storing Developer Assistant (nonsecret) project endpoint in API user-secrets" -ForegroundColor Cyan
+dotnet user-secrets set "GenerativeAi:ProjectEndpoint" $outputs.projectEndpoint.value --project $apiProj | Out-Null
+if ($LASTEXITCODE -ne 0) { throw "Failed to store Developer Assistant user-secrets." }
+
 # Shared by both seed blocks below; each is gated by -Seed so re-running one slice's
 # seed does not re-index the other (e.g. -Seed reviews leaves the BMW index alone).
 # A normal run is non-destructive; -Rebuild drops and recreates the indexes (schema changes).
@@ -169,6 +173,18 @@ if ($Seed -in @('all', 'analyzer')) {
 }
 else {
     Write-Host "==> Skipping image analyzer (-Seed $Seed)" -ForegroundColor DarkGray
+}
+
+if ($Seed -in @('all', 'agent')) {
+    Write-Host "==> Creating the Developer Assistant agent (Foundry Agent Service)" -ForegroundColor Cyan
+    dotnet run --project $setupProj -- `
+        --seed             agent `
+        --project-endpoint $outputs.projectEndpoint.value `
+        --chat-deployment  $outputs.chatDeploymentName.value
+    if ($LASTEXITCODE -ne 0) { throw "Agent creation failed." }
+}
+else {
+    Write-Host "==> Skipping agent (-Seed $Seed)" -ForegroundColor DarkGray
 }
 
 Write-Host ""

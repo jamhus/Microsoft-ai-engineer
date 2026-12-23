@@ -10,7 +10,8 @@ using Workbench.Setup;
 //   rag      -> upload the BMW PDFs + build the RAG integrated-vectorization pipeline
 //   reviews  -> upload the tourist reviews + build the AI Search Lab pipeline
 //   analyzer -> create the custom Content Understanding image analyzer
-//   all      -> all three
+//   agent    -> create the Developer Assistant agent in Foundry Agent Service
+//   all      -> all four
 // A normal run is non-destructive: unchanged files are not uploaded again and the indexer
 // skips what it has already processed. --rebuild true drops each index and indexer first
 // (needed after a schema change). The run fails if the indexer reports failed items or the
@@ -26,8 +27,8 @@ string GetOpt(string key, string fallback) =>
     parsed.TryGetValue(key, out var v) && !string.IsNullOrWhiteSpace(v) ? v : fallback;
 
 var seed = GetOpt("seed", "rag").ToLowerInvariant();
-if (seed is not ("rag" or "reviews" or "analyzer" or "all"))
-    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, reviews, analyzer or all.");
+if (seed is not ("rag" or "reviews" or "analyzer" or "agent" or "all"))
+    throw new ArgumentException($"Unknown --seed value '{seed}'. Use rag, reviews, analyzer, agent or all.");
 
 var rebuild = GetOpt("rebuild", "false").Equals("true", StringComparison.OrdinalIgnoreCase);
 if (rebuild) Console.WriteLine("==> Rebuild requested: indexes and indexers are dropped and recreated.");
@@ -46,6 +47,9 @@ if (seed is "reviews" or "all")
 
 if (seed is "analyzer" or "all")
     await ImageAnalyzerSeeder.CreateAsync(Get("foundry-endpoint"), Get("chat-deployment"), credential);
+
+if (seed is "agent" or "all")
+    await AgentSeeder.CreateAsync(Get("project-endpoint"), Get("chat-deployment"), credential);
 
 Console.WriteLine("Seed complete.");
 

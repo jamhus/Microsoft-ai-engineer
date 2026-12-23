@@ -16,6 +16,9 @@ param cosmosName string
 @description('Principal id of the AI Search service system-assigned managed identity.')
 param searchPrincipalId string
 
+@description('Principal id of the Foundry project system-assigned managed identity.')
+param projectPrincipalId string
+
 @description('Object id of the developer/deployer principal (local dev identity).')
 param principalId string
 
@@ -25,6 +28,7 @@ var storageBlobDataContributor = 'ba92f5b4-2d11-453d-a403-e96b0029c9fe'
 var cognitiveServicesOpenAIUser = '5e0bd9bd-7b93-4f28-af87-19fc36ad61bd'
 var searchServiceContributor = '7ca78c08-252a-4471-8644-bb5ff32d4ba0'
 var searchIndexDataReader = '1407120a-92aa-4202-b7e9-c0e197c71c8f'
+var foundryUser = '53ca6127-db72-4b80-b1b0-d745d6d5456d' // previously named Azure AI User
 var cognitiveServicesUser = 'a97b65f3-24c7-4388-baec-2e87135dc908'
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' existing = {
@@ -74,6 +78,19 @@ resource searchCogSvcUser 'Microsoft.Authorization/roleAssignments@2022-04-01' =
   properties: {
     principalId: searchPrincipalId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesUser)
+    principalType: 'ServicePrincipal'
+  }
+}
+
+// --- Foundry project managed identity ---
+
+// Run agents (Agent Service).
+resource projectFoundryUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(foundry.id, projectPrincipalId, foundryUser)
+  scope: foundry
+  properties: {
+    principalId: projectPrincipalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUser)
     principalType: 'ServicePrincipal'
   }
 }
@@ -131,6 +148,17 @@ resource devOpenAIUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if
   properties: {
     principalId: principalId
     roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', cognitiveServicesOpenAIUser)
+    principalType: 'User'
+  }
+}
+
+// Create the agent (setup) and talk to it (runtime).
+resource devFoundryUser 'Microsoft.Authorization/roleAssignments@2022-04-01' = if (!empty(principalId)) {
+  name: guid(foundry.id, principalId, foundryUser)
+  scope: foundry
+  properties: {
+    principalId: principalId
+    roleDefinitionId: subscriptionResourceId('Microsoft.Authorization/roleDefinitions', foundryUser)
     principalType: 'User'
   }
 }

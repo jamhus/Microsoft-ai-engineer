@@ -72,6 +72,7 @@ module rbac 'modules/rbac.bicep' = {
     foundryName: foundry.outputs.foundryName
     searchName: search.outputs.searchName
     searchPrincipalId: search.outputs.searchPrincipalId
+    projectPrincipalId: foundry.outputs.projectPrincipalId
     principalId: principalId
   }
 }
@@ -100,6 +101,9 @@ output chatDeploymentName string = foundry.outputs.chatDeploymentName
 
 @description('Image model deployment name (Image Studio).')
 output imageDeploymentName string = foundry.outputs.imageDeploymentName
+
+@description('Foundry project endpoint (Agent Service).')
+output projectEndpoint string = foundry.outputs.projectEndpoint
 
 @description('Blob endpoint of the RAG storage account.')
 output blobEndpoint string = storage.outputs.blobEndpoint

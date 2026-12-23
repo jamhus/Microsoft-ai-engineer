@@ -85,6 +85,15 @@ Use `--credential cli` to force your `az login` identity. Raw dumps go to `sampl
 To delete a saved invoice, use Data Explorer in the portal (Cosmos → Data Explorer → `workbench` →
 `invoices` → Items → select → Delete); the app has no delete endpoint.
 
+## Generative AI (Developer Assistant, Agent Service)
+The deploy adds a Foundry **project** (`workbench`) on the existing Foundry resource and the role **Foundry User**
+(previously named Azure AI User) for you and for the project's managed identity. `bootstrap.ps1` writes
+`GenerativeAi:ProjectEndpoint` to user-secrets.
+
+`bootstrap.ps1 -Seed agent` creates the agent `developer-assistant` from
+`setup/Workbench.Setup/developer-assistant-agent.json` (instructions and tool descriptions). Run it again after
+changing the file. The tool names must match `DeveloperTools.Run` in the API.
+
 ## Speech slice (Slice 6)
 No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
 (custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint` and
@@ -111,12 +120,13 @@ API (`LanguageSamples`). PII detection uses the Azure AI Language `analyze-text`
 Without `-SubscriptionId` the script uses the subscription `az` is currently set to
 (`az account show`). Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`, `-PrincipalId`.
 
-Choose what to seed with `-Seed` (`none` is the default; `all` runs all three):
+Choose what to seed with `-Seed` (`none` is the default; `all` runs all four):
 ```powershell
 .\setup\bootstrap.ps1 -Seed rag       # BMW PDFs only
 .\setup\bootstrap.ps1 -Seed reviews   # AI Search Lab reviews only
 .\setup\bootstrap.ps1 -Seed reviews -Rebuild   # drop and recreate first (after changing fields)
 .\setup\bootstrap.ps1 -Seed analyzer  # Content Understanding image analyzer only
+.\setup\bootstrap.ps1 -Seed agent     # Developer Assistant agent only
 .\setup\bootstrap.ps1 -Seed none      # deploy infrastructure, roles and secrets only
 ```
 

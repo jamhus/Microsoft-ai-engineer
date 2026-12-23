@@ -94,11 +94,11 @@ memory in this slice.
 
 ### Generative AI slice
 
-**Developer Assistant.** A question about the development status goes to `gpt-5-mini` together with three
-function definitions. The model requests the tools it needs; .NET runs them
-and sends each result back with its tool call id; the model then writes the answer or asks for more (at
-most 5 rounds). The page shows the chat and a log of what the model **requested** and what
-.NET **ran**. All builds, deployments and incidents are synthetic and every tool is read-only.
+**Developer Assistant.** An agent in **Foundry Agent Service**. Foundry stores its instructions, its three function
+definitions and the conversation, so the API sends only the new question and a conversation id. The agent requests
+the tools it needs; .NET runs them and sends each result back with its call id; the agent then answers or asks for
+more (at most 5 rounds). The page shows the chat and a log of what the model **requested** and what .NET **ran**.
+Foundry deletes conversations after 60 days. All data is synthetic and every tool is read-only.
 
 ### Content slice
 
@@ -174,8 +174,8 @@ src/
   AI Search integrated-vectorization objects via `bootstrap.ps1`; the runtime API
   (`POST /api/rag/chat`, hybrid + semantic retrieval) returns grounded answers with page-level
   citations, shown in a chat-style React UI.
-- ✅ **Generative AI** — `POST /api/generative-ai/developer-assistant` (tool calling over synthetic data) with a
-  chat and tool log UI. Verified against real Azure; no extra Azure resource or role needed.
+- ✅ **Generative AI** — `POST /api/generative-ai/developer-assistant`: an agent in Foundry Agent Service with
+  conversation memory and three .NET tools over synthetic data. Verified against real Azure.
 - ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated
   vectorization). `POST /api/search/reviews` runs the query as **Text / Vector / Hybrid**

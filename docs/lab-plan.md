@@ -1,6 +1,6 @@
 # Labbplan efter demon
 
-**Status:** utkast 9, 2026-12-23. Inget är påbörjat. Jamal väljer vad som görs och när.
+**Status:** 2026-12-23. Labb 1 är klar och testad mot Azure på branchen `lab/agent-service`. Jamal väljer vad som görs och när.
 
 **Mål:** förstå agenter på djupet. AI-103 är starkt inriktad på agenter, men repot har hittills bara en liten
 tool calling-loop.
@@ -33,20 +33,11 @@ Generative AI-sidan får två flikar, på samma sätt som Content och Speech:
 
 | # | Labb | Frågan den besvarar | Storlek |
 | --- | --- | --- | --- |
-| 0 | Efter demon | Vad lärde jag mig, och vad kostar miljön? | Liten |
 | 1 | **Agent Service på Generative AI-sidan** | Vad blir enklare när agenten finns i Azure? | Mellan |
 | 2 | **Första agenten med MAF: loggagenten** | Vad gör ramverket åt mig? | Liten |
 | 3 | **Incidentutredningen som workflow med edges** | När ska jag styra flödet i stället för modellen? | Större |
 | 4 | **Mänskligt godkännande** | Hur stoppar jag en åtgärd innan den körs? | Mellan |
 | 5 | **Evaluations** | Blir agenterna bättre eller sämre när jag ändrar något? | Mellan |
-
-Därefter kommer sidospåret om sökning och egen data, längre ner.
-
-## 0. Efter demon
-
-- Skriv ner publikens frågor och vad som strulade.
-- Sätt en git-tagg på demoversionen.
-- Se kostnaden i Azure Cost Management. AI Search (Basic) kostar även när ingen söker.
 
 ## 1. Agent Service på Generative AI-sidan
 
@@ -184,17 +175,6 @@ Börja i ett litet konsolprogram, `setup/Workbench.AgentEval`.
 
 ---
 
-## Sidospår: sökning och RAG
-
-Kan göras när som helst, oberoende av agenterna.
-
-| Labb | Gör så här | Klart när |
-| --- | --- | --- |
-| Mät sökningen | 20–30 frågor med rätt svar. Jämför Text, Vector och Hybrid, med och utan semantic ranking. | En tabell visar vilket läge som vinner. |
-| Egen data | Nytt index med data du själv kan bedöma, utan kund- eller personuppgifter. | Du vet om samma läge vinner även här. |
-| Mät RAG | 15–20 frågor med rätt sida, och några som rapporterna inte kan besvara. | Du vet om felen beror på sökningen eller modellen. |
-| Förbättra RAG | Ändra **en** sak, till exempel chunkstorlek, och mät igen. | Du vet om ändringen hjälpte. |
-
 ## Småfix
 
 - *Reset* i AI Search slår på semantic ranking, trots att sidan startar med den avstängd.
@@ -212,8 +192,8 @@ Kan göras när som helst, oberoende av agenterna.
 
 ## Risker att känna till
 
-- **Paketkrockar:** RAG använder `Azure.AI.OpenAI` 2.1.0. De nya paketen kan kräva en nyare version av OpenAI-paketet.
-  Kontrollera att RAG fortfarande fungerar efter labb 1.
+- **Paketkrockar:** `Azure.AI.OpenAI` 2.1.0 bygger med `Azure.AI.Projects` men kraschar när det körs. Löst i labb 1:
+  RAG använder `OpenAI`-paketet i stället.
 - **Gamla exempel:** kod med `PersistentAgentsClient`, threads och runs hör till den äldre, klassiska versionen. Använd
   `Azure.AI.Projects`.
 - **Python i provet:** studieguiden utgår från erfarenhet av Python. Labbarna är i C#, så läs även Python-exemplen.
@@ -235,4 +215,4 @@ Kontrollerade 2026-12-23.
 
 | Datum | Labb | Vad ändrades | Resultat | Lärdom |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| 2026-12-23 | 1 | Developer Assistant flyttad till Agent Service, med conversation id | "När startade den?" gäller INC-307 i samma samtal. Utan samtal gissar agenten och räknar upp allt. Svar på 10–19 s | Agenten hämtar fakta på nytt även när svaret finns i samtalet, eftersom instruktionen säger att allt ska komma från verktygen |

@@ -13,6 +13,9 @@ export interface ToolExecution {
 export interface DeveloperAssistantResponse {
   answer: string;
   toolExecutions: ToolExecution[];
+  /** Sent with the next question. Null if the conversation cannot be continued. */
+  conversationId: string | null;
+  agentVersion: string | null;
 }
 
 export type AssistantTurn =

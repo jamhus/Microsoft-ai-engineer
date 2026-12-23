@@ -30,7 +30,7 @@ param imageCapacity int = 2
 
 var foundryName = 'aif-${baseName}'
 
-resource foundry 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
+resource foundry 'Microsoft.CognitiveServices/accounts@2025-06-01' = {
   name: foundryName
   location: location
   tags: tags
@@ -47,6 +47,8 @@ resource foundry 'Microsoft.CognitiveServices/accounts@2024-10-01' = {
     // Entra-only: no API keys (ADR 007).
     disableLocalAuth: true
     publicNetworkAccess: 'Enabled'
+    // Required for Foundry projects (Agent Service).
+    allowProjectManagement: true
   }
 }
 
@@ -105,9 +107,27 @@ resource imageDeployment 'Microsoft.CognitiveServices/accounts/deployments@2024-
   }
 }
 
+// The project that Agent Service runs in (Developer Assistant, ADR 040). Created last: changes on one
+// account must be serial.
+resource project 'Microsoft.CognitiveServices/accounts/projects@2025-06-01' = {
+  parent: foundry
+  name: 'workbench'
+  location: location
+  tags: tags
+  dependsOn: [
+    imageDeployment
+  ]
+  identity: {
+    type: 'SystemAssigned'
+  }
+  properties: {}
+}
+
 output foundryName string = foundry.name
 output foundryId string = foundry.id
 output foundryEndpoint string = foundry.properties.endpoint
 output embeddingDeploymentName string = embeddingDeployment.name
 output chatDeploymentName string = chatDeployment.name
 output imageDeploymentName string = imageDeployment.name
+output projectEndpoint string = project.properties.endpoints['AI Foundry API']
+output projectPrincipalId string = project.identity.principalId
