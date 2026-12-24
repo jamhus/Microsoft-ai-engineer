@@ -48,10 +48,11 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 ### 4. Agentic Workflow (travel planner)
 
 - Several agents plan a trip in a Microsoft Agent Framework workflow (ADR 041). The graph decides the order, not the model.
-- **Sequential:** Place → Weather → Planner. **Parallel:** Place → (Sights, Weather, Food) → Planner.
+- **Sequential:** Place → Weather → Planner. **Parallel:** Place → approval → (Sights, Weather, Food) → Planner.
+- **Human approval (parallel only):** the workflow waits until the user approves the suggested city or writes another one (at most five minutes). No other agent starts before that.
 - The Weather agent has one .NET tool, `GetForecast` (OpenWeather, five days ahead, API key in user-secrets, ADR 042). Sights and food come from the model's own knowledge. If there is no forecast, the plan says so.
 - UI: the graph, with each agent's status, time and answer as it works, and the finished plan. Nothing is stored.
-- Endpoint: `POST /api/agent-workflow/travel-plan` (server-sent events).
+- Endpoints: `POST /api/agent-workflow/travel-plan` (server-sent events) and `POST /api/agent-workflow/travel-plan/{runId}/approval`.
 
 ### 5. Content (two modes via switcher)
 

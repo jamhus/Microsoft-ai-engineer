@@ -105,8 +105,8 @@ Foundry deletes conversations after 60 days. All data is synthetic and every too
 ### Agentic Workflow slice
 
 **Travel planner.** Several agents plan a trip in a **Microsoft Agent Framework** workflow, which runs in the API. The
-graph decides the order, not the model: **sequentially** (Place → Weather → Planner) or **in parallel** (Place → Sights,
-Weather and Food at the same time → Planner). The weather agent has one .NET tool that gets a real five-day forecast
+graph decides the order, not the model: **sequentially** (Place → Weather → Planner) or **in parallel** (Place → your approval → Sights,
+Weather and Food at the same time → Planner). The parallel workflow waits until you approve the city or write another one. The weather agent has one .NET tool that gets a real five-day forecast
 from OpenWeather; if there is no forecast, the plan says so. Each step is streamed to the page as server-sent events,
 so the graph shows every agent as it works.
 
@@ -187,7 +187,7 @@ src/
 - ✅ **Agent Service** — `POST /api/generative-ai/developer-assistant`: an agent in Foundry Agent Service with
   conversation memory and three .NET tools over synthetic data. Verified against real Azure.
 - ✅ **Agentic Workflow** — `POST /api/agent-workflow/travel-plan`: five agents in a Microsoft Agent Framework workflow,
-  sequential or parallel, streamed step by step. Verified against real Azure and OpenWeather. Needs an OpenWeather key
+  sequential or parallel, streamed step by step, with human approval of the city in the parallel one. Verified against real Azure and OpenWeather. Needs an OpenWeather key
   in user-secrets (see [`docs/setup.md`](docs/setup.md)).
 - ✅ **AI Search** — 2,000 fictional tourist reviews from ten European cities, indexed with
   **Azure sentiment** + vectors (JSON-array indexer + V3 Sentiment skill + integrated

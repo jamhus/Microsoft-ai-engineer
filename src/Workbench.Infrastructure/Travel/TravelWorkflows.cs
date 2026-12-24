@@ -5,12 +5,23 @@ namespace Workbench.Infrastructure.Travel;
 
 // The messages that travel along the edges. The user's request is part of every message, so no agent loses it.
 public record Place(string City, string CountryCode);
-public record Trip(string Request, Place Place);
+public record Trip(string Request, string City)
+{
+    // The user may have picked another city than the one in the request, so the agents are told which one counts.
+    public string Describe() =>
+        $"City: {City}\nThe user's request: {Request}\nThe trip goes to {City}, even if the request names another city.";
+}
+
 public record Note(Trip Trip, string Topic, string Text);
 
-/// <summary>Two workflows built from the same steps. Only the edges differ.</summary>
+/// <summary>Two workflows built from the same steps. Only the edges differ. The parallel one also waits for the user to approve the city.</summary>
 public static class TravelWorkflows
 {
+    public const string Approval = "Approval";
+
+    // The workflow sends the trip out through this port and waits. What comes back is the trip with the approved city.
+    private static readonly RequestPort<Trip, Trip> ApprovalPort = RequestPort.Create<Trip, Trip>(Approval);
+
     /// <summary>One step at a time: place, weather, plan.</summary>
     public static Workflow Sequential(TravelAgents agents)
     {
@@ -25,7 +36,7 @@ public static class TravelWorkflows
             .Build();
     }
 
-    /// <summary>Three agents work at the same time (fan-out), and the planner waits for all of them (fan-in).</summary>
+    /// <summary>After the approval, three agents work at the same time (fan-out), and the planner waits for all of them (fan-in).</summary>
     public static Workflow Parallel(TravelAgents agents)
     {
         var place = new PlaceStep(agents.Place);
@@ -35,7 +46,8 @@ public static class TravelWorkflows
         var planner = new PlannerStep(agents.Planner, expectedNotes: 3);
 
         return new WorkflowBuilder(place)
-            .AddFanOutEdge(place, [sights, weather, food])
+            .AddEdge(place, ApprovalPort)
+            .AddFanOutEdge(ApprovalPort, [sights, weather, food])
             .AddFanInBarrierEdge([sights, weather, food], planner)
             .WithOutputFrom(planner)
             .Build();
@@ -48,7 +60,7 @@ public class PlaceStep(AIAgent agent) : Executor<string, Trip>(agent.Name!)
     public override async ValueTask<Trip> HandleAsync(string request, IWorkflowContext context, CancellationToken ct)
     {
         var response = await agent.RunAsync<Place>(request, cancellationToken: ct);
-        return new Trip(request, response.Result);
+        return new Trip(request, $"{response.Result.City}, {response.Result.CountryCode}");
     }
 }
 
@@ -57,8 +69,7 @@ public class NoteStep(AIAgent agent) : Executor<Trip, Note>(agent.Name!)
 {
     public override async ValueTask<Note> HandleAsync(Trip trip, IWorkflowContext context, CancellationToken ct)
     {
-        var response = await agent.RunAsync(
-            $"City: {trip.Place.City}, {trip.Place.CountryCode}\nThe user's request: {trip.Request}", cancellationToken: ct);
+        var response = await agent.RunAsync(trip.Describe(), cancellationToken: ct);
         return new Note(trip, agent.Name!, response.Text);
     }
 }
@@ -76,7 +87,7 @@ public class PlannerStep(AIAgent agent, int expectedNotes) : Executor<Note>(agen
 
         var notes = string.Join("\n\n", _notes.Select(n => $"{n.Topic}:\n{n.Text}"));
         var response = await agent.RunAsync(
-            $"The user's request: {note.Trip.Request}\nCity: {note.Trip.Place.City}\n\n{notes}", cancellationToken: ct);
+            $"{note.Trip.Describe()}\n\n{notes}", cancellationToken: ct);
         await context.YieldOutputAsync(response.Text, ct);
     }
 }

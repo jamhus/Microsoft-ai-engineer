@@ -12,7 +12,7 @@ public class TravelAgents(ChatClient chat, OpenWeather weather)
         $"Today is {DateTime.Today.ToString("dddd yyyy-MM-dd", CultureInfo.InvariantCulture)}. ";
 
     // Without this, an agent that sees "plan a trip" writes the whole plan itself.
-    private const string OnlyYourPart = " Another agent writes the travel plan: return only this list, and ask no questions.";
+    private const string OnlyYourPart = " Another agent writes the travel plan: return only your part, and ask no questions.";
 
     public AIAgent Place { get; } = Create(chat, "Place",
         "Pick the one city that best fits the user's trip. If the user names a city, use it. " +
@@ -27,7 +27,7 @@ public class TravelAgents(ChatClient chat, OpenWeather weather)
     public AIAgent Weather { get; } = Create(chat, "Weather",
         Today + "Get the forecast with the tool and summarize it in at most three sentences. " +
         "Use only what the tool returns. If the tool gives no forecast, or the trip is outside the dates it returns, " +
-        "say that there is no forecast for the trip. Never guess the weather.",
+        "say that there is no forecast for the trip. Never guess the weather." + OnlyYourPart,
         AIFunctionFactory.Create(weather.GetForecast));
 
     public AIAgent Planner { get; } = Create(chat, "Planner",

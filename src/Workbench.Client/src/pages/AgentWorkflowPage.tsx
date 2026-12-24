@@ -7,11 +7,14 @@ import {
   SEQUENTIAL_GRAPH,
   TRAVEL_EXAMPLE,
   TRAVEL_PLAN_URL,
+  approvalUrl,
 } from '../models/agentWorkflowConstants';
-import type { AgentState, TravelStep } from '../models/agentWorkflowTypes';
+import type { AgentState, PendingApproval, TravelStep } from '../models/agentWorkflowTypes';
 import AgentCard from './agentWorkflowPageItems/AgentCard';
+import ApprovalForm from './agentWorkflowPageItems/ApprovalForm';
 
 const INTERRUPTED = 'Körningen avbröts innan planen var klar. Försök igen.';
+const EXPIRED = 'Du svarade inte inom fem minuter, så körningen avslutades.';
 
 const MODES = [
   { parallel: false, label: 'Sekventiellt', icon: 'bi-arrow-right' },
@@ -23,6 +26,7 @@ const AgentWorkflowPage = () => {
   const [request, setRequest] = useState(TRAVEL_EXAMPLE);
   const [parallel, setParallel] = useState(false);
   const [agents, setAgents] = useState<Record<string, AgentState>>({});
+  const [pending, setPending] = useState<PendingApproval | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,7 +43,8 @@ const AgentWorkflowPage = () => {
     setError(null);
   };
 
-  const showStep = ({ step, status, seconds, text }: TravelStep) =>
+  const showStep = ({ step, status, seconds, text, runId }: TravelStep) => {
+    setPending(runId ? { runId, city: text ?? '' } : null);
     setAgents((current) => ({
       ...current,
       [step]:
@@ -47,35 +52,48 @@ const AgentWorkflowPage = () => {
           ? { status, startedAt: seconds }
           : { ...current[step], status, doneAt: seconds, text: text ?? undefined },
     }));
+  };
+
+  // The answer is a request of its own. The workflow continues in the stream that is already open.
+  const approve = async ({ runId }: PendingApproval, city: string) => {
+    const response = await fetch(approvalUrl(runId), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ city }),
+    });
+    if (!response.ok) throw new Error(await readError(response));
+  };
 
   const run = async (e: SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
     setAgents({});
     setError(null);
     setBusy(true);
-    controller.current = new AbortController();
+    const { signal } = (controller.current = new AbortController());
     try {
       const response = await fetch(TRAVEL_PLAN_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ request, parallel }),
-        signal: controller.current.signal,
+        signal,
       });
       if (!response.ok) throw new Error(await readError(response));
 
-      let finished = false;
+      let last: TravelStep | null = null;
       await readEventStream<TravelStep>(
         response,
         (step) => {
-          finished = step.step === PLANNER && step.status === 'done';
+          last = step;
           showStep(step);
         },
         INTERRUPTED,
       );
-      if (!finished) throw new Error(INTERRUPTED);
+      checkFinished(last);
     } catch (e) {
-      setError(e instanceof Error ? e.message : INTERRUPTED);
+      if (signal.aborted) setAgents({});
+      else setError(e instanceof Error ? e.message : INTERRUPTED);
     } finally {
+      setPending(null);
       setBusy(false);
     }
   };
@@ -88,7 +106,7 @@ const AgentWorkflowPage = () => {
       <h1 className="h4 mb-1">Agentic Workflow</h1>
       <p className="text-secondary">
         Flera agenter planerar en resa tillsammans. Grafen bestämmer ordningen, inte modellen (Microsoft
-        Agent Framework). Vädret är riktigt; sevärdheter och mat kommer från modellens egen kunskap.
+        Agent Framework). I det parallella flödet väntar agenterna tills du har godkänt staden. Vädret är riktigt; sevärdheter och mat kommer från modellens egen kunskap.
       </p>
 
       <div className="btn-group mb-3" role="group" aria-label="Läge">
@@ -118,7 +136,7 @@ const AgentWorkflowPage = () => {
           disabled={busy}
         />
         <button type="submit" className="btn btn-primary" disabled={busy || !request.trim()}>
-          {busy ? 'Agenterna arbetar…' : 'Planera resan'}
+          {pending ? 'Väntar på dig…' : busy ? 'Agenterna arbetar…' : 'Planera resan'}
         </button>
       </form>
 
@@ -128,12 +146,21 @@ const AgentWorkflowPage = () => {
         </div>
       )}
 
+      {pending && (
+        <ApprovalForm
+          key={pending.runId}
+          suggestedCity={pending.city}
+          onApprove={(city) => approve(pending, city)}
+          onCancel={() => controller.current?.abort()}
+        />
+      )}
+
       <div className="d-flex flex-column flex-lg-row align-items-lg-center gap-3 mb-4">
         {graph.map((column, i) => (
           <Fragment key={column[0].name}>
             {i > 0 && <i className="bi bi-arrow-right fs-4 text-secondary d-none d-lg-block" aria-hidden="true" />}
-            {/* The middle column has the longest answers, so it is wider. */}
-            <div className="d-flex flex-column gap-3" style={{ flex: i === 1 ? '2 1 0' : '1 1 0', minWidth: 0 }}>
+            {/* The column before the planner has the longest answers, so it is wider. */}
+            <div className="d-flex flex-column gap-3" style={{ flex: i === graph.length - 2 ? '2 1 0' : '1 1 0', minWidth: 0 }}>
               {column.map((agent) => (
                 <AgentCard
                   key={agent.name}
@@ -163,3 +190,9 @@ const AgentWorkflowPage = () => {
 };
 
 export default AgentWorkflowPage;
+
+/** The stream has ended. It is a finished plan only if the planner was the last one to answer. */
+const checkFinished = (last: TravelStep | null) => {
+  if (last?.status === 'expired') throw new Error(EXPIRED);
+  if (last?.step !== PLANNER || last.status !== 'done') throw new Error(INTERRUPTED);
+};

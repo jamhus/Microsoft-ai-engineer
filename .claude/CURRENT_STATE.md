@@ -30,8 +30,8 @@ _Last updated: 2026-12-23 (all eight pages built; working through the CODE demo 
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
   "Agent Service" below). Image analysis (done, see 5e).
 
-- **After the demo:** agent labs, planned in `docs/lab-plan.md` (lab 1 done and merged; lab 2, the travel planner on the new Agentic Workflow page, is on `lab/maf-travel`): Developer Assistant on Foundry
-  Agent Service, incident investigation as a MAF workflow, and two evaluations. One lab at a time, only on Jamal's
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (labs 1–3 done): Developer Assistant on Foundry
+  Agent Service, the travel planner as a MAF workflow, with human approval of the city, then two evaluations. One lab at a time, only on Jamal's
   explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
   2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
 - **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
@@ -132,6 +132,7 @@ ai-engineer-workbench/
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
 │  │     ├─ GenerativeAi/PostDeveloperAssistant.cs     # POST /api/generative-ai/developer-assistant (tool calling)
 │  │  ├─ Travel/PostTravelPlan.cs     # POST /api/agent-workflow/travel-plan (streams each agent step)
+│  │  ├─ Travel/PostCityApproval.cs   # POST …/travel-plan/{runId}/approval (lets a waiting run continue)
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostImageSafety,GetImageSafetySample}.cs        # custom image analyzer + prepared image
@@ -258,13 +259,16 @@ Package note: `Azure.AI.OpenAI` 2.1.0 builds with `Azure.AI.Projects` 3.1.0 but 
 (`MissingMethodException`), so RAG now uses `ChatClient` from the `OpenAI` package. That package and the agent package fetch a new Entra token on every call
 (about 1 s with Azure CLI), so `CachedTokenCredential` keeps it until 5 minutes before it expires. No automated tests.
 
-## Agentic Workflow — travel planner (lab 2, complete)
+## Agentic Workflow — travel planner (labs 2 and 3, complete)
 
-**Built and verified against real Azure and OpenWeather (2026-12-23), on `lab/maf-travel`.**
+**Built and verified against real Azure and OpenWeather (2026-12-23).**
 `POST /api/agent-workflow/travel-plan` runs a Microsoft Agent Framework workflow in the API and streams each agent's
 start, answer and time as server-sent events.
 
-- Sequential: Place → Weather → Planner. Parallel: Place → (Sights, Weather, Food) → Planner. Same steps, different edges.
+- Sequential: Place → Weather → Planner. Parallel: Place → Approval → (Sights, Weather, Food) → Planner. Same steps, different edges.
+- Approval (parallel only) is a MAF `RequestPort`. The stream stays open while `TravelPlanner` waits; the answer comes in
+  `POST /api/agent-workflow/travel-plan/{runId}/approval` (404 if the run no longer waits). Waiting runs are in memory only
+  and end after five minutes.
 - In .NET the fan-in target gets one message at a time, so `PlannerStep` collects the notes (`expectedNotes`).
 - The weekday comes from C#, because the model got it wrong. Each agent is told to do only its own part.
 - The graph on the page is written in `agentWorkflowConstants.ts`; a new agent must be added there too.

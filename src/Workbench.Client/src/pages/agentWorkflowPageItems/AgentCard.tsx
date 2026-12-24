@@ -7,9 +7,9 @@ interface AgentCardProps {
   showText: boolean;
 }
 
-/** One agent in the graph: waiting, working, done or failed. */
+/** One step in the graph: an agent, or the user who approves the city. */
 const AgentCard = ({ agent, state, showText }: AgentCardProps) => (
-  <div className={`card ${state.status === 'started' ? 'border-primary' : ''}`}>
+  <div className={`card ${borderClass(state)}`}>
     <div className="card-body p-3">
       <div className="d-flex flex-wrap align-items-center column-gap-2">
         <i className={`bi ${agent.icon}`} aria-hidden="true" />
@@ -35,6 +35,11 @@ const AgentCard = ({ agent, state, showText }: AgentCardProps) => (
 
 export default AgentCard;
 
+const borderClass = ({ status }: AgentState) => {
+  if (status === 'started') return 'border-primary';
+  return status === 'waiting' ? 'border-warning' : '';
+};
+
 const StatusBadge = ({ state }: { state: AgentState }) => {
   switch (state.status) {
     case 'started':
@@ -48,6 +53,10 @@ const StatusBadge = ({ state }: { state: AgentState }) => {
       return <span className="badge text-bg-success">Klar</span>;
     case 'failed':
       return <span className="badge text-bg-danger">Fel</span>;
+    case 'waiting':
+      return <span className="badge text-bg-warning">Din tur</span>;
+    case 'expired':
+      return <span className="badge text-bg-secondary">Inget svar</span>;
     default:
       return <span className="badge text-bg-secondary">Väntar</span>;
   }
