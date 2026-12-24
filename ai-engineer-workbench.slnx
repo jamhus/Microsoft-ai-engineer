@@ -8,4 +8,5 @@
   <Project Path="src/Workbench.Infrastructure/Workbench.Infrastructure.csproj" />
   <Project Path="setup/Workbench.Setup/Workbench.Setup.csproj" />
   <Project Path="setup/Workbench.InvoiceEval/Workbench.InvoiceEval.csproj" />
+  <Project Path="setup/Workbench.AgentEval/Workbench.AgentEval.csproj" />
 </Solution>

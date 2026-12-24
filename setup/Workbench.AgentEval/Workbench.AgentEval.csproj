@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Workbench.AgentEval</RootNamespace>
+    <!-- Same store as the API: it already has the project endpoint and the chat deployment. -->
+    <UserSecretsId>workbench-api-dev</UserSecretsId>
+    <!-- The evaluation client is marked as experimental. -->
+    <NoWarn>$(NoWarn);OPENAI001;AAIP002</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Workbench.Infrastructure\Workbench.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="questions.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="trips.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The evaluator needs the tool descriptions that the agent was created with. -->
+    <None Include="..\Workbench.Setup\developer-assistant-agent.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

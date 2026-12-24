@@ -30,7 +30,7 @@ _Last updated: 2026-12-23 (all eight pages built; working through the CODE demo 
 - **CODE demo brief (2026-12-22):** STT reduced to a transcript (done), Developer Assistant (done, see
   "Agent Service" below). Image analysis (done, see 5e).
 
-- **After the demo:** agent labs, planned in `docs/lab-plan.md` (labs 1–3 done): Developer Assistant on Foundry
+- **After the demo:** agent labs, planned in `docs/lab-plan.md` (labs 1–4 done): Developer Assistant on Foundry
   Agent Service, the travel planner as a MAF workflow, with human approval of the city, then two evaluations. One lab at a time, only on Jamal's
   explicit instruction. Memory (ADR 040) and multiple agents (ADR 041) were approved
   2026-12-23, and Jamal removed the evaluation limit from the project plan the same day.
@@ -113,6 +113,7 @@ ai-engineer-workbench/
 │  ├─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
 │  │  ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
 │  │  └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
+│  ├─ Workbench.AgentEval/             # Lab 4: assistant (Tool Selection, questions.json) and travel (Task Adherence, trips.json), judged in Foundry
 │  └─ Workbench.InvoiceEval/           # Slice 5a: measures prebuilt-invoice field coverage vs samples/invoices/expected.json
 ├─ docs/
 │  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify

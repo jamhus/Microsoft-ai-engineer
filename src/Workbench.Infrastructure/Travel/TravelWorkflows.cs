@@ -85,9 +85,11 @@ public class PlannerStep(AIAgent agent, int expectedNotes) : Executor<Note>(agen
         _notes.Add(note);
         if (_notes.Count < expectedNotes) return;
 
-        var notes = string.Join("\n\n", _notes.Select(n => $"{n.Topic}:\n{n.Text}"));
-        var response = await agent.RunAsync(
-            $"{note.Trip.Describe()}\n\n{notes}", cancellationToken: ct);
+        var response = await agent.RunAsync(Prompt(note.Trip, _notes), cancellationToken: ct);
         await context.YieldOutputAsync(response.Text, ct);
     }
+
+    /// <summary>The trip and all notes in one message. The evaluation (setup/Workbench.AgentEval) uses it too.</summary>
+    public static string Prompt(Trip trip, IEnumerable<Note> notes) =>
+        $"{trip.Describe()}\n\n{string.Join("\n\n", notes.Select(n => $"{n.Topic}:\n{n.Text}"))}";
 }

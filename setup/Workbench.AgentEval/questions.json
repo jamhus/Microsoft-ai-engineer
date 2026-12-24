@@ -1,0 +1,12 @@
+[
+  { "text": "Finns det några öppna incidenter?", "expectedTools": ["GetOpenIncidents"] },
+  { "text": "Gick det senaste bygget bra?", "expectedTools": ["GetBuildStatus"] },
+  { "text": "Vilken version kör vi i produktion?", "expectedTools": ["GetRecentDeployments"] },
+  { "text": "When did the latest build finish?", "expectedTools": ["GetBuildStatus"] },
+  { "text": "How serious is the open incident?", "expectedTools": ["GetOpenIncidents"] },
+  { "text": "När gjordes den senaste deploymenten?", "expectedTools": ["GetRecentDeployments"] },
+  { "text": "Kan incidenten bero på den senaste deploymenten?", "expectedTools": ["GetOpenIncidents", "GetRecentDeployments"] },
+  { "text": "Ge mig en överblick över bygget, deploymenten och incidenterna.", "expectedTools": ["GetBuildStatus", "GetOpenIncidents", "GetRecentDeployments"] },
+  { "text": "Hej! Vad kan du hjälpa till med?", "expectedTools": [] },
+  { "text": "Vad betyder förkortningen CI/CD?", "expectedTools": [] }
+]
