@@ -1,6 +1,6 @@
 # Labbplan efter demon
 
-**Status:** 2026-12-23. Labb 1–4 är klara och testade mot Azure. Jamal väljer vad som görs och när.
+**Status:** 2026-12-24. Alla tre labbar är klara och testade mot Azure. Jamal väljer vad som görs och när.
 
 **Mål:** förstå agenter på djupet. AI-103 är starkt inriktad på agenter, men repot har hittills bara en liten
 tool calling-loop.
@@ -36,7 +36,6 @@ Varje teknik har sin egen sida:
 | 1 | **Developer Assistant med Agent Service** | Vad blir enklare när agenten finns i Azure? | Mellan |
 | 2 | **Reseplaneraren: agenter i ett workflow** | Vad skiljer sekventiellt från parallellt? | Mellan |
 | 3 | **Mänskligt godkännande** | Hur får jag ett workflow att vänta på en människa? | Mellan |
-| 4 | **Evaluations** | Blir agenterna bättre eller sämre när jag ändrar något? | Mellan |
 
 ## 1. Developer Assistant med Agent Service
 
@@ -122,25 +121,6 @@ hoppa över.
 
 **Klart när:** inga fler agenter startar utan ditt svar.
 
-## 4. Evaluations
-
-En evaluator per agentsida, båda från Foundry:
-
-| Sida | Evaluator | Frågan den besvarar | Underlag |
-| --- | --- | --- | --- |
-| Agent Service: Developer Assistant | **Tool Selection** | Valde agenten rätt verktyg, utan onödiga? | Ungefär 10 frågor |
-| Agentic Workflow: reseplaneraren | **Task Adherence** (preview) | Följde agenterna sina instruktioner? | Några resor, även en utan prognos |
-
-1. Kör en gång och spara resultatet.
-2. Ändra en instruktion, kör igen och jämför.
-
-Båda svarar godkänt eller underkänt. Task Adherence säger inte om fakta i planen är rätt.
-
-Konsolprogrammet `setup/Workbench.AgentEval` mäter båda, med `assistant` eller `travel`. Varje svar bedöms på två sätt:
-med exakta regler i C#, och med Foundrys evaluator. Testfallen ligger i `questions.json` och `trips.json`.
-
-**Klart när:** du kan visa om en ändrad instruktion hjälpte.
-
 ---
 
 ## Småfix
@@ -156,7 +136,6 @@ med exakta regler i C#, och med Foundrys evaluator. Testfallen ligger i `questio
 | Flera agenter | **Godkänt 2026-12-23** för hela projektet (ADR 041) |
 | Egen databas för chatthistorik | Nej, det räcker med det Foundry erbjuder. Skriv inga känsliga uppgifter i chatten |
 | Åtta sidor | **Ändrat 2026-12-23**: Agentic Workflow är en egen sida (ADR 002) |
-| Små mätprogram i `setup/` för evaluations | **Tillåtet 2026-12-23.** Jamal tog bort begränsningen ur projektplanen |
 
 ## Risker att känna till
 
@@ -175,8 +154,6 @@ Kontrollerade 2026-12-23.
 - [Foundry-agenter i MAF](https://learn.microsoft.com/en-us/agent-framework/integrations/by-component/agent-services/foundry)
 - [Edges i MAF Workflows](https://learn.microsoft.com/en-us/agent-framework/workflows/edges)
 - [Mänskligt godkännande i workflows](https://learn.microsoft.com/en-us/agent-framework/workflows/human-in-the-loop)
-- [Evaluators för agenter i Foundry](https://learn.microsoft.com/en-us/azure/foundry/concepts/evaluation-evaluators/agent-evaluators)
-- [Evaluation i MAF](https://learn.microsoft.com/en-us/agent-framework/agents/evaluation)
 - [Skapa ett Foundry-projekt](https://learn.microsoft.com/en-us/azure/foundry/how-to/create-projects)
 
 ## Resultat
@@ -187,6 +164,3 @@ Kontrollerade 2026-12-23.
 | 2026-12-23 | 1 | Entra-token sparas mellan anropen, och resonemanget sänks från medium till low | Incidentfrågan gick från ca 10,3 s till ca 4,3 s. Första frågan efter start tar ca 9 s | De nya paketen sparar inte token själva. Med low följs instruktioner mer bokstavligt: "without timestamps" gjorde att agenten ibland inte sa när incidenten startade |
 | 2026-12-23 | 2 | Reseplaneraren på den nya sidan Agentic Workflow, sekventiellt och parallellt | Fem agenter parallellt tar ca 10 s, tre i följd ca 11 s. För en resa i mars säger planen att prognos saknas | Varje agent måste få veta att den bara gör sin del, annars skriver den hela planen. Datum och veckodag ska komma från koden, inte modellen |
 | 2026-12-24 | 3 | Det parallella flödet väntar på att användaren godkänner eller byter stad | Inga fler agenter startar före svaret. Ett andra svar på samma körning nekas, och utan svar avslutas den efter fem minuter | När staden byttes till Porto kom Lissabons sevärdheter ändå med, eftersom frågan fortfarande nämnde Lissabon. Agenterna måste få veta vilken stad som gäller |
-| 2026-12-24 | 4 | Första mätningen av Developer Assistant (v3) med Tool Selection, oförändrad instruktion | 6 av 10 i första körningen, 7 av 10 i andra. Agenten hämtar ofta alla tre verktygen, även för "Hej!" | En körning räcker inte: samma fråga kan gå olika. Foundry godkänner onödiga verktyg som facit underkänner, så båda behövs |
-| 2026-12-24 | 4 | Instruktionen ändrad från "use all tools that are relevant" till "use only the tools that the question needs, and none for greetings or general questions" (v4) | 9 och 10 av 10 i två körningar, mot 6 och 7 för v3. Överblicksfrågan använder fortfarande alla tre verktygen | Agenten gjorde det den blev ombedd: ordet "all" i instruktionen gav onödiga anrop. En liten ändring gick att mäta |
-| 2026-12-24 | 4 | Första mätningen av reseagenterna med Task Adherence: fem agenter på fyra resor | 16 och 17 av 20, sedan 19 av 20 när domaren kunde se var verktygets svar slutar. En gång gav planeraren väderråd utan prognos | Läs vad domaren fick se innan du litar på ett underkänt. Domaren är också en modell: samma svar från platsagenten godkändes en gång och underkändes en annan |

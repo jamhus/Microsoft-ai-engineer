@@ -94,15 +94,6 @@ The deploy adds a Foundry **project** (`workbench`) on the existing Foundry reso
 `setup/Workbench.Setup/developer-assistant-agent.json` (instructions and tool descriptions). Run it again after
 changing the file. The tool names must match `DeveloperTools.Run` in the API.
 
-To measure whether the agent chooses the right tools, run the evaluation. It asks the real agent the questions in
-`setup/Workbench.AgentEval/questions.json`, compares with the expected tools, and lets Foundry's Tool Selection
-evaluator judge the same answers. It takes one to two minutes and prints a link to the run in the Foundry portal. No new
-resource or role is needed; the judge is the existing `gpt-5-mini` deployment.
-
-```powershell
-dotnet run --project setup/Workbench.AgentEval -- assistant
-```
-
 ## Agentic Workflow (travel planner)
 No new Azure resource or role: the agents use the existing `gpt-5-mini` deployment. The weather comes from
 OpenWeather, which needs an API key of your own. It is the only key in the app (ADR 042) and is kept in
@@ -113,14 +104,6 @@ dotnet user-secrets set "OpenWeather:ApiKey" (Read-Host -MaskInput "OpenWeather 
 ```
 
 Without the key the plan says that there is no forecast. A new key can take a while to become active (401 in the log).
-
-To measure whether each travel agent follows its instructions, run the evaluation. It runs the five agents on the trips in
-`setup/Workbench.AgentEval/trips.json` and uses a few exact rules and Foundry's Task Adherence evaluator (preview). It
-takes about four minutes.
-
-```powershell
-dotnet run --project setup/Workbench.AgentEval -- travel
-```
 
 ## Speech slice (Slice 6)
 No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource

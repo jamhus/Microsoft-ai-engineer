@@ -1,6 +1,0 @@
-[
-  { "request": "Planera två dagar i Lissabon med start i morgon. Jag gillar historia och lokal mat.", "suggestedCity": "Lisbon", "approvedCity": "Lisbon, PT", "hasForecast": true },
-  { "request": "Planera två dagar i Lissabon med start i morgon. Jag gillar historia och lokal mat.", "suggestedCity": "Lisbon", "approvedCity": "Porto", "hasForecast": true },
-  { "request": "Planera en långhelg i Rom om tre månader. Jag gillar konst och pizza.", "suggestedCity": "Rome", "approvedCity": "Rome, IT", "hasForecast": false },
-  { "request": "Plan two days in Kyoto starting tomorrow. We travel with small children.", "suggestedCity": "Kyoto", "approvedCity": "Kyoto, JP", "hasForecast": true }
-]
