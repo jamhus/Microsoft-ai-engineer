@@ -59,8 +59,8 @@ export const SENTIMENTS = ['positive', 'negative', 'neutral', 'mixed'];
 // matches literal words, while meaning-based retrieval and semantic ranking can still find the answer.
 export const EXAMPLES: AiSearchExample[] = [
   { query: 'Close to tourist attractions', category: 'Hotels' },
-  { query: 'Difficult to sleep', category: 'Hotels' },
   { query: 'dolda avgifter', category: 'Car Rental' },
+  { query: 'Difficult to sleep', category: 'Hotels' },
   { query: 'Tillåter rökning', category: 'Bars' },
   { query: 'tryggt för allergiker', category: 'Restaurants' },
   { query: 'Friendly people', category: 'Locals & Hospitality' },
