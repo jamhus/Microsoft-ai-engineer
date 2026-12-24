@@ -15,7 +15,7 @@ as a set of small, self-contained demos behind a single React app and a .NET API
 | 1   | **AI Search**     | Text / Vector / Hybrid retrieval + semantic reranking over fictional European tourist reviews, with sentiment + filters                            | ✅ Done |
 | 2   | **RAG**           | Grounded Q&A over a pre-indexed document set (BMW Group reports) with citations                                                                    | ✅ Done |
 | 3   | **Agent Service** | Developer Assistant: a full tool-calling cycle over synthetic build, deployment and incident data, with a tool execution log                       | ✅ Done |
-| 4  | **Agentic Workflow** | Five agents plan a trip in a Microsoft Agent Framework workflow, sequentially or in parallel, with a real weather forecast (OpenWeather) | ✅ Done |
+| 4   | **Agentic Workflow** | Five agents plan a trip in a Microsoft Agent Framework workflow, sequentially or in parallel, with a real weather forecast (OpenWeather) | ✅ Done |
 | 5   | **Content**       | Advanced Swedish invoice analysis (Document Intelligence → validation → Cosmos DB) + image analysis with a custom analyzer (Content Understanding) | ✅ Done |
 | 6   | **AI Language**   | Translate and transliterate prepared Arabic text (Azure Translator), with the raw service response; PII detection on a Swedish text                | ✅ Done |
 | 7   | **Speech**        | Speech-to-text (audio in, transcript out); SSML text-to-speech with two voices and styles                                                          | ✅ Done |
@@ -51,7 +51,7 @@ AI Search, here's what each moving part does.
 
 ### Seed time (once, before the demo) — `setup/Workbench.Setup`
 
-Run by `bootstrap.ps1` after the infrastructure is deployed. It turns PDFs into searchable,
+Run by `bootstrap.ps1 -Seed rag` (or `-Seed all`) after the infrastructure is deployed. It turns PDFs into searchable,
 vectorized chunks:
 
 1. **Upload** the BMW PDFs to Blob Storage.
@@ -166,7 +166,7 @@ minute. While the surroundings are being changed, the page shows previews as the
 infra/          # Bicep: main.bicep + modules (monitoring, storage, foundry, search, cosmos, rbac)
 setup/          # idempotent bootstrap + data-plane seed tooling + invoice field-coverage evaluation
 samples/        # source data: rag-docs (BMW PDFs), ai-search-synthetic (reviews), invoices, content understanding (image analysis photo), speech (call audio + SSML), image studio (car photo)
-docs/           # setup guide (setup.md) and lab plan in Swedish (lab-plan.md), study notes on indexing (indexing-anatomy.md) and agents (agents-anatomy.md), Postman collection
+docs/           # setup guide (setup.md), agent lab plan in Swedish (lab-plan.md), study notes on indexing (indexing-anatomy.md), agents (agents-anatomy.md) and the parallel travel workflow (travelworkflow-parallel.md), Postman collection
 src/
   Workbench.Api/            # endpoints, feature orchestration
   Workbench.Client/         # the eight pages and UI (src/models, src/helpers, src/pages)
@@ -175,6 +175,8 @@ src/
 ```
 
 ## Status
+
+The build is complete (2026-12-24): all eight pages work against real Azure. There are no automated tests.
 
 - ✅ **Foundation** — solution, four projects, React shell with six routes, `/health` + `/ready`.
 - ✅ **Infrastructure (minimal)** — Log Analytics + Application Insights, deployed and verified
@@ -212,7 +214,7 @@ See [`.claude/CURRENT_STATE.md`](.claude/CURRENT_STATE.md) for the detailed, up-
 
 ## Postman
 
-`docs/Ai Workbench.postman_collection.json` has a request for every endpoint, grouped by page. Import it
+`docs/Ai Workbench.postman_collection.json` has a request for every endpoint, grouped by feature. Import it
 in Postman and set the collection variable `baseUrl` (default `http://localhost:5240`, the API's HTTP
 launch profile). The invoice upload request has no file attached: pick
 `samples/invoices/inv-01-bankgiro.pdf` from this repo in the `file` field before sending.
@@ -229,14 +231,14 @@ launch profile). The invoice upload request has no file attached: pick
 ### Provision Azure infrastructure
 
 ```powershell
-./setup/bootstrap.ps1
+./setup/bootstrap.ps1 -Seed all
 ```
 
-This resolves your principal, deploys the Bicep, and stores nonsecret endpoints in the API's
-user-secrets. Re-running converges without duplicate data or destructive changes.
+This resolves your principal, deploys the Bicep, stores nonsecret endpoints in the API's
+user-secrets, and creates the search indexes, the image analyzer and the Developer Assistant agent. Re-running converges without duplicate data or destructive changes.
 
-> The deploy also creates the Cosmos DB account and the Cosmos SQL role assignment. Use
-> `-Seed none` to deploy infrastructure and secrets without seeding any index.
+> The deploy also creates the Cosmos DB account and the Cosmos SQL role assignment. Without
+> `-Seed` the script deploys infrastructure and secrets only, and seeds nothing.
 
 > Deploying the role assignments requires **Owner** or **User Access Administrator** on the
 > resource group.

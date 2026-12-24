@@ -4,7 +4,7 @@
 > `ARCHITECTURE_DECISIONS.md`, `CLAUDE.md`), then this file for where we actually are.
 > **Keep this file updated at the end of each slice.**
 
-_Last updated: 2026-12-23 (all eight pages built; working through the CODE demo brief)_
+_Last updated: 2026-12-24 (the build is complete: all eight pages and the three agent labs)_
 
 ## Where we are
 
@@ -33,8 +33,9 @@ _Last updated: 2026-12-23 (all eight pages built; working through the CODE demo 
 - **After the demo:** agent labs, planned in `docs/lab-plan.md` (all three labs done): Developer Assistant on Foundry
   Agent Service, and the travel planner as a MAF workflow, with human approval of the city. Memory (ADR 040) and
   multiple agents (ADR 041) were approved 2026-12-23. Agent evaluations were tried and removed (Jamal, 2026-12-24).
-- **Then:** Slice 9 (Polish: loading/errors, logging, docs, demo readiness) — only on Jamal's explicit instruction. The indexing/RAG teaching
-  walkthrough (`docs/indexing-anatomy.md`) is done and closed (Jamal, 2026-12-13).
+- **The build is complete (Jamal, 2026-12-24).** No further slice is planned; start nothing new without his explicit
+  instruction. Known small things: *Reset* in AI Search turns semantic ranking on although the page starts with it off,
+  and there are no automated tests. The indexing/RAG teaching walkthrough (`docs/indexing-anatomy.md`) is closed.
 
 ## Working agreement (how Jamal wants to work)
 
@@ -81,7 +82,7 @@ _Last updated: 2026-12-23 (all eight pages built; working through the CODE demo 
 - Resources (Slice 3, deployed & verified): `staiworkbenchrjeswxql` (Storage + container
   `rag-docs`), `srch-ai-workbench-rjeswx` (AI Search, Basic, system-assigned MI),
   `aif-ai-workbench` (AI Foundry; deployments `text-embedding-3-small` + `gpt-5-mini`, both
-  Succeeded; auto-created child `aif-ai-workbench-project`). RBAC assigned via Bicep.
+  Succeeded; auto-created child `aif-ai-workbench-project`; the agent uses the project `workbench`, added in lab 1). RBAC assigned via Bicep.
 - Slice 6 (Speech) needed no new resource: Speech runs on `aif-ai-workbench`. Slice 7 (Image Studio) added
   the `gpt-image-2` deployment (GlobalStandard, capacity 2) on the same account.
 - Resources (Slice 5): `cosmos-ai-workbench-rjeswx` (Cosmos DB for NoSQL, **serverless**,
@@ -96,7 +97,7 @@ _Last updated: 2026-12-23 (all eight pages built; working through the CODE demo 
 
 ```
 ai-engineer-workbench/
-├─ ai-engineer-workbench.slnx          # 5 projects
+├─ ai-engineer-workbench.slnx          # 6 projects
 ├─ .claude/                            # baseline docs + this file
 ├─ infra/
 │  ├─ main.bicep                       # RG-scoped; calls modules, exposes outputs
@@ -111,11 +112,17 @@ ai-engineer-workbench/
 │  ├─ bootstrap.ps1                    # deploy, write Rag:*/AiSearch:*/Invoices:*/Images:* secrets, run seeders (-Seed rag|reviews|analyzer|agent|all|none)
 │  ├─ Workbench.Setup/                 # C# console: upload data + build AI Search objects
 │  │  ├─ RagSearchSeeder.cs            # RAG: PDFs → Layout skill → chunks → vectors
-│  │  └─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
+│  │  ├─ AiSearchSeeder.cs             # reviews: JSON array → sentiment + vectors
+│  │  ├─ ImageAnalyzerSeeder.cs        # Content Understanding analyzer from image-safety-analyzer.json
+│  │  └─ AgentSeeder.cs                # Developer Assistant from developer-assistant-agent.json
 │  └─ Workbench.InvoiceEval/           # Slice 5a: measures prebuilt-invoice field coverage vs samples/invoices/expected.json
 ├─ docs/
 │  ├─ setup.md                         # prerequisites + how to bootstrap/run/verify
-│  └─ indexing-anatomy.md              # study notes: indexer, skillset, index, vectorizer, PDF layout modes
+│  ├─ indexing-anatomy.md              # study notes: indexer, skillset, index, vectorizer, PDF layout modes
+│  ├─ agents-anatomy.md                # study notes: what an agent is, Agent Service vs MAF vs Responses API
+│  ├─ travelworkflow-parallel.md       # the parallel travel workflow and its approval, with diagrams
+│  ├─ lab-plan.md                      # the three agent labs and their results (Swedish)
+│  └─ Ai Workbench.postman_collection.json
 ├─ samples/
 │  ├─ rag-docs/                        # BMW Group report PDFs (RAG source set)
 │  ├─ ai-search-synthetic/             # 2,000 fictional reviews + schema (Slice 4 source)
@@ -129,9 +136,9 @@ ai-engineer-workbench/
 │  │  └─ Features/
 │  │     ├─ Health/{GetHealth,GetReady}.cs             # /health (liveness), /ready (Entra token)
 │  │     ├─ Rag/PostRagChat.cs                         # POST /api/rag/chat -> grounded answer + citations
-│  │     ├─ GenerativeAi/PostDeveloperAssistant.cs     # POST /api/generative-ai/developer-assistant (tool calling)
-│  │  ├─ Travel/PostTravelPlan.cs     # POST /api/agent-workflow/travel-plan (streams each agent step)
-│  │  ├─ Travel/PostCityApproval.cs   # POST …/travel-plan/{runId}/approval (lets a waiting run continue)
+│  │     ├─ GenerativeAi/{PostDeveloperAssistant,GetDeveloperAssistant}.cs  # ask the agent / its name and version
+│  │     ├─ Travel/PostTravelPlan.cs                   # POST /api/agent-workflow/travel-plan (streams each agent step)
+│  │     ├─ Travel/PostCityApproval.cs                 # POST …/travel-plan/{runId}/approval (lets a waiting run continue)
 │  │     ├─ AiSearch/PostAiSearch.cs                   # POST /api/search/reviews
 │  │     ├─ Invoices/{PostAnalyzeInvoice,PostInvoice,GetInvoices,GetInvoice}.cs   # analyze / save / list / get
 │  │     ├─ ContentUnderstanding/{PostImageSafety,GetImageSafetySample}.cs        # custom image analyzer + prepared image
@@ -145,9 +152,11 @@ ai-engineer-workbench/
 │  │  ├─ AiSearch/AiSearchContracts.cs # request + result records
 │  │  ├─ Invoices/InvoiceContracts.cs  # Invoice, InvoiceLine, VatSummaryRow, InvoiceAnalysisResult, StoredInvoice
 │  │  ├─ ContentUnderstanding/ImageSafetyContracts.cs
-│  │  └─ Speech/{TranscriptionContracts,SsmlContracts}.cs
+│  │  ├─ Speech/{TranscriptionContracts,SsmlContracts}.cs
+│  │  ├─ Images/ImageContracts.cs
+│  │  └─ Language/LanguageContracts.cs
 │  ├─ Workbench.Infrastructure/        # net10 classlib
-│  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential + AddRagServices + AddAiSearch
+│  │  ├─ InfrastructureServiceCollectionExtensions.cs  # shared credential (CachedTokenCredential) + one Add* per slice
 │  │  ├─ Rag/{RagOptions,RagService}.cs                # hybrid+semantic search → Foundry chat
 │  │  ├─ GenerativeAi/                                 # DeveloperAssistant (loop), DeveloperTools (three tools + demo data)
 │  │  ├─ Travel/                      # TravelAgents, TravelWorkflows (MAF graphs), OpenWeather (tool), TravelPlanner (runs and reports)
@@ -158,12 +167,13 @@ ai-engineer-workbench/
 │  │  ├─ Images/                                       # ImageEditor (gpt-image edits), ImageSamples, ImageRateLimitedException
 │  │  └─ Language/                                     # TranslatorClient (translate + transliterate), PiiClient, LanguageSamples
 │  └─ Workbench.Client/                # React 19 + TS + Vite + Bootstrap 5 (dark mode via data-bs-theme)
-│     ├─ src/models/                   # shared types + constants (rag*, aiSearch*, invoiceTypes, imageSafetyTypes, generativeAi*)
-│     ├─ src/helpers/                  # shared pure helpers (aiSearchFormat, invoiceFormat, confidenceFormat)
+│     ├─ src/models/                   # shared types + constants (one or two files per feature)
+│     ├─ src/helpers/                  # shared pure helpers (formatting, eventStream, imageStream)
 │     ├─ src/pages/RagChatPage.tsx     # chat-style RAG UI (real)
 │     ├─ src/pages/GenerativeAiPage.tsx # Developer Assistant: chat + tool log (real)
 │     ├─ src/pages/generativeAiPageItems/ # AssistantChat, ToolExecutionLog
-│  ├─ src/pages/AgentWorkflowPage.tsx # travel planner: the graph, live, sequential or parallel
+│     ├─ src/pages/AgentWorkflowPage.tsx # travel planner: the graph, live, sequential or parallel
+│     ├─ src/pages/agentWorkflowPageItems/ # AgentCard, ApprovalForm
 │     ├─ src/pages/AiSearchPage.tsx    # AI Search Lab (real)
 │     ├─ src/pages/ContentPage.tsx     # switcher: Svenska fakturor | Bildanalys
 │     ├─ src/pages/contentPageItems/   # InvoicesPanel, InvoiceAnalyzer, InvoiceModal, ImageSafetyPanel, ImageSafetyResult
@@ -446,7 +456,7 @@ agents; the generator was a one-off and is not kept.
    both (RRF). Semantic reranking is optional (`semantic` flag) and works in all three modes; for Vector the query text is passed as `SemanticQuery`. OData filters: city, category, cuisine,
    sentiment, min/max rating. Empty query + filter = browse, best rated first.
 3. **UI.** `AiSearchPage.tsx`: always-visible example questions (English and Swedish), Reset, mode switcher,
-   a Semantic ranking switch (on by default), filters (cuisine appears for Restaurants), result
+   a Semantic ranking switch (off by default), filters (cuisine appears for Restaurants), result
    cards, Search Pipeline viz (Query → Filter → BM25 / Vectorize → Fusion → Semantic rerank → Results;
    the filter is applied before ranking, and Semantic rerank is greyed when the switch is off). App-wide max
    width 1200 (`AppLayout`).

@@ -1,6 +1,6 @@
 # Microsoft ai engineer — Project Plan
 
-Status: **Baseline locked**. Change scope only after explicit approval from Jamal.
+Status: **Baseline locked, build complete (2026-12-24)**. Change scope only after explicit approval from Jamal.
 
 ## Purpose
 
@@ -22,7 +22,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 - 2,000 clearly labeled **fictional** tourist reviews from ten European cities (Barcelona, Rome, Paris, Lisbon, Amsterdam, Berlin, Prague, Vienna, Athens, Stockholm) in eleven categories: hotels, restaurants (with cuisine, including halal), bars, clubs, tours & activities, shopping malls, locals & hospitality, car rental, internet & connectivity, public transport and city prices. Written with Claude agents in a separate generator outside this repo; no third-party review data.
 - Seed the dataset into a separate Azure AI Search index before the demo; the indexer adds a sentiment label (V3 Sentiment skill) and embeddings (integrated vectorization).
-- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, on by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
+- UI: query; city, category, restaurant cuisine, sentiment and rating filters; **retrieval** selection `Text (BM25) | Vector | Hybrid`; **semantic reranking** (a switch, off by default, working in Text, Vector and Hybrid; for Vector the query text is passed as the semantic query).
 - A visual `Search Pipeline` illustrates the selected retrieval/reranking steps; it is explanatory UI, not an Azure feature.
 - Display returned review cards and relevant available scores. Semantic ranker reranks candidates; it is not an independent corpus retrieval mode. Validate supported combinations, candidate limits and score meanings before implementation.
 - Endpoint: `POST /api/search/reviews`.
@@ -35,7 +35,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Retrieval: **hybrid (BM25 + vector) + semantic reranking** (`semanticSearch 'free'`).
 - React chat sends a question to .NET; backend queries Azure AI Search (hybrid + semantic), grounds a Foundry chat response and returns answer plus citations (file + page).
 - **No UI PDF upload or runtime indexing.**
-- Candidate endpoint: `POST /api/rag/chat`.
+- Endpoint: `POST /api/rag/chat`.
 
 ### 3. Agent Service (Developer Assistant)
 
@@ -43,7 +43,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Tools: `GetBuildStatus`, `GetRecentDeployments`, `GetOpenIncidents`. Fixed synthetic in-memory data, read-only, clearly labeled as demo data. No customer-support or warranty scenario.
 - UI: **Chat** and **Tool Execution Log** (what the model requested, what .NET ran, arguments, result, order).
 - Demo point: a successful build does not mean production is healthy. The assistant does not make the deployment decision.
-- Endpoint: `POST /api/generative-ai/developer-assistant`.
+- Endpoints: `POST /api/generative-ai/developer-assistant` (ask) and `GET` on the same path (agent name and version).
 
 ### 4. Agentic Workflow (travel planner)
 
@@ -68,8 +68,8 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Validate/normalize extracted fields. Logical invoice identity derives deterministically from normalized **Bankgiro or Plusgiro + OCR**. Same identity must not create a duplicate. If either identity field is absent/ambiguous, do not invent an ID: return a validation/review outcome.
 - Persist **only structured invoice content** to Cosmos DB for NoSQL. Uploaded PDF/image is transient and is not stored in Cosmos, Blob, Base64 or other persistent storage.
 - UI: upload/analyze/save; invoices table; click row -> detail modal showing all invoice information and lines.
-- Candidate endpoints: `POST /api/invoices`, `GET /api/invoices`, `GET /api/invoices/{id}`.
-- Cosmos partition key and duplicate-write semantics must be designed before implementation so uniqueness is enforced within the chosen partition scope.
+- Endpoints: `POST /api/invoices/analyze`, `POST /api/invoices`, `GET /api/invoices`, `GET /api/invoices/{id}`.
+- Cosmos partition key is `/id`, and documents are created, never upserted, so Cosmos refuses a duplicate (ADR 033).
 
 ### 6. AI Language
 
@@ -77,7 +77,8 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 - Translate meaning into Swedish (service result: Sverige är ett vackert land).
 - Transliterate Arabic script into Latin characters (service result: al-swid balad jamil).
 - Show actual service responses, not hardcoded expected strings.
-- Candidate endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`.
+- PII detection on a prepared Swedish text with fictional personal data: category and confidence, plus the redacted text (ADR 037).
+- Endpoints: `POST /api/language/translate`, `POST /api/language/transliterate`, `POST /api/language/pii`.
 
 ### 7. Speech (STT/TTS switcher)
 
@@ -91,7 +92,7 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 - Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
 - No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
-- Generate playable audio. Candidate endpoint: `POST /api/speech/synthesize`.
+- Generate playable audio. Endpoint: `POST /api/speech/synthesize`.
 
 ### 8. Image Studio
 
@@ -104,10 +105,8 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 ```text
 Microsoft-ai-engineer/
-├── CLAUDE.md
-├── project-plan.md
-├── ARCHITECTURE_DECISIONS.md
 ├── README.md
+├── .claude/                        # project-plan.md, ARCHITECTURE_DECISIONS.md, CLAUDE.md, CURRENT_STATE.md
 ├── src/
 │   ├── Workbench.Api/              # endpoints, feature orchestration
 │   ├── Workbench.Client/           # eight pages and UI components
@@ -115,19 +114,17 @@ Microsoft-ai-engineer/
 │   └── Workbench.Infrastructure/   # Azure SDK integrations
 ├── infra/
 │   ├── main.bicep
-│   ├── modules/                    # storage, search, cosmos, AI, monitoring, RBAC
+│   ├── modules/                    # storage, search, cosmos, foundry, monitoring, RBAC
 │   └── parameters/                 # environment-specific nonsecret settings
-├── setup/                          # repeatable data-plane bootstrap/seed code
+├── setup/                          # bootstrap.ps1, seed code (Workbench.Setup), invoice measurement (Workbench.InvoiceEval)
 ├── samples/
-│   ├── rag-docs/                    # RAG source PDFs (BMW Group reports)
+│   ├── rag-docs/                   # RAG source PDFs (BMW Group reports)
 │   ├── ai-search-synthetic/        # fictional tourist reviews + schema (Slice 4)
-│   ├── content/
-│   ├── images/
-│   └── audio/
-├── tests/
-└── docs/
-    ├── setup.md
-    └── indexing-anatomy.md
+│   ├── invoices/                   # fictional Swedish invoices + expected values
+│   ├── content understanding/      # photo for the image analysis
+│   ├── speech/                     # call recording and SSML story
+│   └── image studio/               # car photo
+└── docs/                           # setup guide, study notes, lab plan, Postman collection
 ```
 
 ## Bootstrap contract
@@ -156,7 +153,7 @@ Feature-oriented vertical slices: `Rag`, `GenerativeAi`, `Travel`, `AiSearch`, `
 5. **Content / Invoice:** first validate `prebuilt-invoice` against Swedish samples, then mapping, identity, Cosmos, table/modal. Image analysis is a small independent sub-slice.
 6. **Speech:** STT, then SSML/TTS.
 7. **Image Studio:** environment edit.
-8. **AI Language:** translate/transliterate.
+8. **AI Language:** translate/transliterate and PII detection.
 9. **Polish:** consistent loading/errors, logging/diagnostics, documentation, demo rehearsal.
 
 The eight-page scope is fixed; implementation may be split into smaller tasks without adding pages.

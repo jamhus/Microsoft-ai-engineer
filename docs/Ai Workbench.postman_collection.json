@@ -117,7 +117,7 @@
       ]
     },
     {
-      "name": "Generative AI",
+      "name": "Agent Service",
       "item": [
         {
           "name": "Developer assistant",
@@ -147,6 +147,131 @@
                 "api",
                 "generative-ai",
                 "developer-assistant"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Agent name and version",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/generative-ai/developer-assistant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "generative-ai",
+                "developer-assistant"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Agentic Workflow",
+      "item": [
+        {
+          "name": "Plan a trip, sequential",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"request\": \"Planera två dagar i Lissabon med start i morgon. Jag gillar historia och lokal mat.\",\n    \"parallel\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/agent-workflow/travel-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agent-workflow",
+                "travel-plan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Plan a trip, parallel (waits for approval)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"request\": \"Planera två dagar i Lissabon med start i morgon. Jag gillar historia och lokal mat.\",\n    \"parallel\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/agent-workflow/travel-plan",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agent-workflow",
+                "travel-plan"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve the city (runId from the waiting step)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"city\": \"Lisbon, PT\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/agent-workflow/travel-plan/{{runId}}/approval",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "agent-workflow",
+                "travel-plan",
+                "{{runId}}",
+                "approval"
               ]
             }
           },
@@ -594,6 +719,11 @@
     {
       "key": "baseUrl",
       "value": "http://localhost:5240",
+      "type": "string"
+    },
+    {
+      "key": "runId",
+      "value": "",
       "type": "string"
     }
   ]

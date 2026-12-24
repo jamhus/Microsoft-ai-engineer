@@ -8,7 +8,7 @@ Bootstrap contract: **Bicep provisions → setup configures → runtime consumes
 - Windows PowerShell 5.1 or PowerShell 7+
 - Node.js (for the React client)
 - Azure permissions on the target subscription: Contributor **and** User Access
-  Administrator at the resource-group scope (role assignments arrive in later slices)
+  Administrator at the resource-group scope (the Bicep creates role assignments)
 
 Azure CLI sign-ins can expire after about four hours (a sign-in frequency policy).
 When `az` or the app reports an expired token, run `az login --tenant <your-tenant-id>` again.
@@ -39,7 +39,7 @@ In the same resource group, the RAG slice adds:
 | Azure AI Search (Basic, system-assigned identity) | `srch-…` (unique suffix) |
 | Role assignments (Search identity + your identity) | — |
 
-After deploying, `bootstrap.ps1` runs the **RAG seed** (`setup/Workbench.Setup`): it uploads
+With `-Seed rag` or `-Seed all`, `bootstrap.ps1` then runs the **RAG seed** (`setup/Workbench.Setup`): it uploads
 the BMW PDFs to Blob and builds the Azure AI Search integrated-vectorization pipeline
 (data source, index, skillset, indexer), then runs the indexer. See the
 [RAG walkthrough](../README.md#how-the-rag-slice-works) for how it works.
@@ -126,9 +126,9 @@ API (`LanguageSamples`). PII detection uses the Azure AI Language `analyze-text`
 
 ## Run the bootstrap
 ```powershell
-.\setup\bootstrap.ps1
+.\setup\bootstrap.ps1 -Seed all
 ```
-Without `-SubscriptionId` the script uses the subscription `az` is currently set to
+This is the first-time setup. Without `-Seed` it deploys but seeds nothing. Without `-SubscriptionId` the script uses the subscription `az` is currently set to
 (`az account show`). Optional overrides: `-SubscriptionId`, `-ResourceGroup`, `-Location`, `-PrincipalId`.
 
 Choose what to seed with `-Seed` (`none` is the default; `all` runs all four):
@@ -141,7 +141,7 @@ Choose what to seed with `-Seed` (`none` is the default; `all` runs all four):
 .\setup\bootstrap.ps1 -Seed none      # deploy infrastructure, roles and secrets only
 ```
 
-The script ensures the resource group, deploys the Bicep (monitoring, the RAG slice and Cosmos), stores
+The script ensures the resource group, deploys the Bicep (all resources, model deployments and roles), stores
 the nonsecret endpoints in the API's user-secrets, and runs the selected seeds. Re-running
 converges without duplicate data or destructive changes; only `-Rebuild` drops anything.
 
