@@ -84,13 +84,13 @@ A developer-focused, demo-reliable Azure AI learning workbench for AI-103 and in
 
 **Speech-to-Text**
 
-- Prepared audio: "My customer id is 4341, my HP Astra 200 computer battery is not charging at all and I would like to change it. I still have warranty."
+- Prepared audio: a short recording, `samples/speech/stt-sample.wav`.
 - STT -> transcript (with confidence). Audio in, text out: no language model, no extraction and no tool call.
 - Endpoint: `POST /api/speech/transcribe`.
 
 **Text-to-Speech**
 
-- Show a **read-only SSML XML box** in React. A female narrator tells a story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
+- Show a **read-only SSML XML box** in React. A female narrator tells a short story and performs dialogue between a young girl and her father. Two voices play the parts (Jane narrates and plays the girl, Davis is the father) using `mstts:express-as` **styles** that the voices/list API reports for each voice.
 - No English voice supports `role` (only four zh-CN voices do), so `role` is not used (ADR 018, revised). Verify styles against the voice list; do not assume support from XML syntax alone, because unsupported attributes are ignored silently.
 - Generate playable audio. Endpoint: `POST /api/speech/synthesize`.
 

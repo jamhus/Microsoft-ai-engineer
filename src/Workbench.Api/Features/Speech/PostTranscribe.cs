@@ -19,13 +19,13 @@ public class PostTranscribe : EndpointWithoutRequest<TranscriptionResult>
 
     public override async Task HandleAsync(CancellationToken ct)
     {
-        var wav = await SpeechSamples.ReadWarrantyCallAsync(ct);
+        var wav = await SpeechSamples.ReadSttSampleAsync(ct);
         if (wav is null)
         {
             await Send.NotFoundAsync(ct);
             return;
         }
 
-        await Send.OkAsync(await _transcriber.TranscribeAsync(wav, SpeechSamples.WarrantyCallFile, ct), ct);
+        await Send.OkAsync(await _transcriber.TranscribeAsync(wav, SpeechSamples.SttSampleFile, ct), ct);
     }
 }

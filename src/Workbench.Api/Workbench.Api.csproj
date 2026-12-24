@@ -20,7 +20,7 @@
   <ItemGroup>
     <!-- The prepared image for the image analysis ships with the API (ADR 017). -->
     <Content Include="..\..\samples\content understanding\*.png" Link="Assets\image-safety\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
-    <!-- The prepared call recording lives in samples/speech and ships with the API (ADR 017). -->
+    <!-- The prepared recording lives in samples/speech and ships with the API (ADR 017). -->
     <Content Include="..\..\samples\speech\*.wav" Link="Assets\speech\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <!-- The prepared car photo lives in samples/image studio and ships with the API (ADR 017). -->
     <Content Include="..\..\samples\image studio\*.jpg" Link="Assets\images\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />

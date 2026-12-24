@@ -11,18 +11,4 @@
       "I took a taxi, sweetheart. The roads were quiet tonight."
     </mstts:express-as>
   </voice>
-  <voice name="en-US-JaneNeural">
-    The girl grinned and lowered her voice, as if it were a secret.
-    <mstts:express-as style="whispering">
-      <prosody pitch="+25%">"Then you are just in time. Mom made pancakes, and I saved you the biggest one."</prosody>
-    </mstts:express-as>
-  </voice>
-  <voice name="en-US-DavisNeural">
-    <mstts:express-as style="hopeful">
-      "Then I'm the luckiest dad in the whole city."
-    </mstts:express-as>
-  </voice>
-  <voice name="en-US-JaneNeural">
-    He put down his briefcase, picked her up, and they walked into the kitchen together.
-  </voice>
 </speak>

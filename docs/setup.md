@@ -109,7 +109,7 @@ Without the key the plan says that there is no forecast. A new key can take a wh
 No new resource or role: Azure Speech fast transcription runs on the existing Foundry resource
 (custom subdomain, Entra token, **Cognitive Services User**). `Speech:Endpoint` and
 `Speech:Locale` are optional; they fall back to `Rag:FoundryEndpoint` and `en-US`.
-The prepared call is `samples/speech/stt-sample - warranty.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
+The prepared recording is `samples/speech/stt-sample.wav` and the prepared SSML story is `samples/speech/story.ssml.xml`; both ship with the API as `Assets/speech`. Text-to-speech uses the same endpoint (`/tts/cognitiveservices/v1`).
 
 ## Image Studio slice (Slice 7)
 One new model deployment on the existing Foundry resource: `gpt-image-2` (GlobalStandard, capacity 2, the whole

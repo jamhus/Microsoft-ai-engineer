@@ -337,8 +337,7 @@ Price per image not checked. No automated tests.
 
 ### 6a — Speech-to-text
 
-`POST /api/speech/transcribe` (no body; the audio is the prepared `samples/speech/stt-sample -
-warranty.wav`, linked into the API as `Assets/speech`) sends the audio to Azure Speech **fast
+`POST /api/speech/transcribe` (no body; the audio is the prepared `samples/speech/stt-sample.wav`, linked into the API as `Assets/speech`) sends the audio to Azure Speech **fast
 transcription** (REST `2025-10-15`, Entra token on the Foundry custom subdomain, no new resource or
 role) and returns `{ text, confidence }`. No language model is involved. The earlier structured
 extraction and `CheckWarranty` tool call were removed on 2026-12-22 (ADR 004 revised). Files:
@@ -351,18 +350,18 @@ extraction and `CheckWarranty` tool call were removed on 2026-12-22 (ADR 004 rev
 (no body, SSML always from the file) sends it to Speech (`{endpoint}/tts/cognitiveservices/v1`, Entra
 token, MP3 24 kHz) and returns `audio/mpeg`. **No English voice supports `role`** (voices/list for
 swedencentral: only four zh-CN voices have a RolePlayList; the docs agree; unsupported attributes are
-silently ignored, which Jamal heard with the course's JennyNeural sample). So the story uses
-`en-US-JaneNeural` (narrator, plus the girl with `excited`/`whispering` and raised pitch) and
-`en-US-DavisNeural` (father, `friendly`/`hopeful`); every style comes from voices/list (ADR 018 revised).
+silently ignored, which Jamal heard with the course's JennyNeural sample). So the story
+(shortened 2026-12-25) uses `en-US-JaneNeural` (narrator, plus the girl with `excited` and raised pitch)
+and `en-US-DavisNeural` (father, `friendly`); every style comes from voices/list (ADR 018 revised).
 Gotcha: the TTS endpoint needs a `User-Agent` header (HttpClient sends none → 400) and plain
 `application/ssml+xml` content type. UI: `SpeechPage` switcher (Speech to text | Text to speech) with
 `speechPageItems/TextToSpeechPanel.tsx` (read-only SSML block, **Speak out** button, `<audio controls>`;
-audio is a blob, not stored). Verified: API 200 with
-238 KB MP3, UI plays it (39.8 s). Voices accepted by Jamal.
+audio is a blob, not stored). The earlier,
+longer story was verified against Azure and its voices accepted by Jamal.
 
 ### STT UI
 
-`SpeechToTextPanel.tsx` (default tab): a player for the prepared call (`GET /api/speech/call-sample`, the WAV), a _Transkribera_ button and a result card with transcript + confidence badge. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
+`SpeechToTextPanel.tsx` (default tab): a player for the prepared recording (`GET /api/speech/call-sample`, the WAV), a _Transkribera_ button and a result card with transcript + confidence badge. The SSML block in the TTS tab uses the shared `components/CodeBlock.tsx` (`prism-react-renderer`, VS Code Dark theme; the only added UI dependency). Verified in the browser against real Azure.
 
 ## Slice 5 — Content (complete)
 

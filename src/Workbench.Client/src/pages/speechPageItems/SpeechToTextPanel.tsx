@@ -32,7 +32,7 @@ const SpeechToTextPanel = () => {
       <div className="col-12 col-lg-5">
         <div className="card h-100">
           <div className="card-body d-flex flex-column gap-3">
-            <h2 className="h5 mb-0">Inspelat samtal</h2>
+            <h2 className="h5 mb-0">Inspelat ljud</h2>
             <audio controls src="/api/speech/call-sample" className="w-100" />
             <button
               className="btn btn-primary align-self-start"
@@ -63,7 +63,7 @@ const SpeechToTextPanel = () => {
           <div className="card-body d-flex flex-column gap-3">
             {error && <div className="alert alert-danger mb-0">{error}</div>}
             {!result && !error && !loading && (
-              <p className="text-secondary mb-0">Lyssna på samtalet och tryck på Transkribera.</p>
+              <p className="text-secondary mb-0">Lyssna på ljudet och tryck på Transkribera.</p>
             )}
             {loading && <p className="text-secondary mb-0">Transkriberar ljudet…</p>}
 
